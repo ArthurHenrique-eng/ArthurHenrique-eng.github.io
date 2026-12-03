@@ -2586,3 +2586,481 @@ body[data-theme="light"] .enemtri-preview__content p { color:#657184; }
     transform: none !important;
   }
 }
+
+/* ==========================================================================
+   Dev redesign — paleta escura única, tipografia técnica, detalhes de código.
+   Camada de sobrescrita: não altera as classes usadas pelas animações.
+   ========================================================================== */
+:root,
+body[data-theme="dark"],
+.hero,
+.about,
+.contact {
+  --paper: #0a0c0f;
+  --ink: #e6edf3;
+  --muted: #8b949e;
+  --line: #1f2630;
+  --card: #10141a;
+  --surface-2: #151b22;
+  --accent: #3ddc97;
+  --accent-2: #58a6ff;
+  --blue: #58a6ff;
+  --radius: 14px;
+  --display: Manrope, system-ui, sans-serif;
+  --mono: ui-monospace, "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+body,
+.hero,
+.about,
+.contact,
+.site-footer {
+  background: var(--paper);
+}
+body {
+  background-image:
+    radial-gradient(900px 500px at 85% -10%, #3ddc9714, transparent 60%),
+    radial-gradient(700px 400px at -10% 30%, #58a6ff10, transparent 60%);
+  background-repeat: no-repeat;
+}
+::selection {
+  background: var(--accent);
+  color: #06120c;
+}
+:focus-visible,
+.hero :focus-visible,
+.about :focus-visible,
+.contact :focus-visible {
+  outline-color: var(--accent);
+}
+
+/* Tipografia */
+.eyebrow,
+.timeline__date,
+.cert-number,
+.project-cover__index,
+.project-type,
+.tags > li,
+.scope span,
+.skills li,
+.soft-skills li,
+#projectCount,
+.brand__descriptor,
+.footer__bottom {
+  font-family: var(--mono);
+  letter-spacing: 0.04em;
+}
+.eyebrow {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--accent);
+  text-transform: lowercase;
+}
+.section-heading .eyebrow::before {
+  content: "// ";
+  color: var(--muted);
+}
+.display-title,
+.hero h1,
+.project-card h3,
+.experience h3,
+.project-manifesto > div:first-child > p:last-child,
+.contact .display-title,
+.orbit-art > span {
+  font-family: var(--display);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  text-transform: none;
+}
+.display-title {
+  font-size: clamp(40px, 5vw, 68px);
+  line-height: 1.02;
+}
+.title-dot,
+[data-theme="dark"] .title-dot,
+.about .title-dot {
+  color: var(--accent);
+}
+.section-intro,
+.hero__description,
+.about__content > p,
+.project-card__body > p {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.75;
+}
+.section {
+  padding-block: clamp(72px, 9vw, 120px);
+}
+
+/* Header */
+.site-header {
+  background: #0a0c0fcc;
+  backdrop-filter: saturate(140%) blur(12px);
+  -webkit-backdrop-filter: saturate(140%) blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+.nav__menu > a {
+  font-size: 14px;
+  color: var(--muted);
+  transition: color 0.2s;
+}
+.nav__menu > a:hover,
+.nav__menu > a[aria-current] {
+  color: var(--ink);
+}
+.nav__menu > a:not(.nav__contact)::after {
+  background: var(--accent);
+}
+.nav__contact {
+  color: #06120c !important;
+  background: var(--accent);
+  border-color: var(--accent) !important;
+}
+.nav__contact:hover {
+  background: #6ef0b6;
+}
+
+/* Botões */
+.button,
+.hero .button--ink,
+.contact .button--ink,
+.button--ink {
+  background: var(--accent);
+  color: #06120c;
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  font-weight: 700;
+  transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+.button:hover,
+.hero .button--ink:hover,
+.contact .button--ink:hover,
+.button--ink:hover {
+  background: #6ef0b6;
+  box-shadow: 0 8px 28px #3ddc9733;
+  transform: translateY(-2px);
+}
+.text-link:hover {
+  color: var(--accent);
+}
+
+/* Hero */
+.hero__inner {
+  align-items: center;
+  padding-top: clamp(40px, 6vw, 80px);
+  padding-bottom: clamp(56px, 7vw, 96px);
+}
+.hero .eyebrow {
+  text-transform: none;
+}
+.hero .eyebrow .status-dot,
+.hero__availability .status-dot {
+  background: var(--accent);
+  box-shadow: 0 0 0 4px #3ddc9726;
+}
+.hero h1 {
+  font-size: clamp(56px, 7.2vw, 112px);
+  line-height: 0.95;
+  margin: 20px 0 24px;
+}
+.hero h1 .hero__line:last-child > span {
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.hero__role {
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.hero__role::before {
+  content: "> ";
+  color: var(--accent);
+}
+.hero__role::after {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 1.05em;
+  margin-left: 6px;
+  vertical-align: -0.15em;
+  background: var(--accent);
+  animation: caret-blink 1.1s steps(1) infinite;
+}
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+.hero__actions .button {
+  min-height: 56px;
+  gap: 28px;
+}
+.hero__frame {
+  background: var(--card);
+  border: 1px solid var(--line);
+  padding: 12px;
+  border-radius: 20px;
+  box-shadow: 0 30px 80px #00000080, 0 0 0 1px #ffffff05 inset;
+}
+.hero__frame::before {
+  content: "arthur.webp";
+  display: block;
+  font: 500 11px/1 var(--mono);
+  color: var(--muted);
+  padding: 4px 6px 12px;
+}
+.hero__portrait {
+  border-radius: 12px;
+}
+.hero__technologies {
+  gap: 8px;
+  margin-top: 12px;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+.hero__technologies li {
+  flex-basis: 34px;
+}
+.hero__technologies img {
+  filter: grayscale(1) brightness(1.4);
+  opacity: 0.75;
+  transition: filter 0.25s, opacity 0.25s, transform 0.25s;
+}
+.hero__technologies img:hover {
+  filter: none;
+  opacity: 1;
+  transform: translateY(-2px);
+}
+.hero__availability {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+.profile-socials img {
+  filter: grayscale(1) brightness(1.6);
+  opacity: 0.7;
+  transition: filter 0.2s, opacity 0.2s;
+}
+.profile-socials > a:hover img,
+.profile-socials__lattes a:hover img {
+  filter: none;
+  opacity: 1;
+}
+
+/* Banner de projetos — vira um bloco de terminal */
+.project-manifesto {
+  background:
+    linear-gradient(var(--card), var(--card)) padding-box,
+    linear-gradient(120deg, #3ddc9766, #58a6ff40, var(--line)) border-box;
+  border: 1px solid transparent;
+  color: var(--ink);
+  min-height: 220px;
+}
+.project-manifesto .eyebrow {
+  font-size: 12px;
+}
+.project-manifesto > div:first-child > p:last-child {
+  font-size: clamp(30px, 3.6vw, 48px);
+}
+.orbit-art {
+  background: radial-gradient(circle, #3ddc9722, transparent 65%);
+  opacity: 0.9;
+}
+.orbit-art i,
+.orbit-art i:nth-child(n) {
+  border-width: 1px;
+  border-color: #3ddc9740;
+  box-shadow: none;
+}
+.orbit-art > span {
+  color: var(--accent);
+  font-family: var(--mono);
+  font-weight: 600;
+}
+.project-manifesto__label {
+  font-family: var(--mono);
+  color: var(--muted);
+}
+
+/* Cards de projeto */
+.project-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+}
+.project-card:hover {
+  border-color: #3ddc9766;
+  box-shadow: 0 20px 50px #00000066, 0 0 0 1px #3ddc9722;
+}
+.project-cover[class*="project-cover--"] {
+  background:
+    radial-gradient(120% 80% at 50% 0%, #1b2430, var(--surface-2));
+  color: var(--ink);
+  border-bottom: 1px solid var(--line);
+}
+.project-cover__index {
+  color: var(--muted);
+}
+.browser-frame {
+  background: #0d1117;
+  border: 1px solid var(--line);
+  box-shadow: 0 16px 40px #00000080;
+}
+.browser-frame__bar {
+  background: #161b22;
+  border-bottom-color: var(--line);
+}
+.browser-frame__bar i:nth-child(1) { background: #ff5f57; }
+.browser-frame__bar i:nth-child(2) { background: #febc2e; }
+.browser-frame__bar i:nth-child(3) { background: #28c840; }
+.browser-frame__bar span {
+  color: var(--muted);
+  font-family: var(--mono);
+}
+.project-cover__open {
+  background: var(--accent);
+  color: #06120c;
+}
+.project-card h3 {
+  font-size: clamp(22px, 1.9vw, 27px);
+}
+.project-type {
+  color: var(--accent);
+  border: 1px solid #3ddc9740;
+  border-radius: 999px;
+  padding: 3px 8px;
+  font-size: 10px;
+  height: auto;
+}
+.scope span,
+.tags > li,
+.skills li,
+.soft-skills li {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  border-radius: 6px;
+  font-size: 11px;
+}
+.tags > li {
+  color: var(--accent-2);
+}
+.project-link {
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 13px;
+}
+.project-card--more {
+  background:
+    repeating-linear-gradient(0deg, transparent 0 27px, #ffffff06 27px 28px),
+    var(--card);
+}
+.project-more__count {
+  color: var(--accent);
+  font-family: var(--mono);
+}
+
+/* Galeria */
+.gallery__item {
+  background: var(--card);
+  border: 1px solid var(--line);
+  transition: border-color 0.25s, transform 0.25s;
+}
+.gallery__item:hover {
+  border-color: #3ddc9766;
+  transform: translateY(-4px);
+}
+.gallery__item > span {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Trajetória */
+.timeline li::before {
+  background: var(--paper);
+  border-color: var(--accent);
+}
+.timeline li:first-child::before {
+  background: var(--accent);
+  box-shadow: 0 0 0 4px #3ddc9726;
+}
+.timeline__date {
+  color: var(--accent);
+  font-size: 11px;
+}
+.experience {
+  --ink: #e6edf3;
+  --muted: #8b949e;
+  background:
+    linear-gradient(var(--card), var(--card)) padding-box,
+    linear-gradient(160deg, #58a6ff66, var(--line) 60%) border-box;
+  border: 1px solid transparent;
+}
+.experience h3 {
+  font-size: clamp(28px, 2.6vw, 36px);
+}
+.certificate-card {
+  transition: background 0.2s, padding-left 0.2s;
+}
+.certificate-card:hover {
+  background: var(--surface-2);
+}
+.cert-number {
+  color: var(--accent);
+}
+
+/* Contato */
+.contact .display-title > span {
+  color: var(--accent);
+}
+.contact__email {
+  font-family: var(--mono);
+  color: var(--accent);
+}
+.contact textarea,
+.contact input {
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  border-radius: 10px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.contact textarea:focus,
+.contact input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px #3ddc9726;
+  outline: none;
+}
+
+/* Rodapé */
+.site-footer {
+  border-top: 1px solid var(--line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__role::after {
+    animation: none;
+  }
+}
+@media (max-width: 620px) {
+  .display-title,
+  .contact .display-title {
+    font-size: clamp(34px, 11vw, 48px);
+    overflow-wrap: anywhere;
+  }
+  .hero h1 {
+    font-size: clamp(48px, 15vw, 72px);
+  }
+  .project-manifesto .eyebrow {
+    font-size: 10px;
+  }
+}
+.theme-toggle {
+  display: none !important;
+}
