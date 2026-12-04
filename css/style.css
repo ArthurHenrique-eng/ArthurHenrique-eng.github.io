@@ -732,6 +732,13 @@ a.log__title:hover {
   font: 500 var(--fs-meta) / 1.4 var(--mono);
   color: var(--muted);
 }
+/* Quebra só antes de um separador, nunca dentro de "14 cursos". */
+.checkout__result span {
+  white-space: nowrap;
+}
+.merge {
+  display: none;
+}
 .checkout__clear {
   flex: none;
   white-space: nowrap;
@@ -1513,20 +1520,56 @@ dialog::backdrop {
     position: relative;
     display: grid;
     gap: 18px;
-    padding-left: 60px;
+    padding-left: 66px;
+    overflow: hidden;
   }
+  /* main desde o topo; python, sql e js nascem no merge do ChurrasPlan. */
   .log::before {
     content: "";
     position: absolute;
     left: 0;
     top: 8px;
-    bottom: 8px;
-    width: 48px;
+    bottom: 0;
+    width: 56px;
     background:
       linear-gradient(var(--ink), var(--ink)) 6px 0 / 3px 100% no-repeat,
-      linear-gradient(var(--l-python), var(--l-python)) 17px 0 / 3px 100% no-repeat,
-      linear-gradient(var(--l-sql), var(--l-sql)) 28px 0 / 3px 100% no-repeat,
-      linear-gradient(var(--l-js), var(--l-js)) 39px 0 / 3px 100% no-repeat;
+      linear-gradient(var(--l-python), var(--l-python)) 17px 36px / 3px 100% no-repeat,
+      linear-gradient(var(--l-sql), var(--l-sql)) 28px 36px / 3px 100% no-repeat,
+      linear-gradient(var(--l-js), var(--l-js)) 39px 36px / 3px 100% no-repeat;
+  }
+  .merge {
+    display: block;
+    position: absolute;
+    left: -66px;
+    top: 0;
+    width: 60px;
+    height: 44px;
+    overflow: visible;
+    fill: none;
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+  .s-python {
+    stroke: var(--l-python);
+  }
+  .s-sql {
+    stroke: var(--l-sql);
+  }
+  .s-js {
+    stroke: var(--l-js);
+  }
+  .s-php {
+    stroke: var(--l-php);
+  }
+  /* php sobe de baixo e entra na main no ENEM TRI. */
+  .log__row--php::after {
+    content: "";
+    position: absolute;
+    left: calc(50px - 66px);
+    top: 42px;
+    width: 3px;
+    height: 2000px;
+    background: var(--l-php);
   }
   .log__row {
     position: relative;
@@ -1537,8 +1580,9 @@ dialog::backdrop {
   .log__row::before {
     content: "";
     position: absolute;
+    z-index: 1;
     top: 5px;
-    left: calc(var(--nx) - 60px);
+    left: calc(var(--nx) - 66px);
     width: 15px;
     height: 15px;
     margin-left: -6px;
