@@ -20,6 +20,15 @@
         ],
         "createdAt": "2026-12-04T23:03:05.177Z",
         "reason": "agent: .text-link border is currentColor; Chrome computes rgb(20, 20, 20) (steel token); the detector's static render resolves it to pure black"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#000",
+        "files": [
+          "css/style.css"
+        ],
+        "createdAt": "2026-12-04T23:34:06.785Z",
+        "reason": "agent: alpha stop of the mobile checkout mask-image fade; never painted on screen"
       }
     ]
   }

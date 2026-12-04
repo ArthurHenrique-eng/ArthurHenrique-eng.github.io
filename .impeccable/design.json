@@ -1,13 +1,28 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-04T23:59:00+00:00",
+  "generatedAt": "2026-12-04T23:33:47+00:00",
   "title": "Design System: Arthur Henrique",
   "extensions": {
     "colorMeta": {
-      "steel": {
+      "ground": {
         "role": "neutral",
-        "displayName": "Steel",
-        "canonical": "oklch(19.1% 0.000 90)",
+        "displayName": "Cool Paper",
+        "canonical": "oklch(97.0% 0.002 248)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#414242",
+          "#606162",
+          "#828283",
+          "#a4a5a6",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "White Sheet",
+        "canonical": "oklch(100.0% 0.000 90)",
         "tonalRamp": [
           "#0b0b0b",
           "#252525",
@@ -17,446 +32,350 @@
           "#a5a5a5",
           "#c9c9c9",
           "#eeeeee"
-        ]
-      },
-      "glass": {
-        "role": "neutral",
-        "displayName": "Clear Glass",
-        "canonical": "oklch(92.4% 0.007 132)",
-        "tonalRamp": [
-          "#0b0b0a",
-          "#242623",
-          "#41433f",
-          "#60625e",
-          "#81837f",
-          "#a3a6a2",
-          "#c8cac7",
-          "#eeefed"
-        ]
-      },
-      "glass-seeded": {
-        "role": "neutral",
-        "displayName": "Seeded Glass",
-        "canonical": "oklch(95.5% 0.007 124)",
-        "tonalRamp": [
-          "#0b0b0a",
-          "#242523",
-          "#41433f",
-          "#60625e",
-          "#81837f",
-          "#a4a6a1",
-          "#c8cac7",
-          "#eeefed"
-        ]
-      },
-      "glass-shade": {
-        "role": "neutral",
-        "displayName": "Shaded Glass",
-        "canonical": "oklch(88.4% 0.009 135)",
-        "tonalRamp": [
-          "#0b0b0a",
-          "#242623",
-          "#40433f",
-          "#5f625d",
-          "#80847e",
-          "#a3a6a1",
-          "#c7cac6",
-          "#edefed"
         ]
       },
       "ink": {
-        "role": "neutral",
-        "displayName": "Ink",
-        "canonical": "oklch(19.1% 0.000 90)",
+        "role": "primary",
+        "displayName": "Commit Ink",
+        "canonical": "oklch(20.5% 0.010 268)",
         "tonalRamp": [
-          "#0b0b0b",
-          "#252525",
-          "#424242",
-          "#616161",
-          "#828282",
-          "#a5a5a5",
-          "#c9c9c9",
-          "#eeeeee"
+          "#0b0b0c",
+          "#242527",
+          "#404246",
+          "#5f6167",
+          "#808288",
+          "#a3a5a9",
+          "#c8c9cc",
+          "#eeeeef"
+        ]
+      },
+      "ink-hover": {
+        "role": "primary",
+        "displayName": "Ink Hover",
+        "canonical": "oklch(30.1% 0.016 264)",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#242528",
+          "#3f4247",
+          "#5d6169",
+          "#7e828b",
+          "#a2a5ab",
+          "#c7c9cd",
+          "#eeeef0"
         ]
       },
       "ink-soft": {
         "role": "neutral",
-        "displayName": "Ink Soft",
-        "canonical": "oklch(38.3% 0.010 157)",
+        "displayName": "Soft Ink",
+        "canonical": "oklch(30.0% 0.014 262)",
         "tonalRamp": [
-          "#0a0c0a",
-          "#232624",
-          "#3e4440",
-          "#5d635f",
-          "#7e8480",
-          "#a1a7a3",
-          "#c6cac7",
-          "#ecefed"
+          "#0b0b0c",
+          "#242528",
+          "#3f4247",
+          "#5d6168",
+          "#7e828a",
+          "#a2a5ab",
+          "#c7c9cc",
+          "#eeeef0"
         ]
       },
-      "cobalt": {
-        "role": "primary",
-        "displayName": "Cobalt Glass",
-        "canonical": "oklch(41.6% 0.173 265)",
+      "muted": {
+        "role": "neutral",
+        "displayName": "Graphite Muted",
+        "canonical": "oklch(49.0% 0.018 257)",
         "tonalRamp": [
-          "#020824",
-          "#0b1e58",
-          "#193793",
-          "#3057c2",
-          "#4f7be9",
-          "#76a1ff",
-          "#a7c8ff",
-          "#dbefff"
+          "#0a0b0c",
+          "#232528",
+          "#3e4248",
+          "#5c626a",
+          "#7c838c",
+          "#a1a5ac",
+          "#c6c9cd",
+          "#edeef0"
         ]
       },
-      "cobalt-deep": {
-        "role": "primary",
-        "displayName": "Cobalt Deep",
-        "canonical": "oklch(33.3% 0.135 266)",
+      "placeholder": {
+        "role": "neutral",
+        "displayName": "Placeholder Grey",
+        "canonical": "oklch(60.4% 0.017 257)",
         "tonalRamp": [
-          "#03091f",
-          "#11214d",
-          "#233c81",
-          "#3c5cad",
-          "#5b7ed3",
-          "#81a3f1",
-          "#afc9ff",
-          "#dfefff"
+          "#0a0b0c",
+          "#232528",
+          "#3e4248",
+          "#5c626a",
+          "#7d838c",
+          "#a1a5ac",
+          "#c6c9cd",
+          "#edeef0"
         ]
       },
-      "cobalt-light": {
-        "role": "primary",
-        "displayName": "Cobalt Light",
-        "canonical": "oklch(52.4% 0.180 266)",
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "oklch(91.2% 0.006 255)",
         "tonalRamp": [
-          "#020725",
-          "#0c1d5a",
-          "#1b3596",
-          "#3255c5",
-          "#5079ed",
-          "#769fff",
-          "#a8c7ff",
-          "#dbeeff"
+          "#0b0b0c",
+          "#242526",
+          "#414244",
+          "#5f6164",
+          "#808286",
+          "#a3a5a7",
+          "#c8c9cb",
+          "#eeeeef"
         ]
       },
-      "amber": {
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Strong Hairline",
+        "canonical": "oklch(85.0% 0.011 257)",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#242527",
+          "#404246",
+          "#5e6267",
+          "#7f8388",
+          "#a2a5a9",
+          "#c7c9cc",
+          "#eeeeef"
+        ]
+      },
+      "lane-off": {
+        "role": "neutral",
+        "displayName": "Lane Off",
+        "canonical": "oklch(92.4% 0.006 255)",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#242526",
+          "#414244",
+          "#5f6164",
+          "#808286",
+          "#a3a5a7",
+          "#c8c9cb",
+          "#eeeeef"
+        ]
+      },
+      "lane-python": {
         "role": "secondary",
-        "displayName": "Amber Glass",
-        "canonical": "oklch(70.4% 0.143 74)",
+        "displayName": "Python Blue",
+        "canonical": "oklch(50.3% 0.200 266)",
         "tonalRamp": [
-          "#170700",
-          "#3d1b00",
-          "#683200",
-          "#905000",
-          "#b47200",
-          "#d4983d",
-          "#ecc187",
-          "#ffeaca"
+          "#060b18",
+          "#142248",
+          "#233b83",
+          "#3356c3",
+          "#517aea",
+          "#81a2f3",
+          "#b3c9fa",
+          "#e5efff"
         ]
       },
-      "amber-deep": {
+      "lane-sql": {
         "role": "secondary",
-        "displayName": "Amber Deep",
-        "canonical": "oklch(58.2% 0.122 70)",
+        "displayName": "SQL Teal",
+        "canonical": "oklch(50.2% 0.093 226)",
         "tonalRamp": [
-          "#160700",
-          "#3b1c00",
-          "#653400",
-          "#8c5200",
-          "#b0741b",
-          "#d19953",
-          "#eac193",
-          "#ffead0"
+          "#050c10",
+          "#112832",
+          "#1a4859",
+          "#216a84",
+          "#478ca7",
+          "#7eadc1",
+          "#b3ceda",
+          "#e5f1f6"
         ]
       },
-      "amber-light": {
+      "lane-js": {
         "role": "secondary",
-        "displayName": "Amber Light",
-        "canonical": "oklch(76.1% 0.145 76)",
+        "displayName": "JavaScript Amber",
+        "canonical": "oklch(72.8% 0.151 79)",
         "tonalRamp": [
-          "#170700",
-          "#3d1c00",
-          "#673300",
-          "#8e5100",
-          "#b27300",
-          "#d39938",
-          "#ebc285",
-          "#ffebc9"
+          "#100a02",
+          "#332100",
+          "#5c3a00",
+          "#885500",
+          "#ac7700",
+          "#c49e5f",
+          "#ddc6a1",
+          "#f7edde"
         ]
       },
-      "oxblood": {
-        "role": "tertiary",
-        "displayName": "Oxblood Glass",
-        "canonical": "oklch(36.0% 0.113 15)",
+      "lane-php": {
+        "role": "secondary",
+        "displayName": "PHP Violet",
+        "canonical": "oklch(50.4% 0.184 303)",
         "tonalRamp": [
-          "#190406",
-          "#41131a",
-          "#6e2630",
-          "#97424c",
-          "#bc646c",
-          "#dd8a90",
-          "#f4b7ba",
-          "#ffe4e6"
+          "#0e0815",
+          "#2c1c3f",
+          "#4f2f73",
+          "#7543aa",
+          "#9766d0",
+          "#b493e0",
+          "#d2bfee",
+          "#f2eafe"
         ]
       },
-      "oxblood-deep": {
-        "role": "tertiary",
-        "displayName": "Oxblood Deep",
-        "canonical": "oklch(28.4% 0.088 14)",
+      "lane-html": {
+        "role": "secondary",
+        "displayName": "HTML Rust",
+        "canonical": "oklch(57.0% 0.161 42)",
         "tonalRamp": [
-          "#160607",
-          "#3b191d",
-          "#652e35",
-          "#8c4b52",
-          "#b16c72",
-          "#d29196",
-          "#ebbbbe",
-          "#ffe7e8"
+          "#140804",
+          "#3c1a0c",
+          "#6c2c10",
+          "#a03e0f",
+          "#c66138",
+          "#da9073",
+          "#ecbdac",
+          "#feeae2"
         ]
       },
-      "oxblood-light": {
-        "role": "tertiary",
-        "displayName": "Oxblood Light",
-        "canonical": "oklch(42.2% 0.133 15)",
+      "lane-css": {
+        "role": "secondary",
+        "displayName": "CSS Raspberry",
+        "canonical": "oklch(53.9% 0.182 359)",
         "tonalRamp": [
-          "#1b0305",
-          "#450e17",
-          "#741e2c",
-          "#9e3a48",
-          "#c55d68",
-          "#e6858c",
-          "#fbb3b7",
-          "#ffe2e4"
+          "#14060b",
+          "#3e1524",
+          "#6e2141",
+          "#a32d5f",
+          "#ca5280",
+          "#de86a3",
+          "#efb8c8",
+          "#ffe7ee"
         ]
       },
-      "on-color": {
-        "role": "neutral",
-        "displayName": "On-Color",
-        "canonical": "oklch(97.4% 0.005 118)",
+      "lane-java": {
+        "role": "secondary",
+        "displayName": "Java Walnut",
+        "canonical": "oklch(51.1% 0.089 63)",
         "tonalRamp": [
-          "#0b0b0a",
-          "#252523",
-          "#42423f",
-          "#61625e",
-          "#82837f",
-          "#a5a5a2",
-          "#c9c9c7",
-          "#eeefed"
+          "#0f0a06",
+          "#302214",
+          "#573b22",
+          "#805730",
+          "#a47850",
+          "#be9e82",
+          "#d9c5b4",
+          "#f5ede6"
         ]
       },
-      "glass-lit": {
-        "role": "neutral",
-        "displayName": "Lit Glass",
-        "canonical": "oklch(97.0% 0.007 124)",
+      "lane-node": {
+        "role": "secondary",
+        "displayName": "Node Green",
+        "canonical": "oklch(51.5% 0.134 143)",
         "tonalRamp": [
-          "#0b0b0a",
-          "#242523",
-          "#41433f",
-          "#60625e",
-          "#81837f",
-          "#a4a6a1",
-          "#c8cac7",
-          "#eeefed"
-        ]
-      },
-      "glass-bright": {
-        "role": "neutral",
-        "displayName": "Bright Glass",
-        "canonical": "oklch(98.9% 0.004 122)",
-        "tonalRamp": [
-          "#0b0b0a",
-          "#242523",
-          "#41433f",
-          "#60625e",
-          "#81837f",
-          "#a4a6a1",
-          "#c8cac7",
-          "#eeefed"
-        ]
-      },
-      "ink-faint": {
-        "role": "neutral",
-        "displayName": "Ink Faint",
-        "canonical": "oklch(48.6% 0.010 157)",
-        "tonalRamp": [
-          "#0a0c0a",
-          "#232624",
-          "#3e4440",
-          "#5d635f",
-          "#7e8480",
-          "#a1a7a3",
-          "#c6cac7",
-          "#ecefed"
-        ]
-      },
-      "glint": {
-        "role": "neutral",
-        "displayName": "Glint",
-        "canonical": "oklch(100% 0 0 / 0.16)",
-        "tonalRamp": [
-          "#0b0b0b",
-          "#252525",
-          "#424242",
-          "#616161",
-          "#828282",
-          "#a5a5a5",
-          "#c9c9c9",
-          "#eeeeee"
-        ]
-      },
-      "glass-on-color": {
-        "role": "neutral",
-        "displayName": "Glass on Color",
-        "canonical": "oklch(100% 0 0 / 0.12)",
-        "tonalRamp": [
-          "#0b0b0b",
-          "#252525",
-          "#424242",
-          "#616161",
-          "#828282",
-          "#a5a5a5",
-          "#c9c9c9",
-          "#eeeeee"
-        ]
-      },
-      "edge-on-color": {
-        "role": "neutral",
-        "displayName": "Edge on Color",
-        "canonical": "oklch(100% 0 0 / 0.55)",
-        "tonalRamp": [
-          "#0b0b0b",
-          "#252525",
-          "#424242",
-          "#616161",
-          "#828282",
-          "#a5a5a5",
-          "#c9c9c9",
-          "#eeeeee"
+          "#060d06",
+          "#162b15",
+          "#244d22",
+          "#337230",
+          "#559452",
+          "#86b383",
+          "#b7d2b5",
+          "#e7f2e6"
         ]
       }
     },
     "typographyMeta": {
       "display": {
         "displayName": "Display",
-        "purpose": "The name in the opening pane only; clamp(4.4rem, 25vw, 7rem) under 820px."
+        "purpose": "Hero name only."
       },
       "headline": {
-        "displayName": "Headline",
-        "purpose": "Bay titles, alone in a header pane; clamp(3.4rem, 17vw, 5rem) under 820px."
+        "displayName": "Section Headline",
+        "purpose": "Section headings beside their trunk node (--fs-h2)."
       },
       "title": {
         "displayName": "Title",
-        "purpose": "Live project names, channel names, repositories pane."
+        "purpose": "Live-project names and contact e-mail (--fs-title)."
       },
-      "title-s": {
-        "displayName": "Title S",
-        "purpose": "GitHub project names."
-      },
-      "title-xs": {
-        "displayName": "Title XS",
-        "purpose": "Rail navigation, brand name, opening language shortcuts and small opening panes."
-      },
-      "figure": {
-        "displayName": "Figure",
-        "purpose": "Total hours in the language result, tabular lining numerals; smaller figures take the Title size."
+      "title-sm": {
+        "displayName": "Title Small",
+        "purpose": "Repository, path, step and panel headings (--fs-h3)."
       },
       "lede": {
         "displayName": "Lede",
-        "purpose": "Opening and bay introductions, max 34em."
+        "purpose": "Hero introduction (--fs-lede)."
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Descriptions inside panes."
+        "purpose": "Prose (--fs-body)."
       },
       "small": {
         "displayName": "Small",
-        "purpose": "Form labels, meta lines, dates, footer, dialog captions."
+        "purpose": "Buttons, nav, refs, labels, notes (--fs-small)."
       },
-      "label": {
-        "displayName": "Label",
-        "purpose": "Sentence-case pane labels and project kind."
+      "data": {
+        "displayName": "Data (mono)",
+        "purpose": "Refs, dates, hours, counts, tags, handles only (--fs-meta)."
       }
     },
-    "textures": [
+    "shadows": [
       {
-        "name": "rolled",
-        "value": "SVG feTurbulence fractalNoise, baseFrequency .075 .11 (light flecks, .75) + .13 (dark flecks, .3), 260px tile",
-        "purpose": "Rolled-glass texture on every pane and glass button."
+        "name": "rest",
+        "value": "0 18px 40px rgb(21 23 28 / 0.12), 0 2px 6px rgb(21 23 28 / 0.08)",
+        "purpose": "Hero screenshot at rest; screenshot/thumbnail hover; mobile nav panel."
       },
       {
-        "name": "seeds",
-        "value": "SVG feTurbulence turbulence, baseFrequency .32, thresholded alpha, opacity .55, 180px tile",
-        "purpose": "Bubble layer on seeded-glass panes, over the rolled texture."
-      },
-      {
-        "name": "saturated-highlight",
-        "value": "radial-gradient(120% 90% at 30% 20%, var(--glint), transparent 60%), background-blend-mode: soft-light",
-        "purpose": "Light falling through cobalt, amber and oxblood panes."
-      },
-      {
-        "name": "frost",
-        "value": "rgb(239 241 236 / 0.4) + rolled texture, backdrop-filter: blur(5px) saturate(0.6)",
-        "purpose": "Frost over screenshots until their pane lights."
+        "name": "lift",
+        "value": "0 26px 50px rgb(21 23 28 / 0.16), 0 3px 8px rgb(21 23 28 / 0.08)",
+        "purpose": "Hero screenshot hover; dialogs."
       }
     ],
-    "shadows": [],
     "motion": [
       {
-        "name": "ease-out",
+        "name": "ease",
         "value": "cubic-bezier(0.16, 1, 0.3, 1)",
-        "purpose": "The only easing; every glass change."
+        "purpose": "Single easing for every transition and animation."
       },
       {
-        "name": "pane-light",
-        "value": "background-color 0.6s, filter 0.9s, opacity 0.9s",
-        "purpose": "Pane hover and entrance lighting."
+        "name": "branch-draw",
+        "value": "stroke-dashoffset 1 → 0, 1.4s, branch delays 0.25–0.55s",
+        "purpose": "Hero main and branches draw once on load."
       },
       {
-        "name": "entrance-unlit",
-        "value": "filter: saturate(0.35) brightness(0.72) contrast(0.92); opacity: 0.55",
-        "purpose": "State of a pane before it lights; JS adds .is-lit with --light-delay = x*420ms + y*260ms (+120ms in the first viewport), sweeping left to right."
+        "name": "log-rise",
+        "value": "opacity 0 → 1, translateY 10px → 0, 0.7s, delays 0.5–1.1s",
+        "purpose": "Hero log rows rise in sequence on load."
       },
       {
-        "name": "defrost",
-        "value": "opacity 1.4s, delay light-delay + 250ms",
-        "purpose": "Screenshot frost clears after its pane lights."
+        "name": "trunk-fill",
+        "value": "transform: scaleY(--progress), reach = mid-viewport",
+        "purpose": "Page trunk fills to the reader's position; section nodes fill (0.4s) past 55% of the viewport."
       },
       {
-        "name": "lang-flood",
-        "value": "background-color, opacity, filter 0.7s; dim = opacity 0.42, saturate(0) blur(0.4px)",
-        "purpose": "Language selection floods matches and frosts the rest."
+        "name": "row-reveal",
+        "value": "opacity 0 → 1, translateY 12px → 0, 0.7s",
+        "purpose": "Rows fade up as they enter."
       },
       {
-        "name": "button-light",
-        "value": "background-color 0.4s",
-        "purpose": "Glass button hover and press."
-      },
-      {
-        "name": "press",
-        "value": "filter: brightness(0.9)",
-        "purpose": "Whole-pane links and buttons when pressed."
+        "name": "checkout-dim",
+        "value": "opacity 0.28 + filter grayscale(1), 0.45s",
+        "purpose": "Non-matching items under an active git checkout filter."
       },
       {
         "name": "reduced-motion",
-        "value": "all transitions 0.01ms; panes render lit",
-        "purpose": "prefers-reduced-motion: reduce."
+        "value": "animation none; transition-duration 0.01ms",
+        "purpose": "Everything shown fully drawn, no motion."
       }
     ],
     "breakpoints": [
       {
-        "name": "medium",
+        "name": "checkout-wrap",
+        "value": "1360px"
+      },
+      {
+        "name": "tablet",
         "value": "1180px"
       },
       {
         "name": "mobile",
-        "value": "820px"
+        "value": "860px"
       }
     ],
     "brandAssets": [
       {
-        "name": "ah.svg",
-        "value": "64x64 steel #141414 tile, rx 9; letters in glass-seeded #EFF1EC; counter in cobalt #1D3FA8",
-        "purpose": "Favicon and OS icon tile; the rx 9 rounding is a brand-asset exception, not an interface corner style."
+        "path": "assets/brand/ah.svg",
+        "purpose": "Site icon and top-bar mark (AH monogram: steel #141414 tile rx 9, glass #EFF1EC letters, #1D3FA8 pane). Brand-asset exception outside the UI palette."
       }
     ]
   },
@@ -464,124 +383,127 @@
     {
       "name": "Primary Button",
       "kind": "button",
-      "refersTo": "button-cobalt",
-      "description": "Cobalt framed pane for the primary action (projects, open a live site).",
-      "html": "<a class=\"ds-btn ds-btn-cobalt\" href=\"#\">Ver projetos no ar <svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"square\" aria-hidden=\"true\"><path d=\"M12 4v16M5 13l7 7 7-7\"/></svg></a>",
-      "css": ".ds-btn { display:inline-flex; align-items:center; justify-content:space-between; gap:18px; min-height:54px; padding:0 18px; border:4px solid #141414; border-radius:0; background-color:#eff1ec; background-image:var(--rolled, none); background-size:260px 260px; color:#141414; font:650 1.0625rem/1.6 'Schibsted Grotesk','Helvetica Neue',Arial,sans-serif; text-decoration:none; transition:background-color .4s cubic-bezier(.16,1,.3,1); } .ds-btn-cobalt { background-color:#1d3fa8; color:#f6f7f3; } .ds-btn-cobalt:hover { background-color:#3a5fd0; } .ds-btn-cobalt:active { background-color:#142d7a; } .ds-btn-cobalt:focus-visible { outline:3px solid #d4901b; outline-offset:3px; }"
+      "refersTo": "button-ink",
+      "description": "Main action: ink fill, white text, trailing arrow.",
+      "html": "<a class=\"ds-btn ds-btn-ink\" href=\"#\">Ver projetos no ar <svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 17 17 7M8 7h9v9\"/></svg></a>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 20px;border:1.5px solid #15171c;border-radius:10px;font-family: var(--sans, 'Bricolage Grotesque', Arial, sans-serif);font-weight:600;font-size:0.9375rem;text-decoration:none;cursor:pointer;transition:background-color .2s cubic-bezier(0.16,1,0.3,1),transform .2s cubic-bezier(0.16,1,0.3,1);} .ds-btn-ink{background:#15171c;color:#fff;} .ds-btn-ink:hover{background:#2a2e36;transform:translateY(-1px);} .ds-btn:focus-visible{outline:2px solid #15171c;outline-offset:3px;} .ds-btn:active{transform:none;}"
     },
     {
-      "name": "Glass Button",
+      "name": "Line Button",
       "kind": "button",
-      "refersTo": "button-glass",
-      "description": "Seeded-glass framed pane for secondary actions.",
-      "html": "<a class=\"ds-btn-glass\" href=\"#\">Código no GitHub <svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"square\" aria-hidden=\"true\"><path d=\"M7 17L17 7M8 7h9v9\"/></svg></a>",
-      "css": ".ds-btn-glass { display:inline-flex; align-items:center; justify-content:space-between; gap:18px; min-height:54px; padding:0 18px; border:4px solid #141414; border-radius:0; background-color:#eff1ec; background-image:var(--rolled, none); background-size:260px 260px; color:#141414; font:650 1.0625rem/1.6 'Schibsted Grotesk','Helvetica Neue',Arial,sans-serif; text-decoration:none; transition:background-color .4s cubic-bezier(.16,1,.3,1); } .ds-btn-glass:hover { background-color:#fbfcf9; } .ds-btn-glass:active { background-color:#d6dad4; } .ds-btn-glass:focus-visible { outline:3px solid #1d3fa8; outline-offset:3px; }"
+      "refersTo": "button-line",
+      "description": "Secondary action: transparent with ink border.",
+      "html": "<a class=\"ds-btn ds-btn-line\" href=\"#\">Código no GitHub <svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 17 17 7M8 7h9v9\"/></svg></a>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 20px;border:1.5px solid #15171c;border-radius:10px;font-family: var(--sans, 'Bricolage Grotesque', Arial, sans-serif);font-weight:600;font-size:0.9375rem;text-decoration:none;cursor:pointer;transition:background-color .2s cubic-bezier(0.16,1,0.3,1),transform .2s cubic-bezier(0.16,1,0.3,1);} .ds-btn-line{background:transparent;color:#15171c;} .ds-btn-line:hover{background:#fff;transform:translateY(-1px);} .ds-btn:focus-visible{outline:2px solid #15171c;outline-offset:3px;}"
     },
     {
-      "name": "Oxblood Button",
-      "kind": "button",
-      "refersTo": "button-oxblood",
-      "description": "Oxblood framed pane for contact and freelance actions.",
-      "html": "<a class=\"ds-btn-oxblood\" href=\"#\">Pedir orçamento</a>",
-      "css": ".ds-btn-oxblood { display:inline-flex; align-items:center; gap:18px; min-height:54px; padding:0 18px; border:4px solid #141414; border-radius:0; background-color:#6c1b29; color:#f6f7f3; font:650 1.0625rem/1.6 'Schibsted Grotesk','Helvetica Neue',Arial,sans-serif; text-decoration:none; transition:background-color .4s cubic-bezier(.16,1,.3,1); } .ds-btn-oxblood:hover { background-color:#872435; } .ds-btn-oxblood:active { background-color:#4c111c; } .ds-btn-oxblood:focus-visible { outline:3px solid #d4901b; outline-offset:3px; }"
+      "name": "Checkout Refs",
+      "kind": "chip",
+      "refersTo": "ref",
+      "description": "git checkout filter: lane-coloured pills; picked fills with the lane colour (ink text on JavaScript).",
+      "html": "<div class=\"ds-refs\"><code class=\"ds-refs-label\">git checkout</code><button class=\"ds-ref\" style=\"--c:#2f55d4\" aria-pressed=\"true\"><i></i>Python</button><button class=\"ds-ref\" style=\"--c:#0b6e8c\" aria-pressed=\"false\"><i></i>SQL</button><button class=\"ds-ref ds-ref-js\" style=\"--c:#d99a00\" aria-pressed=\"false\"><i></i>JavaScript</button><button class=\"ds-ref\" style=\"--c:#7b3fb8\" aria-pressed=\"false\"><i></i>PHP</button></div>",
+      "css": ".ds-refs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-family: var(--sans, 'Bricolage Grotesque', Arial, sans-serif);} .ds-refs-label{font-family: var(--mono, 'JetBrains Mono', monospace);font-size:0.78rem;font-weight:700;color:#15171c;margin-right:8px;} .ds-ref{display:inline-flex;align-items:center;gap:7px;padding:5px 12px 5px 9px;border:1.5px solid #c9ced5;border-radius:999px;background:#fff;color:#15171c;font:600 0.9375rem/1.4 'Bricolage Grotesque',Arial,sans-serif;cursor:pointer;transition:background-color .25s,border-color .25s,color .25s;} .ds-ref i{width:9px;height:9px;border-radius:50%;background:var(--c);} .ds-ref:hover{border-color:var(--c);} .ds-ref:focus-visible{outline:2px solid #15171c;outline-offset:3px;} .ds-ref[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff;} .ds-ref[aria-pressed=true] i{background:#fff;} .ds-ref-js[aria-pressed=true]{color:#15171c;} .ds-ref-js[aria-pressed=true] i{background:#15171c;}"
+    },
+    {
+      "name": "Language Tags",
+      "kind": "chip",
+      "refersTo": "tag-python",
+      "description": "Mono tags in lane colours after a log title.",
+      "html": "<p class=\"ds-logtitle\">ChurrasPlan está no ar <span class=\"ds-tag\" style=\"background:#2f55d4\">python</span> <span class=\"ds-tag\" style=\"background:#0b6e8c\">sql</span> <span class=\"ds-tag ds-tag-js\">js</span></p>",
+      "css": ".ds-logtitle{font-family: var(--sans, 'Bricolage Grotesque', Arial, sans-serif);font-weight:650;font-size:1.0625rem;color:#15171c;} .ds-tag{display:inline-block;padding:3px 7px;border-radius:5px;font-family: var(--mono, 'JetBrains Mono', monospace);font-weight:600;font-size:0.78rem;line-height:1;color:#fff;vertical-align:2px;} .ds-tag-js{background:#d99a00;color:#15171c;}"
+    },
+    {
+      "name": "Lane Strip Row",
+      "kind": "custom",
+      "refersTo": "panel",
+      "description": "Signature: 8-slot lane strip beside a log row; lit lanes carry a ringed node.",
+      "html": "<div class=\"ds-row\"><div class=\"ds-lanes\"><span class=\"ds-lane on\" style=\"--c:#2f55d4\"></span><span class=\"ds-lane on\" style=\"--c:#0b6e8c\"></span><span class=\"ds-lane on\" style=\"--c:#d99a00\"></span><span class=\"ds-lane\"></span><span class=\"ds-lane\"></span><span class=\"ds-lane\"></span><span class=\"ds-lane\"></span><span class=\"ds-lane\"></span></div><div class=\"ds-rowtext\"><h3>Talentix</h3><p class=\"ds-meta\">SENAC Minas · 2026</p><p>Plataforma de vagas com PHP e MySQL.</p></div></div>",
+      "css": ".ds-row{display:grid;grid-template-columns:96px minmax(0,1fr);gap:28px;padding:24px 0 24px 8px;border-top:1px solid #dfe2e6;border-bottom:1px solid #dfe2e6;font-family: var(--sans, 'Bricolage Grotesque', Arial, sans-serif);color:#15171c;transition:background-color .2s;} .ds-row:hover{background:#fff;} .ds-lanes{display:grid;grid-template-columns:repeat(8,12px);} .ds-lane{position:relative;justify-self:center;width:2px;height:100%;min-height:90px;border-radius:2px;background:#e3e6ea;} .ds-lane.on{width:3px;background:var(--c);} .ds-lane.on::before{content:'';position:absolute;left:50%;top:6px;width:11px;height:11px;margin-left:-5.5px;border-radius:50%;background:#fff;border:3px solid var(--c);box-sizing:border-box;} .ds-rowtext h3{margin:0 0 6px;font-size:1.375rem;font-weight:700;letter-spacing:-0.02em;line-height:1.15;} .ds-meta{margin:0 0 6px;font-family: var(--mono, 'JetBrains Mono', monospace);font-size:0.78rem;font-weight:500;color:#5a616b;} .ds-rowtext p:last-child{margin:0;color:#2a2e35;}"
+    },
+    {
+      "name": "Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Flat white panel with hairline border and 16px corners; no shadow.",
+      "html": "<div class=\"ds-panel\"><h3>Sobre</h3><p>Estudante de Desenvolvimento de Sistemas no SENAC Minas.</p><span class=\"ds-badge\">no ar</span></div>",
+      "css": ".ds-panel{display:grid;gap:14px;padding:28px;background:#fff;border:1px solid #dfe2e6;border-radius:16px;font-family: var(--sans, 'Bricolage Grotesque', Arial, sans-serif);color:#15171c;} .ds-panel h3{margin:0;font-size:1.375rem;font-weight:700;letter-spacing:-0.02em;} .ds-panel p{margin:0;color:#2a2e35;} .ds-badge{justify-self:start;padding:5px 10px;border-radius:999px;background:#15171c;color:#fff;font:600 0.78rem/1 'Bricolage Grotesque',Arial,sans-serif;}"
     },
     {
       "name": "Text Field",
       "kind": "input",
       "refersTo": "input",
-      "description": "Seeded glass in a 3px steel frame; frame turns cobalt on focus.",
-      "html": "<label class=\"ds-field\">Seu nome<input class=\"ds-input\" placeholder=\"Como posso te chamar?\"></label>",
-      "css": ".ds-field { display:grid; gap:6px; font:640 0.88rem/1.4 'Schibsted Grotesk',Arial,sans-serif; color:#141414; } .ds-input { width:100%; padding:12px 14px; border:3px solid #141414; border-radius:0; background:#eff1ec; color:#141414; font:400 1.0625rem/1.5 'Schibsted Grotesk',Arial,sans-serif; } .ds-input::placeholder { color:#5b615d; } .ds-input:focus { outline:none; border-color:#1d3fa8; background:#fbfcf9; }"
+      "description": "Ground-filled field; focus turns border ink and fill white.",
+      "html": "<label class=\"ds-field\">Nome<input placeholder=\"Seu nome\" /></label>",
+      "css": ".ds-field{display:grid;gap:6px;font-family: var(--sans, 'Bricolage Grotesque', Arial, sans-serif);font-size:0.9375rem;font-weight:600;color:#15171c;} .ds-field input{padding:11px 13px;border:1.5px solid #c9ced5;border-radius:8px;background:#f4f5f6;color:#15171c;font:400 1.0625rem/1.5 'Bricolage Grotesque',Arial,sans-serif;transition:border-color .2s,background-color .2s;} .ds-field input::placeholder{color:#7b828c;} .ds-field input:focus{outline:none;border-color:#15171c;background:#fff;}"
     },
     {
-      "name": "Rail Navigation",
+      "name": "Top Bar",
       "kind": "nav",
-      "refersTo": "pane",
-      "description": "Stacked navigation panes on steel, display-face labels with a color key; current item is cobalt.",
-      "html": "<nav class=\"ds-nav\"><a href=\"#\" class=\"ds-nav-a is-current\">Projetos<span class=\"ds-key\" style=\"background:#1d3fa8\"></span></a><a href=\"#\" class=\"ds-nav-a\">Cursos<span class=\"ds-key\" style=\"background:#d4901b\"></span></a><a href=\"#\" class=\"ds-nav-a\">Contato<span class=\"ds-key\" style=\"background:#6c1b29\"></span></a></nav>",
-      "css": ".ds-nav { display:grid; gap:10px; padding:10px; background:#141414; width:272px; } .ds-nav-a { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:46px; padding:10px 24px; background:#e4e7e2; color:#141414; font:760 clamp(1.15rem,1.5vw,1.6rem)/1 'Sofia Sans XC','Arial Narrow',sans-serif; text-transform:uppercase; text-decoration:none; transition:background-color .6s cubic-bezier(.16,1,.3,1); } .ds-nav-a:hover { background:#f4f6f1; } .ds-nav-a:focus-visible { outline:3px solid #1d3fa8; outline-offset:3px; } .ds-nav-a.is-current { background:#1d3fa8; color:#f6f7f3; } .ds-key { width:14px; height:14px; border:2px solid #141414; flex:none; } .ds-nav-a.is-current .ds-key { border-color:#f6f7f3; }"
-    },
-    {
-      "name": "Tech Chip",
-      "kind": "chip",
-      "refersTo": "chip",
-      "description": "Small seeded-glass light in a 2px steel frame for technology tags; on saturated glass, glass-on-color fill with an edge-on-color frame.",
-      "html": "<ul class=\"ds-chips\"><li>Python</li><li>FastAPI</li><li>MySQL</li></ul><ul class=\"ds-chips ds-chips-on-color\"><li>PHP</li><li>JavaScript</li></ul>",
-      "css": ".ds-chips { display:flex; flex-wrap:wrap; gap:6px; margin:0; padding:0; list-style:none; } .ds-chips li { padding:3px 9px 4px; border:2px solid #141414; background:#eff1ec; color:#141414; font:600 0.82rem/1.3 'Schibsted Grotesk',Arial,sans-serif; } .ds-chips-on-color { margin-top:12px; padding:16px; background:#1d3fa8; } .ds-chips-on-color li { background:rgb(255 255 255 / 0.12); border-color:rgb(255 255 255 / 0.55); color:#f6f7f3; }"
-    },
-    {
-      "name": "Project Pane",
-      "kind": "card",
-      "refersTo": "pane",
-      "description": "Flush pane: screenshot, bar-thick steel rule, body with display-face name, kind label, text and chips.",
-      "html": "<article class=\"ds-project\"><div class=\"ds-shot\"></div><div class=\"ds-project-body\"><div class=\"ds-project-head\"><h3>ChurrasPlan</h3><span>Sistema no ar</span></div><p>Planejamento de churrascos com quantidades, orçamento e divisão de custos.</p><a href=\"#\">Abrir o site</a></div></article>",
-      "css": ".ds-project { background:#e4e7e2; color:#141414; overflow:hidden; border-radius:0; transition:background-color .6s cubic-bezier(.16,1,.3,1); max-width:420px; outline:10px solid #141414; } .ds-shot { aspect-ratio:16/10; background:linear-gradient(135deg,#d6dad4,#eff1ec); } .ds-project-body { display:grid; gap:14px; padding:24px; border-top:10px solid #141414; transition:background-color .7s cubic-bezier(.16,1,.3,1), color .7s; font:400 1.0625rem/1.6 'Schibsted Grotesk',Arial,sans-serif; } .ds-project:hover .ds-project-body { background:#f4f6f1; } .ds-project-head { display:flex; align-items:baseline; justify-content:space-between; gap:16px; } .ds-project-head h3 { margin:0; font:820 clamp(2.2rem,3vw,3rem)/0.9 'Sofia Sans XC','Arial Narrow',sans-serif; text-transform:uppercase; } .ds-project-head span { font-size:0.82rem; font-weight:640; } .ds-project-body p { margin:0; } .ds-project-body a { justify-self:start; color:inherit; font-weight:640; text-decoration:none; border-bottom:2px solid currentColor; padding-bottom:2px; } .ds-project-body a:hover { color:#1d3fa8; } .ds-project-body a:focus-visible { outline:3px solid #1d3fa8; outline-offset:3px; }"
-    },
-    {
-      "name": "Language Pane",
-      "kind": "custom",
-      "refersTo": "lang-selected",
-      "description": "Selector pane; pressed state floods it cobalt (matching panes elsewhere flood, the rest dim to 42%).",
-      "html": "<div class=\"ds-langs\"><button class=\"ds-lang\" aria-pressed=\"true\"><span>Python</span><small>5 projetos · 2 cursos</small></button><button class=\"ds-lang\" aria-pressed=\"false\"><span>PHP</span><small>1 projeto · 2 cursos</small></button><button class=\"ds-lang is-dim\" aria-pressed=\"false\"><span>Java</span><small>2 cursos</small></button></div>",
-      "css": ".ds-langs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; padding:10px; background:#141414; } .ds-lang { display:flex; flex-direction:column; justify-content:space-between; align-items:flex-start; gap:18px; min-height:132px; padding:24px; border:0; border-radius:0; background:#e4e7e2; color:#141414; cursor:pointer; text-align:left; transition:background-color .7s cubic-bezier(.16,1,.3,1), opacity .7s, filter .7s; } .ds-lang span { font:820 clamp(2.2rem,3vw,3rem)/0.84 'Sofia Sans XC','Arial Narrow',sans-serif; text-transform:uppercase; } .ds-lang small { font:600 0.82rem/1.3 'Schibsted Grotesk',Arial,sans-serif; color:#3f4541; } .ds-lang:hover { background:#f4f6f1; } .ds-lang:focus-visible { outline:3px solid #1d3fa8; outline-offset:3px; } .ds-lang[aria-pressed=true] { background:#1d3fa8; color:#f6f7f3; } .ds-lang[aria-pressed=true] small { color:#f6f7f3; } .ds-lang[aria-pressed=true]:focus-visible { outline-color:#d4901b; } .ds-lang.is-dim { opacity:.42; filter:saturate(0) blur(.4px); }"
+      "refersTo": "button-ink",
+      "description": "Sticky 72px veiled bar: mark and name, muted nav links, ink CTA.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-brand\" href=\"#\"><svg width=\"30\" height=\"30\" viewBox=\"0 0 34 34\" aria-hidden=\"true\"><rect width=\"34\" height=\"34\" rx=\"9\" fill=\"#141414\"/><text x=\"17\" y=\"23\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"800\" fill=\"#EFF1EC\" font-family=\"Arial\">AH</text></svg>Arthur Henrique</a><div class=\"ds-links\"><a href=\"#\" aria-current=\"page\">Projetos</a><a href=\"#\">Cursos</a><a href=\"#\">Freelance</a><a class=\"ds-cta\" href=\"#\">Pedir orçamento</a></div></nav>",
+      "css": ".ds-nav{display:flex;align-items:center;justify-content:space-between;gap:24px;height:72px;padding:0 24px;background:rgb(244 245 246 / 0.92);border-bottom:1px solid #dfe2e6;font-family: var(--sans, 'Bricolage Grotesque', Arial, sans-serif);} .ds-brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:1.125rem;color:#15171c;text-decoration:none;} .ds-links{display:flex;align-items:center;gap:30px;font-size:0.9375rem;} .ds-links a:not(.ds-cta){color:#5a616b;text-decoration:none;transition:color .2s;} .ds-links a:not(.ds-cta):hover,.ds-links a[aria-current]{color:#15171c;} .ds-links a[aria-current]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:8px;} .ds-cta{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:10px;background:#15171c;color:#fff;font-weight:600;text-decoration:none;} .ds-cta:hover{background:#2a2e36;} .ds-links a:focus-visible{outline:2px solid #15171c;outline-offset:3px;}"
     }
   ],
   "narrative": {
-    "northStar": "The Glazier's Partition",
-    "overview": "The whole site is the elevation of one glazed partition wall. Matte black steel glazing bars are the only line in the system; every piece of content, every link and every control lives behind its own pane of glass. There are no cards floating on a background, no dividers, no rules drawn between things: the gap between two panes *is* the steel, because the page background is the steel and the panes sit on it with a fixed gap. Composition is irregular, the way a real partition is glazed: big panes for what matters, narrow strips and small lights for what supports it, and the grid areas change shape from bay to bay.\n\nColor behaves like stained glass in a clear wall. Most panes are clear or seeded (bubbled) glass. Three saturated glasses carry fixed meanings and appear only where there is something to do or somewhere to go: cobalt for projects and the primary action, amber for courses and certificates, oxblood for contact and freelance. The motion grammar follows from the material: glass only ever brightens. Panes light from behind as they enter the view, sweeping left to right across the wall; hover lights a pane; choosing a language floods the matching panes with color and frosts the rest. Nothing slides, scales, or flies in.\n\nDisplay type is an extra-condensed, heavy, uppercase face that fills its pane like lettering applied to glass; reading text is a plain, sturdy grotesk. The density is high but the reading is calm, because every unit of content has exactly one frame.",
+    "northStar": "Grafo de commits",
+    "overview": "**Creative North Star: \"Grafo de commits\"**\n\nThe portfolio is a git history printed on light paper. A single main line (the trunk) runs down the whole page in the left gutter; every section is a node on it, courses are commits, and each language is a coloured branch that merges into the projects that shipped. Git is drawn as a clear printed diagram, never as a terminal costume: the ground is cool light grey, surfaces are white with hairline borders, and ink is near-black.\n\nColour is spent only on branches. Eight lane colours, one per language, appear in graph strokes, lane strips, `git checkout` ref buttons and language tags, and nowhere else. Everything else is ink, grey and white, so a branch colour always means \"this language\". Type is a heavy, tightly tracked grotesque for names and headings and a monospace reserved for data: refs, dates, hours, handles.\n\nDensity is editorial and calm: large display name, generous section spacing (112px), log-like rows separated by hairlines rather than a grid of equal cards. Motion tells the graph's story once (branches draw on load, the trunk fills as you scroll) and then gets out of the way.",
     "keyCharacteristics": [
-      "Steel bars (10px, 8px on mobile) between every pane; 18px mullions between bays.",
-      "Clear and seeded glass carry a rolled-glass SVG noise texture; no flat fills.",
-      "Three saturated glasses with fixed roles: cobalt = projects/primary, amber = courses/certificates, oxblood = contact/freelance.",
-      "Square corners everywhere; no shadows; depth is light, not elevation.",
-      "Type is a ten-step --fs-* scale; every font-size in the CSS uses it.",
-      "Motion is only brightening: backlight sweep on entry, hover lights, language selection floods and dims.",
-      "prefers-reduced-motion renders every pane already lit, with no transitions."
+      "A page-long trunk (3px) at a fixed gutter offset with round section nodes that fill when reached.",
+      "Eight lane colours, one per language, used only for lanes, refs and tags.",
+      "Bricolage Grotesque for all prose; JetBrains Mono only for data.",
+      "Hairline-bordered white surfaces on a cool grey ground; one soft shadow pair.",
+      "Round nodes, 3px lines, 10–16px corners on surfaces, full pills on refs and chips.",
+      "A sticky `git checkout` filter bar that lights one branch and dims the rest."
     ],
     "rules": [
       {
-        "name": "The Signage Rule",
-        "body": "A saturated glass means something. Cobalt only marks projects or the primary action, amber only courses and certificates, oxblood only contact and freelance. Never use one of them as decoration or to add variety to a bay.",
+        "name": "The Colour Is a Branch Rule",
+        "body": "A lane colour appears only on a branch stroke, a lane strip, a `git checkout` ref or a language tag, and always for the language it names. No lane colour on headings, buttons, links, backgrounds or decoration.",
         "section": "colors"
       },
       {
-        "name": "The Steel Is the Line Rule",
-        "body": "Steel is the only line color and the only dark surface. Separation comes from the gap between panes over the steel background (or a steel border of bar width inside a flush pane), never from grey hairlines, tinted borders, or shadows.",
+        "name": "The One Lane, One Language Rule",
+        "body": "Each language owns exactly one lane colour and one fixed slot in the 8-slot strip (Python, SQL, JavaScript, PHP, HTML, CSS, Java, Node.js). Adding a language means adding a lane, never reusing one.",
         "section": "colors"
       },
       {
-        "name": "The Lettering-on-Glass Rule",
-        "body": "Display type is always uppercase and always sits inside a pane, filling it; it is never set loose on the steel and never used for running text.",
+        "name": "The Amber Carries Ink Rule",
+        "body": "Anything filled with JavaScript Amber uses ink text and an ink dot; white on amber fails contrast.",
+        "section": "colors"
+      },
+      {
+        "name": "The Mono Is Data Rule",
+        "body": "JetBrains Mono is used only for machine-like data: refs (`HEAD → main`, `git checkout`), dates, hours, counts, language tags and handles. Prose, headings and buttons are never mono.",
         "section": "typography"
       },
       {
-        "name": "The Sentence-Case Label Rule",
-        "body": "Labels are small, weighted, sentence-case grotesk. There is no tracked uppercase label style in this system.",
+        "name": "The No Uppercase Rule",
+        "body": "No text is uppercased or letter-spaced for labelling; hierarchy comes from weight, size and the mono/sans switch.",
         "section": "typography"
       },
       {
-        "name": "The Backlight Rule",
-        "body": "Depth and state are light, not height. A pane responds by getting brighter (hover, focus-within, entering the view, matching a selection) or by frosting and dimming (unselected, not yet lit). Nothing lifts, drops a shadow, scales, or translates.",
+        "name": "The Flat Panel Rule",
+        "body": "Content panels (live projects, about, offer, contact form) are white with a 1px Hairline border and no shadow. Shadow belongs to screenshots and floating layers only.",
         "section": "elevation"
       }
     ],
     "dos": [
-      "**Do** put every piece of content in its own pane on the steel background, separated by one bar (10px; 8px under 820px), with an 18px mullion (14px on mobile) between bays.",
-      "**Do** give every clear and seeded pane the rolled-glass texture; flat untextured fills break the material.",
-      "**Do** use cobalt only for projects and primary actions, amber only for courses and certificates, oxblood only for contact and freelance.",
-      "**Do** set display type uppercase in Sofia Sans Extra Condensed at 760-820, inside a pane, at line-height 0.84-0.92.",
-      "**Do** size type only from the --fs-* scale (display, headline, figure, title, title-s, title-xs, lede, body, small, label).",
-      "**Do** make buttons framed panes: glass inside a 4px steel frame, square, at least 54px tall.",
-      "**Do** express state by brightening glass: hover and focus light a pane, selection floods matching panes and frosts the rest, press darkens.",
-      "**Do** render everything lit with no transitions under prefers-reduced-motion."
+      "**Do** keep colour on branches: lane colours only on graph strokes, lane strips, refs and tags, each for its own language.",
+      "**Do** put ink text on JavaScript Amber (#d99a00) and white text on every other lane colour.",
+      "**Do** hang every new section off the trunk with a gutter node level with its heading.",
+      "**Do** use JetBrains Mono only for data (refs, dates, hours, counts, handles) and Bricolage Grotesque for everything else.",
+      "**Do** separate log rows with 1px Hairline rules instead of gaps between equal cards.",
+      "**Do** keep panels flat (white, 1px Hairline, 16px corners) and reserve the shadow pair for screenshots and floating layers.",
+      "**Do** ship reduced motion as the finished, fully drawn state."
     ],
     "donts": [
-      "**Don't** round corners, add box shadows, or draw grey hairline dividers; the steel gap is the only line.",
-      "**Don't** animate position, scale or rotation; nothing slides, lifts or flies in.",
-      "**Don't** use a saturated glass for decoration or variety, or swap the roles of cobalt, amber and oxblood.",
-      "**Don't** set display type outside a pane or in lowercase, and don't use it for running text.",
-      "**Don't** add tracked uppercase eyebrow labels above titles; labels are sentence-case grotesk at 0.82rem 640.",
-      "**Don't** put On-Color text on amber; amber glass takes Ink."
+      "**Don't** turn git into a dark terminal costume: no dark mode with neon, no green-on-black, no blinking cursors.",
+      "**Don't** lay projects or courses out as a grid of identical cards.",
+      "**Don't** use a lane colour for anything that is not that language (buttons, links, headings, backgrounds, accents).",
+      "**Don't** sample the AH monogram's steel, glass or blue pane into the UI palette; the mark is a brand-asset exception.",
+      "**Don't** uppercase or letter-space labels, or set prose and headings in mono.",
+      "**Don't** animate the graph more than once per load or loop any motion."
     ]
   }
 }

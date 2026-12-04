@@ -66,6 +66,8 @@ typography:
     fontWeight: 500
     lineHeight: 1.5
 rounded:
+  stroke: "2px"
+  focus: "4px"
   tag: "5px"
   refchip: "6px"
   control: "8px"
@@ -238,7 +240,7 @@ The world is flat paper with hairlines; depth comes from one soft shadow pair, u
 
 ## Shapes
 
-Round nodes and 3px strokes are the core geometry: trunk and branches are 3px with round caps; section nodes are 19px ink circles (23px for HEAD), month and path nodes 13px, lane nodes 11px rings; merge and current nodes add a double ring (ground gap, then ink ring). Surfaces round softly: buttons and dialog controls 10px, inputs and copy buttons 8px, screenshot frames 10–12px, panels and dialogs 16px. Refs, chips and badges are full pills (999px); tags 5px; the hero ref chip 6px.
+Round nodes and 3px strokes are the core geometry: trunk and branches are 3px with round caps; section nodes are 19px ink circles (23px for HEAD), month and path nodes 13px, lane nodes 11px rings; merge and current nodes add a double ring (ground gap, then ink ring). The trunk, its fill, lane lines and the freelance step rail round their ends at 2px; the focus outline rounds at 4px. Surfaces round softly: buttons and dialog controls 10px, inputs and copy buttons 8px, screenshot frames 10–12px, panels and dialogs 16px. Refs, chips and badges are full pills (999px); tags 5px; the hero ref chip 6px.
 
 ## Components
 
