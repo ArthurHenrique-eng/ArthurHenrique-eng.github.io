@@ -76,7 +76,7 @@
               <circle class="dot dot--open dot--ink" cx="20" cy="646" r="8" />
             </svg>
             <ol class="log">
-              <li class="log__row" style="--y: 2px">
+              <li class="log__row log__row--main" style="--y: 2px">
                 <a class="log__title" href="#p-churrasplan">ChurrasPlan está no ar</a>
                 <span class="tags"><span class="tag tag--python">python</span><span class="tag tag--sql">sql</span><span class="tag tag--js">js</span></span>
                 <p>Merge de Python, SQL e JavaScript: FastAPI, MySQL e front na Vercel.</p>
@@ -85,15 +85,15 @@
                   <span class="log__open">Abrir o site <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></span>
                 </a>
               </li>
-              <li class="log__row" style="--y: 342px">
+              <li class="log__row log__row--main" style="--y: 342px">
                 <a class="log__title" href="#p-enemtri">ENEM TRI está no ar</a>
                 <span class="tags"><span class="tag tag--php">php</span></span>
                 <p>Provas oficiais do INEP com correção e estimativa pela TRI.</p>
               </li>
-              <li class="log__row" style="--y: 424px"><span class="log__title">Administrador de Banco de Dados</span><span class="meta">IFRS · 200 h · out. 2026</span></li>
-              <li class="log__row" style="--y: 494px"><span class="log__title">Node.js: APIs modernas</span><span class="meta">IFRS · 40 h · out. 2026</span></li>
-              <li class="log__row" style="--y: 564px"><span class="log__title">Python, básico e avançado</span><span class="meta">IFMG · set. 2026</span></li>
-              <li class="log__row" style="--y: 634px"><span class="log__title">Técnico em Desenvolvimento de Sistemas</span><span class="meta">SENAC Minas · em andamento até jul. 2027</span></li>
+              <li class="log__row log__row--sql" style="--y: 424px"><span class="log__title">Administrador de Banco de Dados</span><span class="meta">IFRS · 200 h · out. 2026</span></li>
+              <li class="log__row log__row--js" style="--y: 494px"><span class="log__title">Node.js: APIs modernas</span><span class="meta">IFRS · 40 h · out. 2026</span></li>
+              <li class="log__row log__row--python" style="--y: 564px"><span class="log__title">Python, básico e avançado</span><span class="meta">IFMG · set. 2026</span></li>
+              <li class="log__row log__row--base" style="--y: 634px"><span class="log__title">Técnico em Desenvolvimento de Sistemas</span><span class="meta">SENAC Minas · em andamento até jul. 2027</span></li>
             </ol>
           </div>
         </section>
@@ -121,7 +121,7 @@
             <span class="lanes" aria-hidden="true"><i class="lane lane--python is-on"></i><i class="lane lane--sql is-on"></i><i class="lane lane--js is-on"></i><i class="lane lane--php"></i><i class="lane lane--html"></i><i class="lane lane--css"></i><i class="lane lane--java"></i><i class="lane lane--node"></i></span>
             <div class="live__text">
               <h3 class="live__name">ChurrasPlan <span class="badge">no ar</span></h3>
-              <p class="meta">Planejamento</p>
+              <p class="note">Planejamento</p>
               <p>Front-end publicado na Vercel e API em FastAPI no Render, com MySQL. Calcula a quantidade por convidado, estima o custo, divide a conta e gera uma lista para marcar no mercado.</p>
               <ul class="chips" aria-label="Tecnologias"><li>Python</li><li>FastAPI</li><li>MySQL</li><li>JavaScript</li></ul>
               <div class="row-actions">
@@ -136,7 +136,7 @@
             <span class="lanes" aria-hidden="true"><i class="lane lane--python"></i><i class="lane lane--sql"></i><i class="lane lane--js"></i><i class="lane lane--php is-on"></i><i class="lane lane--html"></i><i class="lane lane--css"></i><i class="lane lane--java"></i><i class="lane lane--node"></i></span>
             <div class="live__text">
               <h3 class="live__name">ENEM TRI <span class="badge">no ar</span></h3>
-              <p class="meta">Educação</p>
+              <p class="note">Educação</p>
               <p>Simulados com as provas oficiais do INEP de 2009 a 2025: abre o caderno em PDF, marca no cartão-resposta digital, corrige pelo gabarito oficial e estima a nota pela TRI em cada área.</p>
               <ul class="chips" aria-label="Tecnologias"><li>PHP</li></ul>
               <div class="row-actions">
@@ -155,7 +155,7 @@
               </a>
               <div class="repo__text">
                 <h3>Talentix</h3>
-                <p class="meta">Acadêmico, em equipe</p>
+                <p class="note">Acadêmico, em equipe</p>
                 <p>Recrutamento com perfis, vagas, candidaturas e uma API organizada em módulos.</p>
                 <ul class="chips" aria-label="Tecnologias"><li>Python</li><li>FastAPI</li><li>MySQL</li><li>JavaScript</li></ul>
               </div>
@@ -168,7 +168,7 @@
               </a>
               <div class="repo__text">
                 <h3>Lumora App</h3>
-                <p class="meta">Finanças</p>
+                <p class="note">Finanças</p>
                 <p>Aplicação web com autenticação, dashboard interativo e análise de dados financeiros.</p>
                 <ul class="chips" aria-label="Tecnologias"><li>Python</li><li>Flask</li><li>SQLite</li><li>JavaScript</li></ul>
               </div>
@@ -181,7 +181,7 @@
               </a>
               <div class="repo__text">
                 <h3>Biblioteca</h3>
-                <p class="meta">Escolar</p>
+                <p class="note">Escolar</p>
                 <p>Controle de acervo, alunos, empréstimos e devoluções para bibliotecas escolares.</p>
                 <ul class="chips" aria-label="Tecnologias"><li>Python</li><li>MySQL</li><li>HTML</li><li>JavaScript</li></ul>
               </div>
@@ -194,7 +194,7 @@
               </a>
               <div class="repo__text">
                 <h3>Academia Fit</h3>
-                <p class="meta">Gestão de academias</p>
+                <p class="note">Gestão de academias</p>
                 <p>Alunos, treinos, planos e evolução física reunidos em um sistema de gerenciamento.</p>
                 <ul class="chips" aria-label="Tecnologias"><li>HTML</li><li>CSS</li><li>JavaScript</li></ul>
               </div>
@@ -207,7 +207,7 @@
               </a>
               <div class="repo__text">
                 <h3>Gestão de Estoque</h3>
-                <p class="meta">Operação</p>
+                <p class="note">Operação</p>
                 <p>Controle de produtos, lotes, vendas e relatórios em um painel administrativo.</p>
                 <ul class="chips" aria-label="Tecnologias"><li>HTML</li><li>CSS</li><li>JavaScript</li></ul>
               </div>
@@ -220,7 +220,7 @@
               </a>
               <div class="repo__text">
                 <h3>Sistema Python</h3>
-                <p class="meta">Desktop</p>
+                <p class="note">Desktop</p>
                 <p>Autenticação com validação de credenciais, limite de tentativas e organização modular.</p>
                 <ul class="chips" aria-label="Tecnologias"><li>Python</li><li>Tkinter</li></ul>
               </div>
@@ -453,7 +453,7 @@
                 <li><a href="https://wa.me/5531989695319" target="_blank" rel="noopener noreferrer"><span>WhatsApp</span><span class="meta">(31) 98969-5319</span><svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></a></li>
                 <li><a href="https://www.linkedin.com/in/arthurhenrique-eng/" target="_blank" rel="noopener noreferrer"><span>LinkedIn</span><span class="meta">/in/arthurhenrique-eng</span><svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></a></li>
                 <li><a href="https://github.com/ArthurHenrique-eng" target="_blank" rel="noopener noreferrer"><span>GitHub</span><span class="meta">ArthurHenrique-eng</span><svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></a></li>
-                <li><a href="http://lattes.cnpq.br/7321023170995883" target="_blank" rel="noopener noreferrer"><span>Lattes</span><span class="meta">currículo acadêmico</span><svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></a></li>
+                <li><a href="http://lattes.cnpq.br/7321023170995883" target="_blank" rel="noopener noreferrer"><span>Lattes</span><span class="note">currículo acadêmico</span><svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></a></li>
               </ul>
             </div>
             <div class="contact__form reveal">
