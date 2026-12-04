@@ -3,948 +3,495 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#000000" />
-    <title>Arthur Barbosa — AH</title>
+    <meta name="theme-color" content="#141414" />
+    <title>Arthur Henrique — desenvolvedor full stack</title>
     <meta
       name="description"
-      content="Arthur Barbosa, estudante de Engenharia de Software e Desenvolvimento de Sistemas no SENAC Minas. Conheça meus projetos, formação e experiências com tecnologia."
+      content="Arthur Henrique, desenvolvedor full stack em formação no Técnico em Desenvolvimento de Sistemas do SENAC Minas. Dois sistemas no ar, seis projetos no GitHub e 14 certificados. Disponível para estágio, júnior e freelance."
     />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="pt_BR" />
-    <meta property="og:title" content="Arthur Barbosa — AH" />
+    <meta property="og:title" content="Arthur Henrique — desenvolvedor full stack" />
     <meta
       property="og:description"
-      content="Estudante de Desenvolvimento de Sistemas e desenvolvedor web. Conheça meus projetos com Python, JavaScript e SQL."
+      content="Sistemas web do banco de dados à interface. Projetos no ar com Python, PHP, JavaScript e SQL. Disponível para estágio, júnior e freelance."
     />
     <meta property="og:url" content="https://arthurhenrique-eng.github.io/" />
-    <meta
-      property="og:image"
-      content="https://arthurhenrique-eng.github.io/assets/img/optimized/arthur.webp"
-    />
-    <meta property="og:image:alt" content="Arthur Henrique de Paula Barbosa" />
+    <meta property="og:image" content="https://arthurhenrique-eng.github.io/assets/img/optimized/arthur.webp" />
+    <meta property="og:image:alt" content="Arthur Henrique em sua mesa de trabalho" />
     <link rel="canonical" href="https://arthurhenrique-eng.github.io/" />
-    <link rel="icon" href="DOCS/iconArthurHenrique-eng.svg" type="image/svg+xml" />
-    <link rel="preload" href="assets/fonts/anton-regular.ttf" as="font" type="font/ttf" crossorigin />
-    <link rel="preload" href="assets/fonts/manrope-regular.ttf" as="font" type="font/ttf" crossorigin />
-    <link rel="stylesheet" href="css/style.css?v=20261203-dev" />
+    <link rel="icon" href="assets/brand/ah.svg" type="image/svg+xml" />
+    <link rel="icon" href="assets/brand/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png" />
+    <link rel="preload" href="assets/fonts/sofia-sans-extra-condensed.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="assets/fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="css/style.css?v=20261204-vidro" />
   </head>
-  <body data-theme="dark">
+  <body>
     <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
-    <svg class="icon-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <symbol id="arrow-up-right" viewBox="0 0 24 24">
-        <path d="M5 19 19 5M5 5h14v14" />
-      </symbol>
-      <symbol id="copy" viewBox="0 0 24 24">
-        <rect x="8" y="8" width="12" height="12" rx="2" />
-        <path d="M15 4H6a2 2 0 0 0-2 2v9" />
-      </symbol>
-      <symbol id="sun" viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="4" />
-        <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5" />
-      </symbol>
-      <symbol id="moon" viewBox="0 0 24 24">
-        <path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z" />
-      </symbol>
+    <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M6 18 18 6M8 6h10v10" /></symbol>
+      <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v15M6 13l6 6 6-6" /></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><path d="M9 9h11v11H9z" /><path d="M15 5H4v11" /></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></symbol>
+      <symbol id="i-expand" viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" /></symbol>
+      <symbol id="i-prev" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6" /></symbol>
+      <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></symbol>
+      <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z" /><path d="M9 12h7M9 16h7" /></symbol>
     </svg>
-    <header class="site-header">
-      <nav class="nav container" aria-label="Navegação principal">
-        <a class="brand" href="#inicio" aria-label="Arthur Barbosa — início">
-          <span class="brand__logo">
-            <img src="DOCS/ABLogotipo.webp" width="2000" height="2000" alt="" />
-          </span>
-          <span class="brand__descriptor">
-            ARTHUR BARBOSA
-            <br />
-            DESENVOLVEDOR WEB FULL STACK
-          </span>
-        </a>
-        <div class="nav__menu" id="navMenu">
-          <a href="#projetos">Projetos principais</a>
-          <a href="#sobre">Sobre mim</a>
-          <a href="#formacao">Trajetória</a>
-          <a class="nav__contact" href="#contato">
-            Vamos conversar
-            <svg class="icon" aria-hidden="true">
-              <use href="#arrow-up-right" />
-            </svg>
-          </a>
-        </div>
-        <div class="nav__controls">
-          <button
-            class="theme-toggle"
-            id="themeToggle"
-            type="button"
-            aria-label="Ativar tema claro"
-            aria-pressed="true"
-            hidden
-          >
-            <svg class="icon" aria-hidden="true">
-              <use href="#moon" />
-            </svg>
-            <svg class="icon" aria-hidden="true">
-              <use href="#sun" />
-            </svg>
-          </button>
-          <button
-            class="nav__toggle"
-            id="navToggle"
-            type="button"
-            aria-label="Abrir menu"
-            aria-expanded="false"
-            aria-controls="navMenu"
-            hidden
-          >
-            <span></span>
-            <span></span>
-          </button>
-        </div>
-      </nav>
-    </header>
-    <main id="conteudo">
-      <section class="hero" id="inicio" aria-labelledby="heroTitle">
-        <div class="hero__inner container">
-          <div class="hero__copy">
-            <p class="eyebrow">
-              <span class="status-dot" aria-hidden="true"></span>
-              Belo Horizonte - MG
-            </p>
-            <h1 id="heroTitle">
-              <span class="hero__line"><span>ARTHUR</span></span>
-              <span class="hero__line"><span>BARBOSA</span></span>
-            </h1>
-            <p class="hero__role">Estudante de Engenharia de Software</p>
-            <p class="hero__description">
-              Estudante de Desenvolvimento de Software no SENAC-MG, sendo um curso profissionalizante. Possuo base sólida e experiência acadêmica em lógica de programação, estruturas de dados e banco de dados.
-            </p>
-            <div class="hero__actions">
-              <a class="button button--ink" href="#projetos">
-                Explore meus projetos
-                <svg class="icon" aria-hidden="true">
-                  <use href="#arrow-up-right" />
-                </svg>
-              </a>
-              <a class="text-link" href="#sobre">
-                Um pouco sobre mim
-                <span aria-hidden="true">↓</span>
-              </a>
-            </div>
-            <div class="profile-socials" role="group" aria-label="Perfis profissionais">
-              <a
-                href="https://www.linkedin.com/in/arthurhenrique-eng/"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="LinkedIn de Arthur Barbosa"
-              >
-                <img src="DOCS/LINKEDIN.webp" width="44" height="44" alt="" />
-              </a>
-              <a
-                href="https://github.com/ArthurHenrique-eng"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="GitHub de Arthur Barbosa"
-              >
-                <img src="DOCS/GITHUB.webp" width="44" height="44" alt="" />
-              </a>
-              <span class="profile-socials__lattes">
 
-                <a href="http://lattes.cnpq.br/7321023170995883" target="_blank" rel="noopener noreferrer" aria-label="Currículo Lattes de Arthur Barbosa">
-                <img src="DOCS/lattes.webp" width="37" height="44" alt="" />
-                </a>
-              </span>
-            </div>
-          </div>
-          <div class="hero__visual">
-            <div class="hero__frame">
-              <img
-                class="hero__portrait"
-                src="assets/img/optimized/arthur.webp"
-                width="1000"
-                height="1333"
-                alt="Arthur Barbosa em sua mesa de trabalho"
-                fetchpriority="high"
-              />
-              <ul class="hero__technologies" aria-label="Tecnologias e ferramentas">
-                <li>
-                  <img src="DOCS/HTML.webp" width="44" height="44" alt="HTML" title="HTML" />
-                </li>
-                <li>
-                  <img src="DOCS/CSS.webp" width="44" height="44" alt="CSS" title="CSS" />
-                </li>
-                <li>
-                  <img src="DOCS/JS.webp" width="44" height="44" alt="JavaScript" title="JavaScript" />
-                </li>
-                <li>
-                  <img src="DOCS/PYTHON.webp" width="44" height="44" alt="Python" title="Python" />
-                </li>
-                <li>
-                  <img src="DOCS/PHP.webp" width="44" height="44" alt="PHP" title="PHP" />
-                </li>
-                <li>
-                  <img src="DOCS/SQL.webp" width="44" height="44" alt="SQL" title="SQL" />
-                </li>
-                <li>
-                  <img
-                    src="DOCS/VSCODE2022.webp"
-                    width="44"
-                    height="44"
-                    alt="Visual Studio 2022"
-                    title="Visual Studio 2022"
-                  />
-                </li>
-              </ul>
-            </div>
-            <p class="hero__availability">
-              <span class="status-dot" aria-hidden="true"></span>
-              Aberto a estágios e primeiras oportunidades em tecnologia
-            </p>
-          </div>
+    <div class="wall">
+      <aside class="rail" aria-label="Navegação">
+        <a class="pane pane--seeded brand" href="#inicio" aria-label="Arthur Henrique, início">
+          <img class="brand__mark" src="assets/brand/ah.svg" width="52" height="52" alt="" />
+          <span class="brand__name">Arthur<br />Henrique<span class="brand__role">Dev full stack · BH</span></span>
+        </a>
+        <button class="pane nav-toggle" id="navToggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="navMenu" hidden>
+          <span></span>
+        </button>
+        <nav class="nav" id="navMenu" aria-label="Seções">
+          <a class="pane" href="#projetos" data-key="cobalt">Projetos <span class="nav__key" aria-hidden="true"></span></a>
+          <a class="pane" href="#linguagens">Linguagens</a>
+          <a class="pane" href="#cursos" data-key="amber">Cursos <span class="nav__key" aria-hidden="true"></span></a>
+          <a class="pane" href="#trajetoria">Trajetória</a>
+          <a class="pane" href="#freelance" data-key="oxblood">Freelance <span class="nav__key" aria-hidden="true"></span></a>
+          <a class="pane" href="#contato">Contato</a>
+        </nav>
+        <a
+          class="pane pane--oxblood rail__cta"
+          href="https://wa.me/5531989695319?text=Ol%C3%A1%2C%20Arthur!%20Vi%20seu%20portf%C3%B3lio%20e%20quero%20um%20or%C3%A7amento."
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <strong>Pedir<br />orçamento</strong>
+          <span>Conversar no WhatsApp <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></span>
+        </a>
+        <div class="rail__notes" aria-hidden="true">
+          <span class="pane pane--seeded"></span>
+          <span class="pane pane--amber"></span>
         </div>
-      </section>
-      <section id="projetos" class="section projects container" aria-labelledby="projectsTitle">
-  <div class="section-heading"><div><p class="eyebrow">01 / EM DESTAQUE</p><h2 class="display-title" id="projectsTitle">PROJETOS PRINCIPAIS</h2></div></div>
-  <div class="project-manifesto"><div><p class="eyebrow">NO AR. ACESSÍVEIS. EM EVOLUÇÃO.</p><p>PROJETOS<br>EM PRODUÇÃO.</p></div><div class="orbit-art" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><span>&lt;/&gt;</span></div><span class="project-manifesto__label">PRODUTOS PUBLICADOS NA INTERNET</span></div>
-  <div class="projects-toolbar"><p id="projectCount">2 projetos publicados</p></div>
-  <div class="projects-grid" id="projetosGrid"><article class="project-card" data-categories="web python dados">
-            <a
-              class="project-cover project-cover--churras"
-              href="https://churrasplan.vercel.app"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Acessar ChurrasPlan"
-            >
-              <span class="project-cover__index">01 / PLANEJAMENTO</span>
-              <div class="browser-frame">
-                <div class="browser-frame__bar">
-                  <i></i>
-                  <i></i>
-                  <i></i>
-                  <span>churrasplan</span>
-                </div>
-                <img
-                  src="assets/img/optimized/churrasplan.webp"
-                  alt="ChurrasPlan — página inicial"
-                  loading="lazy"
-                  width="1440"
-                  height="900"
-                />
-              </div>
-              <span class="project-cover__open">
-                <svg class="icon" aria-hidden="true">
-                  <use href="#arrow-up-right" />
-                </svg>
-              </span>
-            </a>
-            <div class="project-card__body">
-              <div class="project-card__heading">
-                <h3>CHURRASPLAN</h3>
-                <span class="project-type">PESSOAL</span>
-              </div>
-              <div class="scope" aria-label="Camadas do projeto">
-                <span>Dados</span>
-                <span>Backend</span>
-                <span>Interface</span>
-              </div>
-              <p>
-                Do número de convidados à lista de compras. Planejamento de churrascos com cálculo de quantidades, orçamento e divisão de custos.
-              </p>
-              <ul class="tags" aria-label="Tecnologias">
-                <li>Python</li>
-                <li>FastAPI</li>
-                <li>MySQL</li>
-                <li>JavaScript</li>
-              </ul>
-              <a
-                class="project-link"
-                href="https://churrasplan.vercel.app"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Acessar plataforma
-                <svg class="icon" aria-hidden="true">
-                  <use href="#arrow-up-right" />
-                </svg>
-                
-              </a>
+      </aside>
+
+      <main class="bays" id="conteudo">
+        <!-- Abertura -->
+        <section class="bay opening" id="inicio" aria-labelledby="titulo">
+          <div class="pane pane--seeded opening__title" data-light>
+            <p class="opening__where"><span class="status" aria-hidden="true"></span>Belo Horizonte, MG · aberto a estágio, júnior e freelance</p>
+            <h1 class="display" id="titulo"><span>Arthur</span><span>Henrique</span></h1>
+          </div>
+          <div class="pane opening__intro" data-light>
+            <p class="lede">
+              Desenvolvedor full stack em formação no Técnico em Desenvolvimento de Sistemas do SENAC Minas. Construo sistemas web de ponta a ponta, do banco de dados à interface. Dois já estão no ar.
+            </p>
+            <div class="actions">
+              <a class="glass-button glass-button--cobalt" href="#projetos">Ver projetos no ar <svg class="icon" aria-hidden="true"><use href="#i-down" /></svg></a>
+              <a class="glass-button" href="https://github.com/ArthurHenrique-eng" target="_blank" rel="noopener noreferrer">Código no GitHub <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></a>
             </div>
-          </article> <article class="project-card project-card--enemtri" data-categories="web python dados">
-  <a class="project-cover project-cover--enemtri" href="https://enemtri.onrender.com" target="_blank" rel="noopener noreferrer" aria-label="Abrir ENEM TRI">
-    <span class="project-cover__index">02 / EDUCAÇÃO</span>
-    <div class="enemtri-preview" aria-hidden="true">
-      <div class="enemtri-preview__top"><span class="enemtri-mark">●</span><strong>ENEM<span>TRI</span></strong><small>Entrar&nbsp;&nbsp; Criar conta</small></div>
-      <div class="enemtri-preview__content"><div><b>A prova oficial<br>do ENEM, com<br>correção na hora</b><p>Abra o PDF do INEP, marque suas respostas e veja seus acertos pelo gabarito oficial.</p><span class="enemtri-preview__button">Criar conta</span></div><div class="enemtri-preview__paper"><strong>enem<span>2024</span></strong><i></i><i></i><i></i><i></i></div></div>
-    </div>
-    <span class="project-cover__open"><svg class="icon" aria-hidden="true"><use href="#arrow-up-right" /></svg></span>
-  </a>
-  <div class="project-card__body">
-    <div class="project-card__heading"><h3>ENEM TRI</h3><span class="project-type">PESSOAL</span></div>
-    <div class="scope" aria-label="Camadas do projeto"><span>Dados</span><span>Backend</span><span>Interface</span></div>
-    <p>Plataforma de simulados com provas oficiais do INEP, cartão-resposta digital e estimativa de desempenho pela TRI.</p>
-    <ul class="tags" aria-label="Tecnologia"><li>PHP</li></ul>
-    <a class="project-link" href="https://enemtri.onrender.com" target="_blank" rel="noopener noreferrer">Acessar plataforma <svg class="icon" aria-hidden="true"><use href="#arrow-up-right" /></svg></a>
-  </div>
-</article>
-  <a class="project-card project-card--more" href="projetos.html">
-    <span class="project-more__count" aria-hidden="true">+6</span>
-    <span class="project-more__text">
-      <strong>OUTROS PROJETOS</strong>
-      Talentix, Academia Fit, Lumora, Biblioteca, Sistema Python e Gestão de Estoque, com código no GitHub.
-    </span>
-    <span class="project-more__cta">Ver todos <svg class="icon" aria-hidden="true"><use href="#arrow-up-right" /></svg></span>
-  </a></div>
-  <div class="projects-bottom"><p>Estes são os projetos que já podem ser acessados pela internet.</p><a class="button button--ink projects-all-button" href="projetos.html">VER OUTROS PROJETOS <svg class="icon" aria-hidden="true"><use href="#arrow-up-right" /></svg></a></div>
-</section>
-<section id="galeria" class="gallery section" aria-labelledby="galleryTitle">
-        <div class="container">
-          <div class="section-heading">
+          </div>
+          <nav class="strip" aria-label="Cores da página">
+            <a class="pane pane--cobalt" href="#projetos" data-light>Projetos</a>
+            <a class="pane pane--amber" href="#cursos" data-light>Cursos</a>
+            <a class="pane pane--oxblood" href="#freelance" data-light>Orçamento</a>
+          </nav>
+          <div class="pane pane--flush shot opening__feature pane--lightable" data-light>
+            <img src="assets/img/optimized/churrasplan.webp" width="1440" height="900" alt="Página inicial do ChurrasPlan" fetchpriority="high" />
+            <a class="shot__zoom" href="assets/img/optimized/churrasplan.webp" data-gallery-item data-title="ChurrasPlan — página inicial" data-image="assets/img/optimized/churrasplan.webp">
+              <svg class="icon" aria-hidden="true"><use href="#i-expand" /></svg> Ampliar
+            </a>
+          </div>
+          <div class="pane pane--seeded opening__caption" data-light>
             <div>
-              <p class="eyebrow">02 / CADA PROJETO, UMA IDENTIDADE</p>
-              <h2 class="display-title" id="galleryTitle">
-                DE PERTO
-                <span class="title-dot">.</span>
-              </h2>
+              <h2 class="display title-m">ChurrasPlan</h2>
+              <p class="muted">Do número de convidados à lista de compras: quantidades, orçamento e divisão de custos de um churrasco.</p>
             </div>
-            <p class="section-intro">
-              As marcas dos meus projetos.
-              <br />
-              Selecione uma para explorar a interface.
-            </p>
-          </div>
-          <div class="gallery__grid">
-            <a
-              class="gallery__item"
-              href="assets/img/optimized/lumora.webp"
-              data-gallery-item
-              data-title="Lumora App — interface de gestão financeira"
-              data-image="assets/img/optimized/lumora.webp"
-            >
-              <img src="DOCS/marca-lumora.webp" alt="Marca Lumora" width="240" height="200" loading="lazy" />
-              <span>
-                LUMORA
-                <svg class="icon" aria-hidden="true">
-                  <use href="#arrow-up-right" />
-                </svg>
-              </span>
-            </a>
-            <a
-              class="gallery__item"
-              href="assets/img/optimized/academia-fit.webp"
-              data-gallery-item
-              data-title="Academia Fit — página inicial"
-              data-image="assets/img/optimized/academia-fit.webp"
-            >
-              <img src="DOCS/ACADEMIAFIT.webp" alt="Marca Academia Fit" width="240" height="200" loading="lazy" />
-              <span>
-                ACADEMIA FIT
-                <svg class="icon" aria-hidden="true">
-                  <use href="#arrow-up-right" />
-                </svg>
-              </span>
-            </a>
-            <a
-              class="gallery__item"
-              href="assets/img/optimized/biblioteca.webp"
-              data-gallery-item
-              data-title="Sistema Biblioteca — catálogo e gerenciamento"
-              data-image="assets/img/optimized/biblioteca.webp"
-            >
-              <img src="DOCS/BIBLIOTECA.webp" alt="Marca Biblioteca" width="240" height="200" loading="lazy" />
-              <span>
-                BIBLIOTECA
-                <svg class="icon" aria-hidden="true">
-                  <use href="#arrow-up-right" />
-                </svg>
-              </span>
-            </a>
-            <a
-              class="gallery__item"
-              href="assets/img/optimized/python.webp"
-              data-gallery-item
-              data-title="Sistema Python — autenticação de usuários"
-              data-image="assets/img/optimized/python.webp"
-            >
-              <img src="DOCS/SISTEMAPY.webp" alt="Marca Python" width="240" height="200" loading="lazy" />
-              <span>
-                PYTHON
-                <svg class="icon" aria-hidden="true">
-                  <use href="#arrow-up-right" />
-                </svg>
-              </span>
-            </a>
-            <a
-              class="gallery__item"
-              href="assets/img/optimized/estoque.webp"
-              data-gallery-item
-              data-title="Gestão de Estoque — painel de produtos"
-              data-image="assets/img/optimized/estoque.webp"
-            >
-              <img src="DOCS/ESTOQUE.webp" alt="Marca Estoque" width="240" height="200" loading="lazy" />
-              <span>
-                ESTOQUE
-                <svg class="icon" aria-hidden="true">
-                  <use href="#arrow-up-right" />
-                </svg>
-              </span>
-            </a>
-          </div>
-        </div>
-      </section>
-      <section id="sobre" class="about section" aria-labelledby="aboutTitle">
-        <div class="container about__grid">
-          <div class="about__heading">
-            <p class="eyebrow">03 / EU</p>
-            <h2 class="display-title" id="aboutTitle">
-              SOBRE
-              <br />
-              MIM
-              <span class="title-dot">.</span>
-            </h2>
-            <p class="about__full-name">
-              Arthur Henrique de Paula Barbosa
-              <br />
-              Belo Horizonte, Minas Gerais
-            </p>
-            <div class="profile-socials" role="group" aria-label="Perfis profissionais">
-              <a
-                href="https://www.linkedin.com/in/arthurhenrique-eng/"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="LinkedIn de Arthur Barbosa"
-              >
-                <img src="DOCS/LINKEDIN.webp" width="44" height="44" alt="" />
-              </a>
-              <a
-                href="https://github.com/ArthurHenrique-eng"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="GitHub de Arthur Barbosa"
-              >
-                <img src="DOCS/GITHUB.webp" width="44" height="44" alt="" />
-              </a>
-              <span class="profile-socials__lattes">
-                <a href="http://lattes.cnpq.br/7321023170995883" target="_blank" rel="noopener noreferrer" aria-label="Currículo Lattes de Arthur Barbosa">
-                <img src="DOCS/lattes.webp" width="37" height="44" alt="" />
-                </a>
-              </span>
+            <div class="actions">
+              <a class="glass-button glass-button--cobalt" href="https://churrasplan.vercel.app" target="_blank" rel="noopener noreferrer">Abrir o site <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></a>
             </div>
           </div>
-          <div class="about__content">
-            <h3>
-              Gosto de entender o problema.
-              <br />
-              E de construir o caminho até a solução.
-            </h3>
-            <p>
-              Sou estudante do Técnico em Desenvolvimento de Sistemas no SENAC Minas, com foco em desenvolvimento Full Stack. Minha curiosidade começa na modelagem dos dados e vai até a experiência de quem usa o sistema.
-            </p>
-            <p>
-              Trabalho de forma organizada e incremental: divido o problema, testo cada etapa e documento o que construí. Busco minha primeira oportunidade em tecnologia para contribuir com o que já aprendi e evoluir em equipe.
-            </p>
-            <div class="skills">
-              <h4>MINHA CAIXA DE FERRAMENTAS</h4>
-              <ul>
-                <li>HTML</li>
-                <li>CSS</li>
-                <li>JS</li>
-                <li>PYTHON</li>
-                <li>PHP</li>
-                <li>C#</li>
-                <li>SQL</li>
-                <li>DBMS</li>
-                <li>MySQL</li>
-                <li>SQLite</li>
-                <li>Git &amp; GitHub</li>
-                <li>VS Code</li>
-                <li>VS Code 2022</li>
-              </ul>
+          <nav class="opening__stack" aria-label="Linguagens principais">
+            <a class="pane" href="#linguagens" data-lang-link="python" data-light>Python <small>5 projetos · 2 cursos</small></a>
+            <a class="pane" href="#linguagens" data-lang-link="js" data-light>JavaScript <small>6 projetos · 3 cursos</small></a>
+            <a class="pane" href="#linguagens" data-lang-link="php" data-light>PHP <small>1 projeto · 2 cursos</small></a>
+            <a class="pane" href="#linguagens" data-lang-link="sql" data-light>SQL <small>4 projetos · 5 cursos</small></a>
+          </nav>
+          <a class="pane pane--flush opening__enem pane--lightable" href="https://enemtri.onrender.com" target="_blank" rel="noopener noreferrer" data-light>
+            <div class="shot shot--frost">
+              <img src="assets/img/optimized/enemtri.webp" width="1440" height="900" alt="" loading="lazy" />
             </div>
-            <div class="languages">
-              <h4>IDIOMAS</h4>
-              <p>
-                Português
-                <span>Nativo</span>
-              </p>
-              <p>
-                Inglês
-                <span>Intermediário</span>
-              </p>
-              <p>
-                Espanhol
-                <span>Intermediário</span>
-              </p>
+            <div><strong>ENEM TRI</strong> <span class="pane-label">No ar <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></span></div>
+          </a>
+          <figure class="pane pane--flush opening__photo" data-light>
+            <img src="assets/img/optimized/arthur.webp" width="1000" height="1333" alt="Arthur Henrique sentado à mesa de trabalho" />
+          </figure>
+        </section>
+
+        <!-- Projetos -->
+        <section class="bay" id="projetos" aria-labelledby="projetosTitulo">
+          <div class="bay-head">
+            <div class="pane pane--seeded" data-light>
+              <h2 class="display title-l" id="projetosTitulo">Projetos</h2>
+            </div>
+            <div class="pane" data-light>
+              <p class="lede">Dois sistemas publicados, com backend e banco de dados, e seis repositórios abertos no GitHub. O vidro de cada tela clareia quando ela entra na sua vista.</p>
             </div>
           </div>
-        </div>
-      </section>
-      <section id="formacao" class="section journey container" aria-labelledby="journeyTitle">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow">04 / APRENDER E APLICAR</p>
-            <h2 class="display-title" id="journeyTitle">
-              FORMAÇÃO
-              <br />
-              ACADÊMICA
-            </h2>
-            <p class="journey__subtitle">CURSOS TÉCNICOS | CERTIFICADOS | FACULDADES</p>
+
+          <div class="live">
+            <article class="pane project pane--lightable" id="p-churrasplan" data-langs="python sql js" data-light>
+              <div class="shot shot--frost">
+                <img src="assets/img/optimized/churrasplan.webp" width="1440" height="900" alt="ChurrasPlan, página inicial" loading="lazy" />
+                <a class="shot__zoom" href="assets/img/optimized/churrasplan.webp" data-gallery-item data-title="ChurrasPlan — página inicial" data-image="assets/img/optimized/churrasplan.webp"><svg class="icon" aria-hidden="true"><use href="#i-expand" /></svg> Ampliar</a>
+              </div>
+              <div class="project__body">
+                <div class="project__head">
+                  <h3 class="display title-m">ChurrasPlan</h3>
+                  <span class="project__kind">No ar · planejamento</span>
+                </div>
+                <p class="muted">Do número de convidados à lista de compras. Planejamento de churrascos com cálculo de quantidades, orçamento e divisão de custos.</p>
+                <ul class="chips" aria-label="Tecnologias"><li>Python</li><li>FastAPI</li><li>MySQL</li><li>JavaScript</li></ul>
+                <div class="project__links">
+                  <a class="text-link" href="https://churrasplan.vercel.app" target="_blank" rel="noopener noreferrer">Abrir o site <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+                </div>
+              </div>
+            </article>
+            <article class="pane project pane--lightable" id="p-enemtri" data-langs="php" data-light>
+              <div class="shot shot--frost">
+                <img src="assets/img/optimized/enemtri.webp" width="1440" height="900" alt="ENEM TRI, página inicial" loading="lazy" />
+                <a class="shot__zoom" href="assets/img/optimized/enemtri.webp" data-gallery-item data-title="ENEM TRI — página inicial" data-image="assets/img/optimized/enemtri.webp"><svg class="icon" aria-hidden="true"><use href="#i-expand" /></svg> Ampliar</a>
+              </div>
+              <div class="project__body">
+                <div class="project__head">
+                  <h3 class="display title-m">ENEM TRI</h3>
+                  <span class="project__kind">No ar · educação</span>
+                </div>
+                <p class="muted">Simulados com as provas oficiais do INEP, cartão-resposta digital e estimativa de desempenho pela TRI.</p>
+                <ul class="chips" aria-label="Tecnologias"><li>PHP</li></ul>
+                <div class="project__links">
+                  <a class="text-link" href="https://enemtri.onrender.com" target="_blank" rel="noopener noreferrer">Abrir o site <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+                </div>
+              </div>
+            </article>
           </div>
-        </div>
-        <div class="journey__grid">
-          <div>
-            <ol class="timeline">
-              <li>
-                <span class="timeline__date">EM ANDAMENTO / ATÉ JUL. 2027</span>
-                <h3>Técnico — Desenvolvimento de Sistemas</h3>
-                <p>
-                  SENAC Minas · Contagem, MG
-                  <br />
-                  Período noturno
-                </p>
-              </li>
-              <li>
-                <span class="timeline__date">CONCLUÍDO / DEZ. 2025</span>
-                <h3>Ensino Fundamental e Médio</h3>
-                <p>Escola SESI Alvimar Carneiro de Rezende</p>
-              </li>
-            </ol>
-          </div>
-          <div id="experiencia" class="experience">
-            <span class="eyebrow">2025 — ATUAL</span>
-            <h3>
-              APRENDIZADO
-              <br />
-              QUE VIRA PRÁTICA.
-            </h3>
-            <p>
-              Desenvolvimento de software em projetos acadêmicos e pessoais. Sistemas de gestão financeira, estoque e autenticação, aplicando desenvolvimento web e banco de dados de ponta a ponta.
-            </p>
-            <ul class="soft-skills">
-              <li>TRABALHO EM EQUIPE</li>
-              <li>ADAPTABILIDADE</li>
-              <li>CAPACIDADE DE APRENDIZAGEM</li>
-              <li>ATENÇÃO</li>
-            </ul>
-          </div>
-        </div>
-        <div id="certificacoes" class="certifications">
-          <div class="certifications__heading">
-            <h3 class="small-heading">CERTIFICAÇÕES &amp; CURSOS</h3>
-            <span class="certifications__hint">Clique em um certificado para visualizar</span>
-          </div>
-          <div class="certifications__list">
-            <button
-              class="certificate-card"
-              type="button"
-              data-certificate-card
-              data-title="Pacote Microsoft Office 2016 — 110H"
-              data-image="assets/img/certificados/office-2016.webp"
-              data-linkedin="https://www.linkedin.com/in/arthurhenrique-eng/details/certifications/"
-            >
-              <span class="cert-number">01</span>
-              <span>
-                <strong>Pacote Microsoft Office 2016 — 110H</strong>
-                <small>Word, Excel e PowerPoint · Básico ao Avançado</small>
-              </span>
-              <span class="cert-provider">Fundação Bradesco</span>
-              <svg class="icon" aria-hidden="true"><use href="#arrow-up-right" /></svg>
-            </button>
-            <button
-              class="certificate-card"
-              type="button"
-              data-certificate-card
-              data-title="Python — Básico + Avançado — 80H"
-              data-image="assets/img/certificados/python-avancado.webp"
-              data-linkedin="https://www.linkedin.com/in/arthurhenrique-eng/details/certifications/"
-            >
-              <span class="cert-number">02</span>
-              <span>
-                <strong>Python — Básico + Avançado — 80H</strong>
-                <small>Fundamentos, POO, arquivos e interfaces gráficas</small>
-              </span>
-              <span class="cert-provider">IFMG</span>
-              <svg class="icon" aria-hidden="true"><use href="#arrow-up-right" /></svg>
-            </button>
-            <button
-              class="certificate-card"
-              type="button"
-              data-certificate-card
-              data-title="Programação Web — Básico + Avançado — 80H"
-              data-image="assets/img/certificados/programacao-web-avancado.webp"
-              data-linkedin="https://www.linkedin.com/in/arthurhenrique-eng/details/certifications/"
-            >
-              <span class="cert-number">03</span>
-              <span>
-                <strong>Programação Web — Básico + Avançado — 80H</strong>
-                <small>Front-end, Python, JavaScript e banco de dados</small>
-              </span>
-              <span class="cert-provider">IFMG</span>
-              <svg class="icon" aria-hidden="true"><use href="#arrow-up-right" /></svg>
-            </button>
-            <button
-              class="certificate-card"
-              type="button"
-              data-certificate-card
-              data-title="Programador Java — Nível Básico — 40H"
-              data-image="assets/img/certificados/java-basico.webp"
-              data-linkedin="https://www.linkedin.com/in/arthurhenrique-eng/details/certifications/"
-            >
-              <span class="cert-number">04</span>
-              <span>
-                <strong>Programador Java — Nível Básico — 40H</strong>
-                <small>Fundamentos, estruturas de controle, modularização e POO</small>
-              </span>
-              <span class="cert-provider">IFMG</span>
-              <svg class="icon" aria-hidden="true"><use href="#arrow-up-right" /></svg>
-            </button>
-            <button
-              class="certificate-card"
-              type="button"
-              data-certificate-card
-              data-title="Web Designer — 40H"
-              data-image="assets/img/certificados/web-designer.webp"
-              data-linkedin="https://www.linkedin.com/in/arthurhenrique-eng/details/certifications/"
-            >
-              <span class="cert-number">05</span>
-              <span>
-                <strong>Web Designer — 40H</strong>
-                <small>Edição de imagens, CSS e prototipagem de websites</small>
-              </span>
-              <span class="cert-provider">IFMG</span>
-              <svg class="icon" aria-hidden="true"><use href="#arrow-up-right" /></svg>
-            </button>
-            <button
-              class="certificate-card"
-              type="button"
-              data-certificate-card
-              data-title="Segurança e Proteção Digital"
-              data-image="assets/img/certificados/seguranca-digital.webp"
-              data-linkedin="https://www.linkedin.com/in/arthurhenrique-eng/details/certifications/"
-            >
-              <span class="cert-number">06</span>
-              <span>
-                <strong>Segurança e Proteção Digital</strong>
-                <small>Ameaças digitais, privacidade e boas práticas de proteção</small>
-              </span>
-              <span class="cert-provider">Cisco Networking Academy</span>
-              <svg class="icon" aria-hidden="true"><use href="#arrow-up-right" /></svg>
-            </button>
 
-            <button
-              class="certificate-card"
-              type="button"
-              data-certificate-card
-              data-title="Introdução à Cibersegurança — 6H"
-              data-image="assets/img/certificados/cybersecurity-basico-6h.webp"
-              data-linkedin="https://www.linkedin.com/in/arthurhenrique-eng/overlay/Certifications/2059045304/treasury/?profileId=ACoAAFwcKFUB05XuIE0lOlItqPqsEmttSGcpU8s"
-            >
-              <span class="cert-number">07</span>
-              <span>
-                <strong>Introdução à Cibersegurança — 6H</strong>
-                <small> Fundamentos de segurança digital, ameaças cibernéticas, vulnerabilidades e boas práticas de proteção.</small>
-              </span>
-              <span class="cert-provider">Cisco Networking Academy</span>
-                <svg class="icon" aria-hidden="true">
-                  <use href="#arrow-up-right" />
-                </svg>
-            </button>
-
-            <button
-                class="certificate-card"
-                type="button"
-                data-certificate-card
-                 data-title="Programador Web — 200H"
-                 data-image="assets/img/certificados/programador-web.webp"
-                 data-linkedin="https://www.linkedin.com/in/arthurhenrique-eng/details/certifications/"
-            >
-              <span class="cert-number">08</span>
-              <span>
-                <strong>Programador Web — 200H</strong>
-                <small>HTML, CSS, Lógica da Programação, JavaScript, Banco de Dados, Projetos de Sistemas Web.</small>
-               </span>
-              <span class="cert-provider">IFRS - Instituto Federal do Rio Grande do Sul</span>
-                <svg class="icon" aria-hidden="true"><use href="#arrow-up-right" /></svg>
-            </button>
-
-            <button
-              class="certificate-card"
-              type="button"
-              data-certificate-card
-              data-title="Projeto de Sistemas Web — 30H"
-              data-image="assets/img/certificados/sistemas-web-avancado-30h.webp"
-              data-linkedin="https://www.linkedin.com/in/arthurhenrique-eng/details/certifications/"
-            >
-              <span class="cert-number">09</span>
-              <span>
-                <strong>Projeto de Sistemas Web — 30H</strong>
-                <small>Requisitos, modelagem, engenharia, validação e desenvolvimento de projetos para sistemas Web.</small>
-              </span>
-              <span class="cert-provider">IFRS - Instituto Federal do Rio Grande do Sul</span>
-                <svg class="icon" aria-hidden="true"><use href="#arrow-up-right" /></svg>
-            </button>
-
-            <button
-                class="certificate-card"
-                type="button"
-                data-certificate-card
-                 data-title="Administrador de Banco de Dados — 200H"
-                 data-image="assets/img/certificados/administrador-de-banco-de-dados.webp"
-                 data-linkedin="https://www.linkedin.com/in/arthurhenrique-eng/details/certifications/"
-            >
-              <span class="cert-number">10</span>
-              <span>
-                <strong>Administrador de Banco de Dados — 200H</strong>
-                <small>Administração, modelagem, implementação e manutenção de bancos de dados.</small>
-               </span>
-              <span class="cert-provider">IFRS - Instituto Federal do Rio Grande do Sul</span>
-                <svg class="icon" aria-hidden="true"><use href="#arrow-up-right" /></svg>
-            </button>
-
-          
-            <button
-              class="certificate-card"
-              type="button"
-              data-certificate-card
-              data-title="Node.js: Introdução ao Desenvolvimento de APIs Modernas — 40H"
-              data-image="assets/img/certificados/nodejs-basico-40h.webp"
-              data-linkedin="https://www.linkedin.com/in/arthurhenrique-eng/details/certifications/"
-            >
-              <span class="cert-number">11</span>
-              <span>
-                <strong>Node.js: Introdução ao Desenvolvimento de APIs Modernas — 40H</strong>
-                  <small>Node.js, APIs RESTful, Express.js, bancos de dados, autenticação e autorização.</small>
-              </span>
-              <span class="cert-provider">IFRS - Instituto Federal do Rio Grande do Sul</span>
-                <svg class="icon" aria-hidden="true"><use href="#arrow-up-right" /></svg>
-            </button>
-
-
-            <button
-              class="certificate-card"
-              type="button"
-              data-certificate-card
-              data-title="PHP para Iniciantes: Fundamentos Práticos para o Desenvolvimento Web — 30H"
-              data-image="assets/img/certificados/php-basico-30h.webp"
-              data-linkedin="https://www.linkedin.com/in/arthurhenrique-eng/details/certifications/"
-            >
-              <span class="cert-number">12</span>
-              <span>
-                <strong>PHP para Iniciantes: Fundamentos Práticos para o Desenvolvimento Web — 30H</strong>
-                <small>Fundamentos de PHP, controle de fluxo, funções, arrays e desenvolvimento de formulários web.</small>
-              </span>
-              <span class="cert-provider">IFRS - Instituto Federal do Rio Grande do Sul</span>
-                <svg class="icon" aria-hidden="true"><use href="#arrow-up-right" /></svg>
-            </button>
-
-
-            <button
-              class="certificate-card"
-              type="button"
-              data-certificate-card
-              data-title="Desenvolvimento Backend com PHP: POO e Integração com MySQL — 30H"
-              data-image="assets/img/certificados/php-intermediario-30h.webp"
-              data-linkedin="https://www.linkedin.com/in/arthurhenrique-eng/details/certifications/"
-            >
-            <span class="cert-number">13</span>
-            <span>
-              <strong>Desenvolvimento Backend com PHP: POO e Integração com MySQL — 30H</strong>
-              <small>PHP, programação orientada a objetos, MySQL, APIs e desenvolvimento backend.</small>
-            </span>
-            <span class="cert-provider">IFRS - Instituto Federal do Rio Grande do Sul</span>
-              <svg class="icon" aria-hidden="true"><use href="#arrow-up-right" /></svg>
-            </button>
-
-        
-            <button
-              class="certificate-card"
-              type="button"
-              data-certificate-card
-              data-title="Programação Básica com Java I — 40H"
-              data-image="assets/img/certificados/java-i-basico-40h.webp"
-              data-linkedin="https://www.linkedin.com/in/arthurhenrique-eng/details/certifications/"
-            >
-              <span class="cert-number">14</span>
-              <span>
-                <strong>Programação Básica com Java I — 40H</strong>
-                <small>Conceitos fundamentais, introdução à programação e fundamentos da linguagem Java.</small>
-              </span>
-              <span class="cert-provider">IFRS - Instituto Federal do Rio Grande do Sul</span>
-                <svg class="icon" aria-hidden="true"><use href="#arrow-up-right" /></svg>
-            </button>
-
-          <!--
-              // MODELO PARA ADICIONAR UM NOVO CURSO NO FUTURO:
-              // <button
-              //   class="certificate-card"
-              //   type="button"
-              //   data-certificate-card
-              //   data-title="NOME DO CURSO — 00H"
-              //   data-image="assets/img/certificados/NOME-DO-CERTIFICADO.webp"
-              //   data-linkedin="LINK_DO_CERTIFICADO_OU_LINKEDIN"
-              // >
-              //   <span class="cert-number">15</span>
-              //   <span>
-              //     <strong>NOME DO CURSO — 00H</strong>
-              //     <small>DESCRIÇÃO CURTA DO CONTEÚDO</small>
-              //   </span>
-              //   <span class="cert-provider">INSTITUIÇÃO</span>
-              //   <svg class="icon" aria-hidden="true"><use href="#arrow-up-right" /></svg>
-              // </button>
-            -->
-              
-          </div>
-        </div>
-      </section>
-      <section id="contato" class="contact section" aria-labelledby="contactTitle">
-        <div class="container contact__grid">
-          <div class="contact__copy">
-            <p class="eyebrow">05 / O PRÓXIMO PASSO COMEÇA COM UM OLÁ</p>
-            <h2 class="display-title" id="contactTitle">
-              VAMOS
-              <br />
-              CONSTRUIR
-              <br />
-              ALGO
-              <span>?</span>
-            </h2>
-            <p>Uma oportunidade, uma ideia ou uma conversa sobre tecnologia. Vou gostar de conhecer.</p>
-            <a class="contact__email" href="mailto:arthurhpb7@gmail.com" id="emailTexto">
-              arthurhpb7@gmail.com
-              <svg class="icon" aria-hidden="true">
-                <use href="#arrow-up-right" />
-              </svg>
+          <div class="repos">
+            <article class="pane project pane--lightable" id="p-talentix" data-langs="python sql js" data-light>
+              <div class="shot shot--frost">
+                <img src="assets/img/optimized/talentix.webp" alt="Talentix, tela de login e cadastro" loading="lazy" />
+                <a class="shot__zoom" href="assets/img/optimized/talentix.webp" data-gallery-item data-title="Talentix — recrutamento" data-image="assets/img/optimized/talentix.webp"><svg class="icon" aria-hidden="true"><use href="#i-expand" /></svg> Ampliar</a>
+              </div>
+              <div class="project__body">
+                <div class="project__head">
+                  <h3 class="display title-s">Talentix</h3>
+                  <span class="project__kind">Acadêmico, em equipe</span>
+                </div>
+                <p class="muted">Recrutamento com perfis, vagas, candidaturas e uma API organizada em módulos.</p>
+                <ul class="chips" aria-label="Tecnologias"><li>Python</li><li>FastAPI</li><li>MySQL</li><li>JavaScript</li></ul>
+                <div class="project__links"><a class="text-link" href="https://github.com/PROJETO-SENAC-MINAS/Talentix" target="_blank" rel="noopener noreferrer">Ver código <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></a></div>
+              </div>
+            </article>
+            <article class="pane project pane--lightable" id="p-academiafit" data-langs="html css js" data-light>
+              <div class="shot shot--frost">
+                <img src="assets/img/optimized/academia-fit.webp" alt="Academia Fit, página inicial" loading="lazy" />
+                <a class="shot__zoom" href="assets/img/optimized/academia-fit.webp" data-gallery-item data-title="Academia Fit — página inicial" data-image="assets/img/optimized/academia-fit.webp"><svg class="icon" aria-hidden="true"><use href="#i-expand" /></svg> Ampliar</a>
+              </div>
+              <div class="project__body">
+                <div class="project__head">
+                  <h3 class="display title-s">Academia Fit</h3>
+                  <span class="project__kind">Gestão de academias</span>
+                </div>
+                <p class="muted">Alunos, treinos, planos e evolução física reunidos em um sistema de gerenciamento.</p>
+                <ul class="chips" aria-label="Tecnologias"><li>HTML</li><li>CSS</li><li>JavaScript</li></ul>
+                <div class="project__links"><a class="text-link" href="https://github.com/ArthurHenrique-eng/Academia_Fit" target="_blank" rel="noopener noreferrer">Ver código <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></a></div>
+              </div>
+            </article>
+            <article class="pane project pane--lightable" id="p-lumora" data-langs="python sql js" data-light>
+              <div class="shot shot--frost">
+                <img src="assets/img/optimized/lumora.webp" alt="Lumora App, dashboard financeiro" loading="lazy" />
+                <a class="shot__zoom" href="assets/img/optimized/lumora.webp" data-gallery-item data-title="Lumora App — gestão financeira" data-image="assets/img/optimized/lumora.webp"><svg class="icon" aria-hidden="true"><use href="#i-expand" /></svg> Ampliar</a>
+              </div>
+              <div class="project__body">
+                <div class="project__head">
+                  <h3 class="display title-s">Lumora App</h3>
+                  <span class="project__kind">Finanças</span>
+                </div>
+                <p class="muted">Aplicação web com autenticação, dashboard interativo e análise de dados financeiros.</p>
+                <ul class="chips" aria-label="Tecnologias"><li>Python</li><li>Flask</li><li>SQLite</li><li>JavaScript</li></ul>
+                <div class="project__links"><a class="text-link" href="https://github.com/ArthurHenrique-eng/LUMORA-APP" target="_blank" rel="noopener noreferrer">Ver código <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></a></div>
+              </div>
+            </article>
+            <article class="pane project pane--lightable" id="p-biblioteca" data-langs="python sql html js" data-light>
+              <div class="shot shot--frost">
+                <img src="assets/img/optimized/biblioteca.webp" alt="Sistema Biblioteca, catálogo" loading="lazy" />
+                <a class="shot__zoom" href="assets/img/optimized/biblioteca.webp" data-gallery-item data-title="Sistema Biblioteca — catálogo e gerenciamento" data-image="assets/img/optimized/biblioteca.webp"><svg class="icon" aria-hidden="true"><use href="#i-expand" /></svg> Ampliar</a>
+              </div>
+              <div class="project__body">
+                <div class="project__head">
+                  <h3 class="display title-s">Biblioteca</h3>
+                  <span class="project__kind">Escolar</span>
+                </div>
+                <p class="muted">Controle de acervo, alunos, empréstimos e devoluções para bibliotecas escolares.</p>
+                <ul class="chips" aria-label="Tecnologias"><li>Python</li><li>MySQL</li><li>HTML</li><li>JavaScript</li></ul>
+                <div class="project__links"><a class="text-link" href="https://github.com/ArthurHenrique-eng/SistemaBiblioteca" target="_blank" rel="noopener noreferrer">Ver código <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></a></div>
+              </div>
+            </article>
+            <article class="pane project pane--lightable" id="p-python" data-langs="python" data-light>
+              <div class="shot shot--frost">
+                <img src="assets/img/optimized/python.webp" alt="Sistema Python, tela de login" loading="lazy" />
+                <a class="shot__zoom" href="assets/img/optimized/python.webp" data-gallery-item data-title="Sistema Python — autenticação de usuários" data-image="assets/img/optimized/python.webp"><svg class="icon" aria-hidden="true"><use href="#i-expand" /></svg> Ampliar</a>
+              </div>
+              <div class="project__body">
+                <div class="project__head">
+                  <h3 class="display title-s">Sistema Python</h3>
+                  <span class="project__kind">Desktop</span>
+                </div>
+                <p class="muted">Autenticação com validação de credenciais, limite de tentativas e organização modular.</p>
+                <ul class="chips" aria-label="Tecnologias"><li>Python</li><li>Tkinter</li></ul>
+                <div class="project__links"><a class="text-link" href="https://github.com/ArthurHenrique-eng/SISTEMA_PYTHON" target="_blank" rel="noopener noreferrer">Ver código <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></a></div>
+              </div>
+            </article>
+            <article class="pane project pane--lightable" id="p-estoque" data-langs="html css js" data-light>
+              <div class="shot shot--frost">
+                <img src="assets/img/optimized/estoque.webp" alt="Gestão de Estoque, painel de produtos" loading="lazy" />
+                <a class="shot__zoom" href="assets/img/optimized/estoque.webp" data-gallery-item data-title="Gestão de Estoque — painel de produtos" data-image="assets/img/optimized/estoque.webp"><svg class="icon" aria-hidden="true"><use href="#i-expand" /></svg> Ampliar</a>
+              </div>
+              <div class="project__body">
+                <div class="project__head">
+                  <h3 class="display title-s">Gestão de Estoque</h3>
+                  <span class="project__kind">Operação</span>
+                </div>
+                <p class="muted">Controle de produtos, lotes, vendas e relatórios em um painel administrativo.</p>
+                <ul class="chips" aria-label="Tecnologias"><li>HTML</li><li>CSS</li><li>JavaScript</li></ul>
+                <div class="project__links"><a class="text-link" href="https://github.com/ArthurHenrique-eng/GESTAO_ESTOQUE" target="_blank" rel="noopener noreferrer">Ver código <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></a></div>
+              </div>
+            </article>
+            <a class="pane pane--cobalt repos__all" href="https://github.com/ArthurHenrique-eng" target="_blank" rel="noopener noreferrer" data-light>
+              <strong class="display title-m">Todos os repositórios</strong>
+              <span class="text-link">github.com/ArthurHenrique-eng <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></span>
             </a>
-            <div class="contact__tools">
-              <button
-                class="copy-button"
-                id="copiarEmail"
-                data-copy="arthurhpb7@gmail.com"
-                data-copy-label="E-mail"
-                type="button"
-                hidden
-              >
-                <svg class="icon" aria-hidden="true">
-                  <use href="#copy" />
-                </svg>
-                Copiar e-mail
-              </button>
-              <a href="tel:+5531989695319" id="telefoneTexto">(31) 98969-5319</a>
-              <button
-                class="copy-button copy-button--icon"
-                id="copiarTelefone"
-                data-copy="(31) 98969-5319"
-                data-copy-label="Telefone"
-                type="button"
-                aria-label="Copiar telefone"
-                hidden
-              >
-                <svg class="icon" aria-hidden="true">
-                  <use href="#copy" />
-                </svg>
-              </button>
+          </div>
+        </section>
+
+        <!-- Linguagens -->
+        <section class="bay" id="linguagens" aria-labelledby="linguagensTitulo">
+          <div class="bay-head">
+            <div class="pane pane--seeded" data-light>
+              <h2 class="display title-l" id="linguagensTitulo">Linguagens</h2>
             </div>
-            <div class="contact__socials">
-              <a href="https://github.com/ArthurHenrique-eng" target="_blank" rel="noopener noreferrer">
-                GitHub
-                <svg class="icon" aria-hidden="true">
-                  <use href="#arrow-up-right" />
-                </svg>
-              </a>
-              <a href="https://www.linkedin.com/in/arthurhenrique-eng/" target="_blank" rel="noopener noreferrer">
-                LinkedIn
-                <svg class="icon" aria-hidden="true">
-                  <use href="#arrow-up-right" />
-                </svg>
-              </a>
+            <div class="pane" data-light>
+              <p class="lede">Escolha uma linguagem: os projetos que a usam acendem em cobalto, os cursos em âmbar, e o resto da parede fica fosco.</p>
             </div>
           </div>
-          <div class="contact__form-wrap">
-            <form id="contactForm" hidden>
-              <h3>ENTRE EM CONTATO.</h3>
-              <label for="contactName">Seu nome</label>
-              <input
-                id="contactName"
-                name="name"
-                type="text"
-                autocomplete="name"
-                placeholder="Como posso te chamar?"
-                required
-                minlength="2"
-                maxlength="100"
-              />
-              <label for="contactEmail">Seu e-mail</label>
-              <input
-                id="contactEmail"
-                name="email"
-                type="email"
-                autocomplete="email"
-                placeholder="voce@exemplo.com"
-                required
-                maxlength="180"
-              />
-              <label for="contactMessage">Sua mensagem</label>
-              <textarea
-                id="contactMessage"
-                name="message"
-                rows="4"
-                placeholder="Vamos conversar sobre…"
-                required
-                minlength="10"
-                maxlength="1500"
-              >
-              </textarea>
-              <button class="button button--ink" type="submit">
-                Preparar e-mail
-                <svg class="icon" aria-hidden="true">
-                  <use href="#arrow-up-right" />
-                </svg>
-              </button>
-              <p class="form-note">
-                Seu aplicativo de e-mail será aberto com a mensagem preenchida. Você revisa e envia por lá.
-              </p>
-              <p class="form-status" id="formStatus" role="status"></p>
-            </form>
-            <noscript>
-              <p>
-                Vamos conversar?
-                <a href="mailto:arthurhpb7@gmail.com">Envie um e-mail para arthurhpb7@gmail.com.</a>
-              </p>
-            </noscript>
+          <div class="langs" role="group" aria-label="Filtrar projetos e cursos por linguagem">
+            <button class="pane lang" type="button" data-lang="python" aria-pressed="false" data-light><span class="display">Python</span><span class="lang__count" data-lang-count>5 projetos · 2 cursos</span></button>
+            <button class="pane lang" type="button" data-lang="js" aria-pressed="false" data-light><span class="display">JavaScript</span><span class="lang__count" data-lang-count>6 projetos · 3 cursos</span></button>
+            <button class="pane lang" type="button" data-lang="sql" aria-pressed="false" data-light><span class="display">SQL</span><span class="lang__count" data-lang-count>4 projetos · 5 cursos</span></button>
+            <button class="pane lang" type="button" data-lang="php" aria-pressed="false" data-light><span class="display">PHP</span><span class="lang__count" data-lang-count>1 projeto · 2 cursos</span></button>
+            <button class="pane lang" type="button" data-lang="html" aria-pressed="false" data-light><span class="display">HTML</span><span class="lang__count" data-lang-count>3 projetos · 2 cursos</span></button>
+            <button class="pane lang" type="button" data-lang="css" aria-pressed="false" data-light><span class="display">CSS</span><span class="lang__count" data-lang-count>2 projetos · 3 cursos</span></button>
+            <button class="pane lang" type="button" data-lang="java" aria-pressed="false" data-light><span class="display">Java</span><span class="lang__count" data-lang-count>2 cursos</span></button>
+            <button class="pane lang" type="button" data-lang="node" aria-pressed="false" data-light><span class="display">Node.js</span><span class="lang__count" data-lang-count>1 curso</span></button>
           </div>
-        </div>
-      </section>
-    </main>
-    <footer class="site-footer">
-      <div class="container footer__top">
-        <a class="brand" href="#inicio" aria-label="Arthur Barbosa — voltar ao início">
-          <span class="brand__logo">
-            <img src="DOCS/ABLogotipo.webp" width="2000" height="2000" alt="" />
-          </span>
-          <span class="brand__descriptor">
-            ARTHUR BARBOSA
-            <br />
-            DESENVOLVEDOR WEB FULL STACK
-          </span>
-        </a>
-        <a class="text-link" href="#inicio">
-          De volta ao topo
-          <span aria-hidden="true">↑</span>
-        </a>
-      </div>
-      <div class="container footer__bottom">
-        <span>
-          ©
-          <span id="anoAtual">2026</span>
-          Arthur Barbosa
-        </span>
-        <span>BELO HORIZONTE, MG / BRASIL</span>
-        <span>TODOS OS DIREITOS RESERVADOS</span>
-      </div>
-    </footer>
+          <div class="lang-result" id="langResult" aria-live="polite">
+            <div class="pane pane--seeded">
+              <h3 class="pane-label" id="langProjectsLabel">Projetos</h3>
+              <ul id="langProjects"><li class="muted">Escolha uma linguagem acima.</li></ul>
+            </div>
+            <div class="pane pane--seeded">
+              <h3 class="pane-label" id="langCoursesLabel">Cursos</h3>
+              <ul id="langCourses"><li class="muted">As horas de estudo aparecem aqui.</li></ul>
+            </div>
+            <div class="pane lang-result__clear">
+              <div>
+                <p class="figure" id="langHours">926<small> h</small></p>
+                <p class="pane-label" id="langHoursLabel">de cursos no total</p>
+              </div>
+              <button class="glass-button" type="button" id="langClear" hidden>Acender tudo</button>
+            </div>
+          </div>
+          <div class="pane lang-also" data-light>
+            <span class="pane-label">Também uso</span>
+            <ul class="chips"><li>C#</li><li>Git e GitHub</li><li>VS Code</li><li>Visual Studio 2022</li><li>FastAPI</li><li>Flask</li><li>MySQL</li><li>SQLite</li></ul>
+          </div>
+        </section>
+
+        <!-- Cursos -->
+        <section class="bay" id="cursos" aria-labelledby="cursosTitulo">
+          <div class="bay-head">
+            <div class="pane pane--amber" data-light>
+              <h2 class="display title-l" id="cursosTitulo">Cursos</h2>
+            </div>
+            <div class="pane" data-light>
+              <p class="lede">14 certificados e 926 horas informadas, em quatro instituições: IFRS, IFMG, Cisco e Fundação Bradesco. Cada painel tem a largura da carga horária; clique para ver o certificado.</p>
+            </div>
+          </div>
+          <div class="courses">
+            <button class="pane course" type="button" style="--hours: 200" data-langs="html css js sql" data-light data-certificate-card data-title="Programador Web — 200H" data-image="assets/img/certificados/programador-web.webp" data-linkedin="https://www.linkedin.com/in/arthurhenrique-eng/details/certifications/">
+              <span class="figure">200<small>h</small></span><h3>Programador Web</h3><span class="course__meta">IFRS <svg class="icon" aria-hidden="true"><use href="#i-doc" /></svg></span>
+            </button>
+            <button class="pane course" type="button" style="--hours: 200" data-langs="sql" data-light data-certificate-card data-title="Administrador de Banco de Dados — 200H" data-image="assets/img/certificados/administrador-de-banco-de-dados.webp" data-linkedin="https://www.linkedin.com/in/arthurhenrique-eng/details/certifications/">
+              <span class="figure">200<small>h</small></span><h3>Administrador de Banco de Dados</h3><span class="course__meta">IFRS <svg class="icon" aria-hidden="true"><use href="#i-doc" /></svg></span>
+            </button>
+            <button class="pane course" type="button" style="--hours: 110" data-langs="" data-light data-certificate-card data-title="Pacote Microsoft Office 2016 — 110H" data-image="assets/img/certificados/office-2016.webp" data-linkedin="https://www.linkedin.com/in/arthurhenrique-eng/details/certifications/">
+              <span class="figure">110<small>h</small></span><h3>Pacote Microsoft Office 2016</h3><span class="course__meta">Fundação Bradesco <svg class="icon" aria-hidden="true"><use href="#i-doc" /></svg></span>
+            </button>
+            <button class="pane course" type="button" style="--hours: 80" data-langs="python" data-light data-certificate-card data-title="Python — Básico + Avançado — 80H" data-image="assets/img/certificados/python-avancado.webp" data-linkedin="https://www.linkedin.com/in/arthurhenrique-eng/details/certifications/">
+              <span class="figure">80<small>h</small></span><h3>Python, básico e avançado</h3><span class="course__meta">IFMG <svg class="icon" aria-hidden="true"><use href="#i-doc" /></svg></span>
+            </button>
+            <button class="pane course" type="button" style="--hours: 80" data-langs="html css js python sql" data-light data-certificate-card data-title="Programação Web — Básico + Avançado — 80H" data-image="assets/img/certificados/programacao-web-avancado.webp" data-linkedin="https://www.linkedin.com/in/arthurhenrique-eng/details/certifications/">
+              <span class="figure">80<small>h</small></span><h3>Programação Web, básico e avançado</h3><span class="course__meta">IFMG <svg class="icon" aria-hidden="true"><use href="#i-doc" /></svg></span>
+            </button>
+            <button class="pane course" type="button" style="--hours: 40" data-langs="js node sql" data-light data-certificate-card data-title="Node.js: Introdução ao Desenvolvimento de APIs Modernas — 40H" data-image="assets/img/certificados/nodejs-basico-40h.webp" data-linkedin="https://www.linkedin.com/in/arthurhenrique-eng/details/certifications/">
+              <span class="figure">40<small>h</small></span><h3>Node.js: APIs modernas</h3><span class="course__meta">IFRS <svg class="icon" aria-hidden="true"><use href="#i-doc" /></svg></span>
+            </button>
+            <button class="pane course" type="button" style="--hours: 40" data-langs="java" data-light data-certificate-card data-title="Programador Java — Nível Básico — 40H" data-image="assets/img/certificados/java-basico.webp" data-linkedin="https://www.linkedin.com/in/arthurhenrique-eng/details/certifications/">
+              <span class="figure">40<small>h</small></span><h3>Programador Java, básico</h3><span class="course__meta">IFMG <svg class="icon" aria-hidden="true"><use href="#i-doc" /></svg></span>
+            </button>
+            <button class="pane course" type="button" style="--hours: 40" data-langs="java" data-light data-certificate-card data-title="Programação Básica com Java I — 40H" data-image="assets/img/certificados/java-i-basico-40h.webp" data-linkedin="https://www.linkedin.com/in/arthurhenrique-eng/details/certifications/">
+              <span class="figure">40<small>h</small></span><h3>Programação básica com Java I</h3><span class="course__meta">IFRS <svg class="icon" aria-hidden="true"><use href="#i-doc" /></svg></span>
+            </button>
+            <button class="pane course" type="button" style="--hours: 40" data-langs="css" data-light data-certificate-card data-title="Web Designer — 40H" data-image="assets/img/certificados/web-designer.webp" data-linkedin="https://www.linkedin.com/in/arthurhenrique-eng/details/certifications/">
+              <span class="figure">40<small>h</small></span><h3>Web Designer</h3><span class="course__meta">IFMG <svg class="icon" aria-hidden="true"><use href="#i-doc" /></svg></span>
+            </button>
+            <button class="pane course" type="button" style="--hours: 30" data-langs="php sql" data-light data-certificate-card data-title="Desenvolvimento Backend com PHP: POO e Integração com MySQL — 30H" data-image="assets/img/certificados/php-intermediario-30h.webp" data-linkedin="https://www.linkedin.com/in/arthurhenrique-eng/details/certifications/">
+              <span class="figure">30<small>h</small></span><h3>Backend com PHP: POO e MySQL</h3><span class="course__meta">IFRS <svg class="icon" aria-hidden="true"><use href="#i-doc" /></svg></span>
+            </button>
+            <button class="pane course" type="button" style="--hours: 30" data-langs="php" data-light data-certificate-card data-title="PHP para Iniciantes: Fundamentos Práticos para o Desenvolvimento Web — 30H" data-image="assets/img/certificados/php-basico-30h.webp" data-linkedin="https://www.linkedin.com/in/arthurhenrique-eng/details/certifications/">
+              <span class="figure">30<small>h</small></span><h3>PHP para iniciantes</h3><span class="course__meta">IFRS <svg class="icon" aria-hidden="true"><use href="#i-doc" /></svg></span>
+            </button>
+            <button class="pane course" type="button" style="--hours: 30" data-langs="" data-light data-certificate-card data-title="Projeto de Sistemas Web — 30H" data-image="assets/img/certificados/sistemas-web-avancado-30h.webp" data-linkedin="https://www.linkedin.com/in/arthurhenrique-eng/details/certifications/">
+              <span class="figure">30<small>h</small></span><h3>Projeto de Sistemas Web</h3><span class="course__meta">IFRS <svg class="icon" aria-hidden="true"><use href="#i-doc" /></svg></span>
+            </button>
+            <button class="pane course" type="button" style="--hours: 6" data-langs="" data-light data-certificate-card data-title="Introdução à Cibersegurança — 6H" data-image="assets/img/certificados/cybersecurity-basico-6h.webp" data-linkedin="https://www.linkedin.com/in/arthurhenrique-eng/overlay/Certifications/2059045304/treasury/?profileId=ACoAAFwcKFUB05XuIE0lOlItqPqsEmttSGcpU8s">
+              <span class="figure">6<small>h</small></span><h3>Introdução à Cibersegurança</h3><span class="course__meta">Cisco <svg class="icon" aria-hidden="true"><use href="#i-doc" /></svg></span>
+            </button>
+            <button class="pane course" type="button" style="--hours: 6" data-langs="" data-light data-certificate-card data-title="Segurança e Proteção Digital" data-image="assets/img/certificados/seguranca-digital.webp" data-linkedin="https://www.linkedin.com/in/arthurhenrique-eng/details/certifications/">
+              <span class="figure" aria-label="Carga horária não informada">–</span><h3>Segurança e Proteção Digital</h3><span class="course__meta">Cisco <svg class="icon" aria-hidden="true"><use href="#i-doc" /></svg></span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Trajetória -->
+        <section class="bay" id="trajetoria" aria-labelledby="trajetoriaTitulo">
+          <div class="bay-head">
+            <div class="pane pane--seeded" data-light>
+              <h2 class="display title-l" id="trajetoriaTitulo">Trajetória</h2>
+            </div>
+            <div class="pane" data-light>
+              <p class="lede">Minha curiosidade começa na modelagem dos dados e vai até a experiência de quem usa o sistema.</p>
+            </div>
+          </div>
+          <div class="path">
+            <div class="pane pane--cobalt path__senac" data-light>
+              <p class="when">Em andamento · até jul. 2027</p>
+              <div>
+                <h3 class="display title-m">Técnico em Desenvolvimento de Sistemas</h3>
+                <p>SENAC Minas, Contagem (MG). Período noturno, com foco em desenvolvimento full stack.</p>
+              </div>
+            </div>
+            <div class="pane path__sesi" data-light>
+              <p class="when">Concluído · dez. 2025</p>
+              <h3 class="display title-s">Ensino Fundamental e Médio</h3>
+              <p class="muted">Escola SESI Alvimar Carneiro de Rezende.</p>
+            </div>
+            <div class="pane pane--seeded path__langs" data-light>
+              <h3 class="pane-label">Idiomas</h3>
+              <dl>
+                <div><dt>Português</dt><dd>Nativo</dd></div>
+                <div><dt>Inglês</dt><dd>Intermediário</dd></div>
+                <div><dt>Espanhol</dt><dd>Intermediário</dd></div>
+              </dl>
+            </div>
+            <div class="pane path__work" data-light>
+              <h3 class="pane-label">Como eu trabalho</h3>
+              <p>Divido o problema, testo cada etapa e documento o que construí. Gosto de trabalhar em equipe, me adapto rápido e aprendo o que o projeto pedir. Busco minha primeira oportunidade em tecnologia para contribuir com o que já sei e evoluir com um time.</p>
+              <ul class="chips"><li>Trabalho em equipe</li><li>Adaptabilidade</li><li>Capacidade de aprendizagem</li><li>Atenção aos detalhes</li></ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Freelance -->
+        <section class="bay" id="freelance" aria-labelledby="freelanceTitulo">
+          <div class="bay-head">
+            <div class="pane pane--oxblood" data-light>
+              <h2 class="display title-l" id="freelanceTitulo">Freelance</h2>
+            </div>
+            <div class="pane" data-light>
+              <p class="lede">Sites e sistemas web sob medida, do banco de dados à interface. Prazo e valor são combinados por escrito depois de uma conversa sobre o seu projeto.</p>
+            </div>
+          </div>
+          <ol class="free" aria-label="Como funciona">
+            <li class="pane step" data-light><span class="figure">1</span><h3 class="display title-s">Conversa</h3><p class="muted">Você conta o que precisa. Eu pergunto até entender o problema e quem vai usar.</p></li>
+            <li class="pane step" data-light><span class="figure">2</span><h3 class="display title-s">Proposta</h3><p class="muted">Envio escopo, prazo e valor por escrito, antes de começar.</p></li>
+            <li class="pane step" data-light><span class="figure">3</span><h3 class="display title-s">Desenvolvimento</h3><p class="muted">Construo em etapas e mostro cada parte funcionando.</p></li>
+            <li class="pane step" data-light><span class="figure">4</span><h3 class="display title-s">Entrega</h3><p class="muted">Publico o site ou sistema e explico como usar e manter.</p></li>
+          </ol>
+          <div class="offer">
+            <div class="pane pane--seeded" data-light><h3 class="display title-s">Sites</h3><p class="muted">Páginas de apresentação para negócios e profissionais, rápidas e boas no celular.</p></div>
+            <div class="pane pane--seeded" data-light><h3 class="display title-s">Sistemas web</h3><p class="muted">Cadastros, login e banco de dados, como no ChurrasPlan e no ENEM TRI.</p></div>
+            <div class="pane pane--seeded" data-light><h3 class="display title-s">Painéis de gestão</h3><p class="muted">Controle de estoque, finanças ou alunos, como nos projetos do GitHub.</p></div>
+            <div class="pane pane--oxblood offer__cta" data-light>
+              <p class="display title-m">Vamos ver o seu projeto?</p>
+              <div class="actions">
+                <a class="glass-button" href="https://wa.me/5531989695319?text=Ol%C3%A1%2C%20Arthur!%20Vi%20seu%20portf%C3%B3lio%20e%20quero%20um%20or%C3%A7amento." target="_blank" rel="noopener noreferrer">Pedir no WhatsApp <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+                <a class="text-link" href="mailto:arthurhpb7@gmail.com?subject=Or%C3%A7amento%20pelo%20portf%C3%B3lio">Prefiro e-mail</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Contato -->
+        <section class="bay" id="contato" aria-labelledby="contatoTitulo">
+          <div class="contact">
+            <div class="pane pane--oxblood contact__main" data-light>
+              <h2 class="display title-l" id="contatoTitulo">Vamos conversar</h2>
+              <div>
+                <p class="lede">Para vaga de estágio ou júnior, projeto freelance ou só trocar ideia sobre código.</p>
+                <div class="contact__email" style="margin-top: 18px">
+                  <a href="mailto:arthurhpb7@gmail.com">arthurhpb7@gmail.com</a>
+                  <button class="copy-button" type="button" data-copy="arthurhpb7@gmail.com" data-copy-label="E-mail" hidden>
+                    <svg class="icon" aria-hidden="true"><use href="#i-copy" /></svg> Copiar
+                  </button>
+                </div>
+              </div>
+            </div>
+            <a class="pane channel" href="https://wa.me/5531989695319" target="_blank" rel="noopener noreferrer" data-light>
+              <strong>WhatsApp</strong><span>(31) 98969-5319 <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></span>
+            </a>
+            <a class="pane channel" href="https://www.linkedin.com/in/arthurhenrique-eng/" target="_blank" rel="noopener noreferrer" data-light>
+              <strong>LinkedIn</strong><span>arthurhenrique-eng <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></span>
+            </a>
+            <a class="pane pane--cobalt channel" href="https://github.com/ArthurHenrique-eng" target="_blank" rel="noopener noreferrer" data-light>
+              <strong>GitHub</strong><span>ArthurHenrique-eng <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></span>
+            </a>
+            <a class="pane pane--seeded channel" href="http://lattes.cnpq.br/7321023170995883" target="_blank" rel="noopener noreferrer" data-light>
+              <strong>Lattes</strong><span>Currículo acadêmico <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></span>
+            </a>
+            <div class="pane pane--seeded contact__form" data-light>
+              <form class="form" id="contactForm" hidden novalidate>
+                <div class="form__row">
+                  <label>Seu nome<input id="contactName" name="nome" type="text" autocomplete="name" placeholder="Como posso te chamar?" required /></label>
+                  <label>Seu e-mail<input id="contactEmail" name="email" type="email" autocomplete="email" placeholder="voce@exemplo.com" /></label>
+                </div>
+                <label>Mensagem<textarea id="contactMessage" name="mensagem" placeholder="Conte sobre a vaga ou o projeto." required></textarea></label>
+                <button class="glass-button glass-button--oxblood" type="submit">Preparar e-mail <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></button>
+                <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
+              </form>
+              <noscript><p>Escreva para <a href="mailto:arthurhpb7@gmail.com">arthurhpb7@gmail.com</a>.</p></noscript>
+            </div>
+          </div>
+          <footer class="footer">
+            <div class="pane pane--seeded"><span>© <span id="anoAtual">2026</span> Arthur Henrique de Paula Barbosa</span><span>Belo Horizonte, MG</span></div>
+            <div class="pane pane--cobalt" aria-hidden="true" style="min-width: 120px"></div>
+          </footer>
+        </section>
+      </main>
+    </div>
+
     <dialog class="lightbox" id="lightbox" aria-labelledby="lightboxCaption">
-      <div class="lightbox__toolbar">
-        <span id="lightboxCounter"></span>
-        <button id="lightboxFechar" type="button" aria-label="Fechar visualização" autofocus>
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="m6 6 12 12M18 6 6 18" />
-          </svg>
+      <div class="dialog__bar">
+        <span id="lightboxCounter" class="pane-label"></span>
+        <button class="dialog__close" id="lightboxFechar" type="button" aria-label="Fechar visualização" autofocus>
+          <svg class="icon" aria-hidden="true"><use href="#i-close" /></svg>
         </button>
       </div>
       <figure class="lightbox__figure">
@@ -956,27 +503,17 @@
         <a id="lightboxOriginal" href="#">Abrir imagem original</a>
       </p>
       <div class="lightbox__navigation">
-        <button type="button" id="lightboxAnterior" aria-label="Imagem anterior">
-          ←
-          <span>Anterior</span>
-        </button>
+        <button type="button" id="lightboxAnterior" aria-label="Imagem anterior"><svg class="icon" aria-hidden="true"><use href="#i-prev" /></svg> Anterior</button>
         <span>Use as setas do teclado para navegar</span>
-        <button type="button" id="lightboxProximo" aria-label="Próxima imagem">
-          <span>Próxima</span>
-          →
-        </button>
+        <button type="button" id="lightboxProximo" aria-label="Próxima imagem">Próxima <svg class="icon" aria-hidden="true"><use href="#i-next" /></svg></button>
       </div>
     </dialog>
+
     <dialog class="certificate-modal" id="certificateModal" aria-labelledby="certificateModalTitle">
-      <div class="certificate-modal__toolbar">
-        <div>
-          <span class="eyebrow">CERTIFICADO</span>
-          <h2 id="certificateModalTitle"></h2>
-        </div>
-        <button id="certificateModalClose" type="button" aria-label="Fechar certificado" autofocus>
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="m6 6 12 12M18 6 6 18" />
-          </svg>
+      <div class="dialog__bar">
+        <h2 id="certificateModalTitle"></h2>
+        <button class="dialog__close" id="certificateModalClose" type="button" aria-label="Fechar certificado" autofocus>
+          <svg class="icon" aria-hidden="true"><use href="#i-close" /></svg>
         </button>
       </div>
       <div class="certificate-modal__preview">
@@ -985,22 +522,13 @@
         <p id="certificateModalError" role="status" hidden>Não foi possível carregar a imagem deste certificado.</p>
       </div>
       <div class="certificate-modal__actions">
-        <p id="certificateModalStatus">O LinkedIn será liberado depois que a imagem do certificado carregar.</p>
-        <a
-          id="certificateLinkedInButton"
-          class="button button--ink certificate-modal__linkedin is-disabled"
-          href="#"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-disabled="true"
-          tabindex="-1"
-        >
-          Abrir no LinkedIn
-          <svg class="icon" aria-hidden="true"><use href="#arrow-up-right" /></svg>
+        <p id="certificateModalStatus">O LinkedIn é liberado depois que a imagem do certificado carregar.</p>
+        <a id="certificateLinkedInButton" class="glass-button glass-button--cobalt is-disabled" href="#" target="_blank" rel="noopener noreferrer" aria-disabled="true" tabindex="-1">
+          Abrir no LinkedIn <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>
         </a>
       </div>
     </dialog>
     <p class="toast" id="toast" role="status" aria-live="polite"></p>
-    <script src="js/script.js?v=20261122-animacoes"></script>
+    <script src="js/script.js?v=20261204-vidro"></script>
   </body>
 </html>
