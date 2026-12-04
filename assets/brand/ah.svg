@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="AH">
   <title>Arthur Henrique</title>
   <rect width="64" height="64" rx="9" fill="#141414"/>
-  <path fill="#F1F2EE" d="M6 12h24v40h-8V37h-8v15H6zM14 20v10h8V20z"/>
-  <rect x="14" y="20" width="8" height="10" fill="#2347C4"/>
-  <path fill="#F1F2EE" d="M35 12h8v18h7V12h8v40h-8V37h-7v15h-8z"/>
+  <path fill="#EFF1EC" d="M6 12h24v40h-8V37h-8v15H6zM14 20v10h8V20z"/>
+  <rect x="14" y="20" width="8" height="10" fill="#1D3FA8"/>
+  <path fill="#EFF1EC" d="M35 12h8v18h7V12h8v40h-8V37h-7v15h-8z"/>
 </svg>

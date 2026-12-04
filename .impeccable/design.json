@@ -1,0 +1,587 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-04T23:59:00+00:00",
+  "title": "Design System: Arthur Henrique",
+  "extensions": {
+    "colorMeta": {
+      "steel": {
+        "role": "neutral",
+        "displayName": "Steel",
+        "canonical": "oklch(19.1% 0.000 90)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "glass": {
+        "role": "neutral",
+        "displayName": "Clear Glass",
+        "canonical": "oklch(92.4% 0.007 132)",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#242623",
+          "#41433f",
+          "#60625e",
+          "#81837f",
+          "#a3a6a2",
+          "#c8cac7",
+          "#eeefed"
+        ]
+      },
+      "glass-seeded": {
+        "role": "neutral",
+        "displayName": "Seeded Glass",
+        "canonical": "oklch(95.5% 0.007 124)",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#242523",
+          "#41433f",
+          "#60625e",
+          "#81837f",
+          "#a4a6a1",
+          "#c8cac7",
+          "#eeefed"
+        ]
+      },
+      "glass-shade": {
+        "role": "neutral",
+        "displayName": "Shaded Glass",
+        "canonical": "oklch(88.4% 0.009 135)",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#242623",
+          "#40433f",
+          "#5f625d",
+          "#80847e",
+          "#a3a6a1",
+          "#c7cac6",
+          "#edefed"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "oklch(19.1% 0.000 90)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Ink Soft",
+        "canonical": "oklch(38.3% 0.010 157)",
+        "tonalRamp": [
+          "#0a0c0a",
+          "#232624",
+          "#3e4440",
+          "#5d635f",
+          "#7e8480",
+          "#a1a7a3",
+          "#c6cac7",
+          "#ecefed"
+        ]
+      },
+      "cobalt": {
+        "role": "primary",
+        "displayName": "Cobalt Glass",
+        "canonical": "oklch(41.6% 0.173 265)",
+        "tonalRamp": [
+          "#020824",
+          "#0b1e58",
+          "#193793",
+          "#3057c2",
+          "#4f7be9",
+          "#76a1ff",
+          "#a7c8ff",
+          "#dbefff"
+        ]
+      },
+      "cobalt-deep": {
+        "role": "primary",
+        "displayName": "Cobalt Deep",
+        "canonical": "oklch(33.3% 0.135 266)",
+        "tonalRamp": [
+          "#03091f",
+          "#11214d",
+          "#233c81",
+          "#3c5cad",
+          "#5b7ed3",
+          "#81a3f1",
+          "#afc9ff",
+          "#dfefff"
+        ]
+      },
+      "cobalt-light": {
+        "role": "primary",
+        "displayName": "Cobalt Light",
+        "canonical": "oklch(52.4% 0.180 266)",
+        "tonalRamp": [
+          "#020725",
+          "#0c1d5a",
+          "#1b3596",
+          "#3255c5",
+          "#5079ed",
+          "#769fff",
+          "#a8c7ff",
+          "#dbeeff"
+        ]
+      },
+      "amber": {
+        "role": "secondary",
+        "displayName": "Amber Glass",
+        "canonical": "oklch(70.4% 0.143 74)",
+        "tonalRamp": [
+          "#170700",
+          "#3d1b00",
+          "#683200",
+          "#905000",
+          "#b47200",
+          "#d4983d",
+          "#ecc187",
+          "#ffeaca"
+        ]
+      },
+      "amber-deep": {
+        "role": "secondary",
+        "displayName": "Amber Deep",
+        "canonical": "oklch(58.2% 0.122 70)",
+        "tonalRamp": [
+          "#160700",
+          "#3b1c00",
+          "#653400",
+          "#8c5200",
+          "#b0741b",
+          "#d19953",
+          "#eac193",
+          "#ffead0"
+        ]
+      },
+      "amber-light": {
+        "role": "secondary",
+        "displayName": "Amber Light",
+        "canonical": "oklch(76.1% 0.145 76)",
+        "tonalRamp": [
+          "#170700",
+          "#3d1c00",
+          "#673300",
+          "#8e5100",
+          "#b27300",
+          "#d39938",
+          "#ebc285",
+          "#ffebc9"
+        ]
+      },
+      "oxblood": {
+        "role": "tertiary",
+        "displayName": "Oxblood Glass",
+        "canonical": "oklch(36.0% 0.113 15)",
+        "tonalRamp": [
+          "#190406",
+          "#41131a",
+          "#6e2630",
+          "#97424c",
+          "#bc646c",
+          "#dd8a90",
+          "#f4b7ba",
+          "#ffe4e6"
+        ]
+      },
+      "oxblood-deep": {
+        "role": "tertiary",
+        "displayName": "Oxblood Deep",
+        "canonical": "oklch(28.4% 0.088 14)",
+        "tonalRamp": [
+          "#160607",
+          "#3b191d",
+          "#652e35",
+          "#8c4b52",
+          "#b16c72",
+          "#d29196",
+          "#ebbbbe",
+          "#ffe7e8"
+        ]
+      },
+      "oxblood-light": {
+        "role": "tertiary",
+        "displayName": "Oxblood Light",
+        "canonical": "oklch(42.2% 0.133 15)",
+        "tonalRamp": [
+          "#1b0305",
+          "#450e17",
+          "#741e2c",
+          "#9e3a48",
+          "#c55d68",
+          "#e6858c",
+          "#fbb3b7",
+          "#ffe2e4"
+        ]
+      },
+      "on-color": {
+        "role": "neutral",
+        "displayName": "On-Color",
+        "canonical": "oklch(97.4% 0.005 118)",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#252523",
+          "#42423f",
+          "#61625e",
+          "#82837f",
+          "#a5a5a2",
+          "#c9c9c7",
+          "#eeefed"
+        ]
+      },
+      "glass-lit": {
+        "role": "neutral",
+        "displayName": "Lit Glass",
+        "canonical": "oklch(97.0% 0.007 124)",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#242523",
+          "#41433f",
+          "#60625e",
+          "#81837f",
+          "#a4a6a1",
+          "#c8cac7",
+          "#eeefed"
+        ]
+      },
+      "glass-bright": {
+        "role": "neutral",
+        "displayName": "Bright Glass",
+        "canonical": "oklch(98.9% 0.004 122)",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#242523",
+          "#41433f",
+          "#60625e",
+          "#81837f",
+          "#a4a6a1",
+          "#c8cac7",
+          "#eeefed"
+        ]
+      },
+      "ink-faint": {
+        "role": "neutral",
+        "displayName": "Ink Faint",
+        "canonical": "oklch(48.6% 0.010 157)",
+        "tonalRamp": [
+          "#0a0c0a",
+          "#232624",
+          "#3e4440",
+          "#5d635f",
+          "#7e8480",
+          "#a1a7a3",
+          "#c6cac7",
+          "#ecefed"
+        ]
+      },
+      "glint": {
+        "role": "neutral",
+        "displayName": "Glint",
+        "canonical": "oklch(100% 0 0 / 0.16)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "glass-on-color": {
+        "role": "neutral",
+        "displayName": "Glass on Color",
+        "canonical": "oklch(100% 0 0 / 0.12)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "edge-on-color": {
+        "role": "neutral",
+        "displayName": "Edge on Color",
+        "canonical": "oklch(100% 0 0 / 0.55)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The name in the opening pane only; clamp(4.4rem, 25vw, 7rem) under 820px."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Bay titles, alone in a header pane; clamp(3.4rem, 17vw, 5rem) under 820px."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Live project names, channel names, repositories pane."
+      },
+      "title-s": {
+        "displayName": "Title S",
+        "purpose": "GitHub project names."
+      },
+      "title-xs": {
+        "displayName": "Title XS",
+        "purpose": "Rail navigation, brand name, opening language shortcuts and small opening panes."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "Total hours in the language result, tabular lining numerals; smaller figures take the Title size."
+      },
+      "lede": {
+        "displayName": "Lede",
+        "purpose": "Opening and bay introductions, max 34em."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Descriptions inside panes."
+      },
+      "small": {
+        "displayName": "Small",
+        "purpose": "Form labels, meta lines, dates, footer, dialog captions."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Sentence-case pane labels and project kind."
+      }
+    },
+    "textures": [
+      {
+        "name": "rolled",
+        "value": "SVG feTurbulence fractalNoise, baseFrequency .075 .11 (light flecks, .75) + .13 (dark flecks, .3), 260px tile",
+        "purpose": "Rolled-glass texture on every pane and glass button."
+      },
+      {
+        "name": "seeds",
+        "value": "SVG feTurbulence turbulence, baseFrequency .32, thresholded alpha, opacity .55, 180px tile",
+        "purpose": "Bubble layer on seeded-glass panes, over the rolled texture."
+      },
+      {
+        "name": "saturated-highlight",
+        "value": "radial-gradient(120% 90% at 30% 20%, var(--glint), transparent 60%), background-blend-mode: soft-light",
+        "purpose": "Light falling through cobalt, amber and oxblood panes."
+      },
+      {
+        "name": "frost",
+        "value": "rgb(239 241 236 / 0.4) + rolled texture, backdrop-filter: blur(5px) saturate(0.6)",
+        "purpose": "Frost over screenshots until their pane lights."
+      }
+    ],
+    "shadows": [],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The only easing; every glass change."
+      },
+      {
+        "name": "pane-light",
+        "value": "background-color 0.6s, filter 0.9s, opacity 0.9s",
+        "purpose": "Pane hover and entrance lighting."
+      },
+      {
+        "name": "entrance-unlit",
+        "value": "filter: saturate(0.35) brightness(0.72) contrast(0.92); opacity: 0.55",
+        "purpose": "State of a pane before it lights; JS adds .is-lit with --light-delay = x*420ms + y*260ms (+120ms in the first viewport), sweeping left to right."
+      },
+      {
+        "name": "defrost",
+        "value": "opacity 1.4s, delay light-delay + 250ms",
+        "purpose": "Screenshot frost clears after its pane lights."
+      },
+      {
+        "name": "lang-flood",
+        "value": "background-color, opacity, filter 0.7s; dim = opacity 0.42, saturate(0) blur(0.4px)",
+        "purpose": "Language selection floods matches and frosts the rest."
+      },
+      {
+        "name": "button-light",
+        "value": "background-color 0.4s",
+        "purpose": "Glass button hover and press."
+      },
+      {
+        "name": "press",
+        "value": "filter: brightness(0.9)",
+        "purpose": "Whole-pane links and buttons when pressed."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "all transitions 0.01ms; panes render lit",
+        "purpose": "prefers-reduced-motion: reduce."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "medium",
+        "value": "1180px"
+      },
+      {
+        "name": "mobile",
+        "value": "820px"
+      }
+    ],
+    "brandAssets": [
+      {
+        "name": "ah.svg",
+        "value": "64x64 steel #141414 tile, rx 9; letters in glass-seeded #EFF1EC; counter in cobalt #1D3FA8",
+        "purpose": "Favicon and OS icon tile; the rx 9 rounding is a brand-asset exception, not an interface corner style."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-cobalt",
+      "description": "Cobalt framed pane for the primary action (projects, open a live site).",
+      "html": "<a class=\"ds-btn ds-btn-cobalt\" href=\"#\">Ver projetos no ar <svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"square\" aria-hidden=\"true\"><path d=\"M12 4v16M5 13l7 7 7-7\"/></svg></a>",
+      "css": ".ds-btn { display:inline-flex; align-items:center; justify-content:space-between; gap:18px; min-height:54px; padding:0 18px; border:4px solid #141414; border-radius:0; background-color:#eff1ec; background-image:var(--rolled, none); background-size:260px 260px; color:#141414; font:650 1.0625rem/1.6 'Schibsted Grotesk','Helvetica Neue',Arial,sans-serif; text-decoration:none; transition:background-color .4s cubic-bezier(.16,1,.3,1); } .ds-btn-cobalt { background-color:#1d3fa8; color:#f6f7f3; } .ds-btn-cobalt:hover { background-color:#3a5fd0; } .ds-btn-cobalt:active { background-color:#142d7a; } .ds-btn-cobalt:focus-visible { outline:3px solid #d4901b; outline-offset:3px; }"
+    },
+    {
+      "name": "Glass Button",
+      "kind": "button",
+      "refersTo": "button-glass",
+      "description": "Seeded-glass framed pane for secondary actions.",
+      "html": "<a class=\"ds-btn-glass\" href=\"#\">Código no GitHub <svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"square\" aria-hidden=\"true\"><path d=\"M7 17L17 7M8 7h9v9\"/></svg></a>",
+      "css": ".ds-btn-glass { display:inline-flex; align-items:center; justify-content:space-between; gap:18px; min-height:54px; padding:0 18px; border:4px solid #141414; border-radius:0; background-color:#eff1ec; background-image:var(--rolled, none); background-size:260px 260px; color:#141414; font:650 1.0625rem/1.6 'Schibsted Grotesk','Helvetica Neue',Arial,sans-serif; text-decoration:none; transition:background-color .4s cubic-bezier(.16,1,.3,1); } .ds-btn-glass:hover { background-color:#fbfcf9; } .ds-btn-glass:active { background-color:#d6dad4; } .ds-btn-glass:focus-visible { outline:3px solid #1d3fa8; outline-offset:3px; }"
+    },
+    {
+      "name": "Oxblood Button",
+      "kind": "button",
+      "refersTo": "button-oxblood",
+      "description": "Oxblood framed pane for contact and freelance actions.",
+      "html": "<a class=\"ds-btn-oxblood\" href=\"#\">Pedir orçamento</a>",
+      "css": ".ds-btn-oxblood { display:inline-flex; align-items:center; gap:18px; min-height:54px; padding:0 18px; border:4px solid #141414; border-radius:0; background-color:#6c1b29; color:#f6f7f3; font:650 1.0625rem/1.6 'Schibsted Grotesk','Helvetica Neue',Arial,sans-serif; text-decoration:none; transition:background-color .4s cubic-bezier(.16,1,.3,1); } .ds-btn-oxblood:hover { background-color:#872435; } .ds-btn-oxblood:active { background-color:#4c111c; } .ds-btn-oxblood:focus-visible { outline:3px solid #d4901b; outline-offset:3px; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Seeded glass in a 3px steel frame; frame turns cobalt on focus.",
+      "html": "<label class=\"ds-field\">Seu nome<input class=\"ds-input\" placeholder=\"Como posso te chamar?\"></label>",
+      "css": ".ds-field { display:grid; gap:6px; font:640 0.88rem/1.4 'Schibsted Grotesk',Arial,sans-serif; color:#141414; } .ds-input { width:100%; padding:12px 14px; border:3px solid #141414; border-radius:0; background:#eff1ec; color:#141414; font:400 1.0625rem/1.5 'Schibsted Grotesk',Arial,sans-serif; } .ds-input::placeholder { color:#5b615d; } .ds-input:focus { outline:none; border-color:#1d3fa8; background:#fbfcf9; }"
+    },
+    {
+      "name": "Rail Navigation",
+      "kind": "nav",
+      "refersTo": "pane",
+      "description": "Stacked navigation panes on steel, display-face labels with a color key; current item is cobalt.",
+      "html": "<nav class=\"ds-nav\"><a href=\"#\" class=\"ds-nav-a is-current\">Projetos<span class=\"ds-key\" style=\"background:#1d3fa8\"></span></a><a href=\"#\" class=\"ds-nav-a\">Cursos<span class=\"ds-key\" style=\"background:#d4901b\"></span></a><a href=\"#\" class=\"ds-nav-a\">Contato<span class=\"ds-key\" style=\"background:#6c1b29\"></span></a></nav>",
+      "css": ".ds-nav { display:grid; gap:10px; padding:10px; background:#141414; width:272px; } .ds-nav-a { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:46px; padding:10px 24px; background:#e4e7e2; color:#141414; font:760 clamp(1.15rem,1.5vw,1.6rem)/1 'Sofia Sans XC','Arial Narrow',sans-serif; text-transform:uppercase; text-decoration:none; transition:background-color .6s cubic-bezier(.16,1,.3,1); } .ds-nav-a:hover { background:#f4f6f1; } .ds-nav-a:focus-visible { outline:3px solid #1d3fa8; outline-offset:3px; } .ds-nav-a.is-current { background:#1d3fa8; color:#f6f7f3; } .ds-key { width:14px; height:14px; border:2px solid #141414; flex:none; } .ds-nav-a.is-current .ds-key { border-color:#f6f7f3; }"
+    },
+    {
+      "name": "Tech Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Small seeded-glass light in a 2px steel frame for technology tags; on saturated glass, glass-on-color fill with an edge-on-color frame.",
+      "html": "<ul class=\"ds-chips\"><li>Python</li><li>FastAPI</li><li>MySQL</li></ul><ul class=\"ds-chips ds-chips-on-color\"><li>PHP</li><li>JavaScript</li></ul>",
+      "css": ".ds-chips { display:flex; flex-wrap:wrap; gap:6px; margin:0; padding:0; list-style:none; } .ds-chips li { padding:3px 9px 4px; border:2px solid #141414; background:#eff1ec; color:#141414; font:600 0.82rem/1.3 'Schibsted Grotesk',Arial,sans-serif; } .ds-chips-on-color { margin-top:12px; padding:16px; background:#1d3fa8; } .ds-chips-on-color li { background:rgb(255 255 255 / 0.12); border-color:rgb(255 255 255 / 0.55); color:#f6f7f3; }"
+    },
+    {
+      "name": "Project Pane",
+      "kind": "card",
+      "refersTo": "pane",
+      "description": "Flush pane: screenshot, bar-thick steel rule, body with display-face name, kind label, text and chips.",
+      "html": "<article class=\"ds-project\"><div class=\"ds-shot\"></div><div class=\"ds-project-body\"><div class=\"ds-project-head\"><h3>ChurrasPlan</h3><span>Sistema no ar</span></div><p>Planejamento de churrascos com quantidades, orçamento e divisão de custos.</p><a href=\"#\">Abrir o site</a></div></article>",
+      "css": ".ds-project { background:#e4e7e2; color:#141414; overflow:hidden; border-radius:0; transition:background-color .6s cubic-bezier(.16,1,.3,1); max-width:420px; outline:10px solid #141414; } .ds-shot { aspect-ratio:16/10; background:linear-gradient(135deg,#d6dad4,#eff1ec); } .ds-project-body { display:grid; gap:14px; padding:24px; border-top:10px solid #141414; transition:background-color .7s cubic-bezier(.16,1,.3,1), color .7s; font:400 1.0625rem/1.6 'Schibsted Grotesk',Arial,sans-serif; } .ds-project:hover .ds-project-body { background:#f4f6f1; } .ds-project-head { display:flex; align-items:baseline; justify-content:space-between; gap:16px; } .ds-project-head h3 { margin:0; font:820 clamp(2.2rem,3vw,3rem)/0.9 'Sofia Sans XC','Arial Narrow',sans-serif; text-transform:uppercase; } .ds-project-head span { font-size:0.82rem; font-weight:640; } .ds-project-body p { margin:0; } .ds-project-body a { justify-self:start; color:inherit; font-weight:640; text-decoration:none; border-bottom:2px solid currentColor; padding-bottom:2px; } .ds-project-body a:hover { color:#1d3fa8; } .ds-project-body a:focus-visible { outline:3px solid #1d3fa8; outline-offset:3px; }"
+    },
+    {
+      "name": "Language Pane",
+      "kind": "custom",
+      "refersTo": "lang-selected",
+      "description": "Selector pane; pressed state floods it cobalt (matching panes elsewhere flood, the rest dim to 42%).",
+      "html": "<div class=\"ds-langs\"><button class=\"ds-lang\" aria-pressed=\"true\"><span>Python</span><small>5 projetos · 2 cursos</small></button><button class=\"ds-lang\" aria-pressed=\"false\"><span>PHP</span><small>1 projeto · 2 cursos</small></button><button class=\"ds-lang is-dim\" aria-pressed=\"false\"><span>Java</span><small>2 cursos</small></button></div>",
+      "css": ".ds-langs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; padding:10px; background:#141414; } .ds-lang { display:flex; flex-direction:column; justify-content:space-between; align-items:flex-start; gap:18px; min-height:132px; padding:24px; border:0; border-radius:0; background:#e4e7e2; color:#141414; cursor:pointer; text-align:left; transition:background-color .7s cubic-bezier(.16,1,.3,1), opacity .7s, filter .7s; } .ds-lang span { font:820 clamp(2.2rem,3vw,3rem)/0.84 'Sofia Sans XC','Arial Narrow',sans-serif; text-transform:uppercase; } .ds-lang small { font:600 0.82rem/1.3 'Schibsted Grotesk',Arial,sans-serif; color:#3f4541; } .ds-lang:hover { background:#f4f6f1; } .ds-lang:focus-visible { outline:3px solid #1d3fa8; outline-offset:3px; } .ds-lang[aria-pressed=true] { background:#1d3fa8; color:#f6f7f3; } .ds-lang[aria-pressed=true] small { color:#f6f7f3; } .ds-lang[aria-pressed=true]:focus-visible { outline-color:#d4901b; } .ds-lang.is-dim { opacity:.42; filter:saturate(0) blur(.4px); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Glazier's Partition",
+    "overview": "The whole site is the elevation of one glazed partition wall. Matte black steel glazing bars are the only line in the system; every piece of content, every link and every control lives behind its own pane of glass. There are no cards floating on a background, no dividers, no rules drawn between things: the gap between two panes *is* the steel, because the page background is the steel and the panes sit on it with a fixed gap. Composition is irregular, the way a real partition is glazed: big panes for what matters, narrow strips and small lights for what supports it, and the grid areas change shape from bay to bay.\n\nColor behaves like stained glass in a clear wall. Most panes are clear or seeded (bubbled) glass. Three saturated glasses carry fixed meanings and appear only where there is something to do or somewhere to go: cobalt for projects and the primary action, amber for courses and certificates, oxblood for contact and freelance. The motion grammar follows from the material: glass only ever brightens. Panes light from behind as they enter the view, sweeping left to right across the wall; hover lights a pane; choosing a language floods the matching panes with color and frosts the rest. Nothing slides, scales, or flies in.\n\nDisplay type is an extra-condensed, heavy, uppercase face that fills its pane like lettering applied to glass; reading text is a plain, sturdy grotesk. The density is high but the reading is calm, because every unit of content has exactly one frame.",
+    "keyCharacteristics": [
+      "Steel bars (10px, 8px on mobile) between every pane; 18px mullions between bays.",
+      "Clear and seeded glass carry a rolled-glass SVG noise texture; no flat fills.",
+      "Three saturated glasses with fixed roles: cobalt = projects/primary, amber = courses/certificates, oxblood = contact/freelance.",
+      "Square corners everywhere; no shadows; depth is light, not elevation.",
+      "Type is a ten-step --fs-* scale; every font-size in the CSS uses it.",
+      "Motion is only brightening: backlight sweep on entry, hover lights, language selection floods and dims.",
+      "prefers-reduced-motion renders every pane already lit, with no transitions."
+    ],
+    "rules": [
+      {
+        "name": "The Signage Rule",
+        "body": "A saturated glass means something. Cobalt only marks projects or the primary action, amber only courses and certificates, oxblood only contact and freelance. Never use one of them as decoration or to add variety to a bay.",
+        "section": "colors"
+      },
+      {
+        "name": "The Steel Is the Line Rule",
+        "body": "Steel is the only line color and the only dark surface. Separation comes from the gap between panes over the steel background (or a steel border of bar width inside a flush pane), never from grey hairlines, tinted borders, or shadows.",
+        "section": "colors"
+      },
+      {
+        "name": "The Lettering-on-Glass Rule",
+        "body": "Display type is always uppercase and always sits inside a pane, filling it; it is never set loose on the steel and never used for running text.",
+        "section": "typography"
+      },
+      {
+        "name": "The Sentence-Case Label Rule",
+        "body": "Labels are small, weighted, sentence-case grotesk. There is no tracked uppercase label style in this system.",
+        "section": "typography"
+      },
+      {
+        "name": "The Backlight Rule",
+        "body": "Depth and state are light, not height. A pane responds by getting brighter (hover, focus-within, entering the view, matching a selection) or by frosting and dimming (unselected, not yet lit). Nothing lifts, drops a shadow, scales, or translates.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** put every piece of content in its own pane on the steel background, separated by one bar (10px; 8px under 820px), with an 18px mullion (14px on mobile) between bays.",
+      "**Do** give every clear and seeded pane the rolled-glass texture; flat untextured fills break the material.",
+      "**Do** use cobalt only for projects and primary actions, amber only for courses and certificates, oxblood only for contact and freelance.",
+      "**Do** set display type uppercase in Sofia Sans Extra Condensed at 760-820, inside a pane, at line-height 0.84-0.92.",
+      "**Do** size type only from the --fs-* scale (display, headline, figure, title, title-s, title-xs, lede, body, small, label).",
+      "**Do** make buttons framed panes: glass inside a 4px steel frame, square, at least 54px tall.",
+      "**Do** express state by brightening glass: hover and focus light a pane, selection floods matching panes and frosts the rest, press darkens.",
+      "**Do** render everything lit with no transitions under prefers-reduced-motion."
+    ],
+    "donts": [
+      "**Don't** round corners, add box shadows, or draw grey hairline dividers; the steel gap is the only line.",
+      "**Don't** animate position, scale or rotation; nothing slides, lifts or flies in.",
+      "**Don't** use a saturated glass for decoration or variety, or swap the roles of cobalt, amber and oxblood.",
+      "**Don't** set display type outside a pane or in lowercase, and don't use it for running text.",
+      "**Don't** add tracked uppercase eyebrow labels above titles; labels are sentence-case grotesk at 0.82rem 640.",
+      "**Don't** put On-Color text on amber; amber glass takes Ink."
+    ]
+  }
+}

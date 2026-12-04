@@ -19,10 +19,15 @@ colors:
   oxblood-light: "#872435"
   on-color: "#f6f7f3"
   glass-lit: "#f4f6f1"
+  glass-bright: "#fbfcf9"
+  ink-faint: "#5b615d"
+  glint: "rgb(255 255 255 / 0.16)"
+  glass-on-color: "rgb(255 255 255 / 0.12)"
+  edge-on-color: "rgb(255 255 255 / 0.55)"
 typography:
   display:
     fontFamily: "Sofia Sans XC, Arial Narrow, sans-serif"
-    fontSize: "clamp(5rem, 10.4vw, 10.5rem)"
+    fontSize: "clamp(5rem, 9.4vw, 9.75rem)"
     fontWeight: 820
     lineHeight: 0.84
     letterSpacing: "-0.005em"
@@ -42,8 +47,14 @@ typography:
     fontSize: "1.9rem"
     fontWeight: 820
     lineHeight: 0.92
+  title-xs:
+    fontFamily: "Sofia Sans XC, Arial Narrow, sans-serif"
+    fontSize: "clamp(1.15rem, 1.5vw, 1.6rem)"
+    fontWeight: 780
+    lineHeight: 1
   figure:
     fontFamily: "Sofia Sans XC, Arial Narrow, sans-serif"
+    fontSize: "clamp(3rem, 5vw, 4.6rem)"
     fontWeight: 760
     lineHeight: 0.9
     fontFeature: "tnum, lnum"
@@ -54,9 +65,14 @@ typography:
     lineHeight: 1.55
   body:
     fontFamily: "Schibsted Grotesk, Helvetica Neue, Arial, sans-serif"
-    fontSize: "17px"
+    fontSize: "1.0625rem"
     fontWeight: 400
     lineHeight: 1.6
+  small:
+    fontFamily: "Schibsted Grotesk, Helvetica Neue, Arial, sans-serif"
+    fontSize: "0.88rem"
+    fontWeight: 600
+    lineHeight: 1.4
   label:
     fontFamily: "Schibsted Grotesk, Helvetica Neue, Arial, sans-serif"
     fontSize: "0.82rem"
@@ -103,6 +119,8 @@ components:
     rounded: "{rounded.none}"
     padding: "0 18px"
     height: "54px"
+  button-glass-hover:
+    backgroundColor: "{colors.glass-bright}"
   button-glass-active:
     backgroundColor: "{colors.glass-shade}"
   button-cobalt:
@@ -130,11 +148,17 @@ components:
     textColor: "{colors.ink}"
     rounded: "{rounded.none}"
     padding: "3px 9px 4px"
+  chip-on-color:
+    backgroundColor: "{colors.glass-on-color}"
+    textColor: "{colors.on-color}"
+    rounded: "{rounded.none}"
   input:
     backgroundColor: "{colors.glass-seeded}"
     textColor: "{colors.ink}"
     rounded: "{rounded.none}"
     padding: "12px 14px"
+  input-focus:
+    backgroundColor: "{colors.glass-bright}"
   lang-selected:
     backgroundColor: "{colors.cobalt}"
     textColor: "{colors.on-color}"
@@ -157,6 +181,7 @@ Display type is an extra-condensed, heavy, uppercase face that fills its pane li
 - Clear and seeded glass carry a rolled-glass SVG noise texture; no flat fills.
 - Three saturated glasses with fixed roles: cobalt = projects/primary, amber = courses/certificates, oxblood = contact/freelance.
 - Square corners everywhere; no shadows; depth is light, not elevation.
+- Type is a ten-step --fs-* scale; every font-size in the CSS uses it.
 - Motion is only brightening: backlight sweep on entry, hover lights, language selection floods and dims.
 - prefers-reduced-motion renders every pane already lit, with no transitions.
 
@@ -178,9 +203,17 @@ A wall of pale greenish-grey glass framed in near-black steel, with three deep s
 - **Clear Glass** (glass): the default pane.
 - **Seeded Glass** (glass-seeded): a brighter, bubbled glass for headline panes, the brand pane, buttons, chips and inputs.
 - **Lit Glass** (glass-lit): a clear pane under hover or focus-within.
+- **Bright Glass** (glass-bright): the brightest glass, for a hovered glass button and a focused input.
 - **Shaded Glass** (glass-shade): a pressed glass button; the scrollbar track.
 - **Ink** (ink) and **Ink Soft** (ink-soft): text on glass; Ink Soft for counts, meta lines and secondary captions.
 - **On-Color** (on-color): text on cobalt and oxblood glass.
+- **Ink Faint** (ink-faint): input placeholder text only.
+
+### Light on Coloured Glass
+Three translucent whites are the only light that sits on saturated glass, so a cobalt, amber or oxblood pane never gets a second opaque color inside it.
+- **Glint** (glint): the soft-light backlight gradient on every saturated pane.
+- **Glass on Color** (glass-on-color): chip fill on saturated panes and the copy button's hover.
+- **Edge on Color** (edge-on-color): the chip frame on saturated panes, where a steel frame would vanish.
 
 ### Named Rules
 **The Signage Rule.** A saturated glass means something. Cobalt only marks projects or the primary action, amber only courses and certificates, oxblood only contact and freelance. Never use one of them as decoration or to add variety to a bay.
@@ -195,13 +228,17 @@ A wall of pale greenish-grey glass framed in near-black steel, with three deep s
 **Character:** The display face is tall, tight and heavy, like vinyl lettering cut for a shopfront window; the grotesk underneath is plain, legible and slightly firm, so the wall reads as signage first and documentation second.
 
 ### Hierarchy
-- **Display** (820, clamp(5rem, 10.4vw, 10.5rem); hero name clamp(5rem, 9.4vw, 9.75rem), mobile clamp(4.4rem, 25vw, 7rem); line-height 0.84; uppercase): the name in the opening pane only.
-- **Headline** (820, clamp(3.6rem, 6.6vw, 6.75rem), 0.84, uppercase): bay titles ("Projetos", "Linguagens", "Cursos"), always alone in a header pane pinned to its bottom edge.
-- **Title** (820, clamp(2.2rem, 3vw, 3rem), 0.9, uppercase): live project names, channel names, the repositories pane. Title S (1.9rem, 0.92) for GitHub project names. Navigation uses the same face at 760, 1.55rem.
-- **Figure** (760, tabular lining numerals, 0.9): hours, counts and step numbers, set large inside their own pane.
-- **Lede** (400, clamp(1.06rem, 1.3vw, 1.24rem), 1.55, max 34em): the opening intro and bay introductions.
-- **Body** (400, 17px, 1.6, max 36-40em): descriptions inside panes.
-- **Label** (640, 0.82rem, letter-spacing 0.01em, sentence case): pane labels, project kind, list headings in the language result. Buttons and links sit at 640-650.
+Every font-size in the stylesheet is one of ten `--fs-*` custom properties; there are no literal sizes outside the scale (the only exception is the relative 0.5em unit after a course's hours).
+- **Display** (`--fs-display`, 820, clamp(5rem, 9.4vw, 9.75rem); clamp(4.4rem, 25vw, 7rem) under 820px; line-height 0.84; uppercase): the name in the opening pane only.
+- **Headline** (`--fs-headline`, 820, clamp(3.6rem, 6.6vw, 6.75rem); clamp(3.4rem, 17vw, 5rem) under 820px; 0.84, uppercase): bay titles ("Projetos", "Linguagens", "Cursos"), always alone in a header pane pinned to its bottom edge.
+- **Figure** (`--fs-figure`, 760, clamp(3rem, 5vw, 4.6rem), tabular lining numerals, 0.9): the total hours in the language result. Smaller figures (course hours, step numbers) take the Title size.
+- **Title** (`--fs-title`, 820, clamp(2.2rem, 3vw, 3rem), 0.9, uppercase): live project names, channel names, language names, the repositories pane, course and step figures.
+- **Title S** (`--fs-title-s`, 800-820, 1.9rem, 0.88-0.92): GitHub project names and the rail's quote pane.
+- **Title XS** (`--fs-title-xs`, 760-800, clamp(1.15rem, 1.5vw, 1.6rem), 0.88-1, uppercase): rail navigation, the brand name, the opening's language shortcuts and its small panes (availability, ENEM).
+- **Lede** (`--fs-lede`, 400, clamp(1.06rem, 1.3vw, 1.24rem), 1.55, max 34em): the opening intro, bay introductions, the contact email.
+- **Body** (`--fs-body`, 400, 1.0625rem / 17px, 1.6, max 36-40em): descriptions inside panes, form fields, course titles at 650.
+- **Small** (`--fs-small`, 600-640, 0.88rem): form labels, meta lines, dates, the footer, dialog captions.
+- **Label** (`--fs-label`, 600-640, 0.82rem, letter-spacing 0.01em, sentence case): pane labels, project kind, chips, counts, list headings in the language result. Buttons and links sit at 640-650.
 
 ### Named Rules
 **The Lettering-on-Glass Rule.** Display type is always uppercase and always sits inside a pane, filling it; it is never set loose on the steel and never used for running text.
@@ -212,7 +249,7 @@ A wall of pale greenish-grey glass framed in near-black steel, with three deep s
 
 The page is one wall: a two-column grid (a 272px left rail, 228px under 1180px, and the bays) with the steel background showing through a gap and padding of one bar (10px). The rail is sticky and full height: brand pane, stacked navigation panes that share the height equally, an oxblood quote pane, and a small row of colored note lights. Bays stack with an 18px mullion between them; inside a bay, panes are separated by one bar.
 
-Each bay opens with a two-pane header (title pane 1.25fr, intro pane 1fr, title pinned to the bottom of a 210px-min pane), then an irregular pane grid built for that content: the opening's five-column arrangement with a narrow vertical color strip, a 1.45fr/1fr live-projects row, a 12-column repositories grid with 7/5, 4/4/4, 8/4 spans, a four-up language selector, flex-wrapped course panes whose width grows with course hours (`--hours`), named-area grids for path and contact. Pane padding is `clamp(18px, 2vw, 32px)`.
+Each bay opens with a two-pane header (title pane 1.25fr, intro pane 1fr, title pinned to the bottom of a 210px-min pane), then an irregular pane grid built for that content: the opening's five-column arrangement with a narrow vertical color strip, a 1.45fr/1fr live-projects row, a 12-column repositories grid with 7/5, 4/4/4, 8/4 spans, a four-up language selector, flex-wrapped course panes whose width grows with course hours (`--hours`), named-area grids for path and contact. In the opening, the feature is a flush pane holding a screenshot of ChurrasPlan cropped so no text is cut at the pane edge, and availability is its own oxblood pane linking to contact. Pane padding is `clamp(18px, 2vw, 32px)`.
 
 Under 1180px the opening collapses to three columns and four-up grids become two-up. Under 820px the bar thins to 8px and the mullion to 14px, everything stacks to one column, the rail becomes a sticky steel top bar with a menu toggle pane, the vertical strip and the ENEM pane are hidden, glass buttons go full width, and bay title panes gain 56px of top padding. Bar thickness never drops below 8px.
 
@@ -227,6 +264,8 @@ The system is flat and uses no shadows. Depth is the read of glass in front of a
 
 Every shape is a rectangle with square corners (0px). Panes have no border of their own: their edge is the steel gap. Interactive glass inside a pane carries an explicit steel frame: 4px on glass buttons and the toast, 3px on inputs, dialog controls and the screenshot zoom tag, 2px on chips, navigation color keys and path-list rules. Inside flush panes, the division between an image and its text is a steel border of bar width.
 
+The one rounded shape is outside the page: the brand icon (assets/brand/ah.svg) is a steel tile with a 9-unit corner radius so it sits correctly among operating-system icon tiles. Its fills are the system's own steel, seeded glass and cobalt. It is a brand-asset exception, not a corner style for the interface.
+
 ## Components
 
 ### Buttons
@@ -235,12 +274,12 @@ Framed panes: a small pane of glass held in a steel frame.
 - **Primary:** cobalt glass with on-color text.
 - **Secondary:** seeded glass with ink text.
 - **Contact:** oxblood glass with on-color text.
-- **Hover / Active:** hover lightens the glass (seeded to near-white, cobalt to cobalt-light, oxblood to oxblood-light), 0.4s ease-out; active darkens it (glass-shade, cobalt-deep, oxblood-deep). Focus is a 3px cobalt outline offset 3px (amber on cobalt and oxblood).
+- **Hover / Active:** hover lightens the glass (seeded to glass-bright, cobalt to cobalt-light, oxblood to oxblood-light), 0.4s ease-out; active darkens it (glass-shade, cobalt-deep, oxblood-deep). Focus is a 3px cobalt outline offset 3px (amber on cobalt and oxblood).
 - **Whole-pane links:** most navigation is a pane that is itself the link or button: it lights on hover (glass-lit or the lighter saturated glass) and dims with brightness 0.9 when pressed.
 
 ### Chips
-- **Style:** technology tags as small seeded-glass lights with a 2px steel frame, 0.8rem at 600, padding 3px 9px 4px, 6px gap.
-- **On saturated glass:** 12% white glass with a 55% white frame and on-color text.
+- **Style:** technology tags as small seeded-glass lights with a 2px steel frame, Label size (0.82rem) at 600, padding 3px 9px 4px, 6px gap.
+- **On saturated glass:** glass-on-color fill with an edge-on-color frame and on-color text.
 
 ### Cards / Containers
 - **Corner Style:** square (0px).
@@ -250,11 +289,11 @@ Framed panes: a small pane of glass held in a steel frame.
 - **Internal Padding:** `clamp(18px, 2vw, 32px)`; flush panes (images) have 0 and hide overflow.
 
 ### Inputs / Fields
-- **Style:** seeded glass, 3px steel frame, square, padding 12px 14px, body text at 1rem; labels sit above at 0.86rem 640.
-- **Focus:** the frame turns cobalt and the glass brightens to near-white; no outline glow.
+- **Style:** seeded glass, 3px steel frame, square, padding 12px 14px, Body size text; labels sit above at Small (0.88rem) 640; placeholder in ink-faint.
+- **Focus:** the frame turns cobalt and the glass brightens to glass-bright; no outline glow.
 
 ### Navigation
-- **Desktop:** the rail's stack of panes, each a 1.55rem display-face label with a 14px color key square (cobalt, amber or oxblood) framed in 2px steel. The current section becomes a cobalt pane with on-color text.
+- **Desktop:** the rail's stack of panes, each a Title XS display-face label with a 14px color key square (cobalt, amber or oxblood) framed in 2px steel. The current section becomes a cobalt pane with on-color text.
 - **Mobile:** the rail becomes a sticky steel top bar with the brand pane and a 64px toggle pane; the menu drops as a stack of panes on steel below it.
 
 ### Project Pane (signature)
@@ -264,7 +303,7 @@ A flush pane: screenshot on top (16:10 for live projects, 16:9 for repositories)
 A row of button panes, each a language name in the display face over a count line. Pressing one turns it cobalt (`aria-pressed`), floods matching project bodies with cobalt and matching course panes with amber, and dims every non-matching pane to 42% opacity with full desaturation and a 0.4px blur, all over 0.7s ease-out. A result row on steel lists the matching projects and courses and the total hours as a figure; a secondary glass button ("Acender tudo") clears the selection.
 
 ### Course Pane
-A button pane whose flex width is proportional to the course's hours; hours set as a figure, title at 1rem 650, a meta row in ink-soft. Opens the certificate dialog.
+A button pane whose flex width is proportional to the course's hours; hours set at Title size in the figure style, title at Body size 650, a meta row in ink-soft. Opens the certificate dialog.
 
 ## Do's and Don'ts
 
@@ -273,6 +312,7 @@ A button pane whose flex width is proportional to the course's hours; hours set 
 - **Do** give every clear and seeded pane the rolled-glass texture; flat untextured fills break the material.
 - **Do** use cobalt only for projects and primary actions, amber only for courses and certificates, oxblood only for contact and freelance.
 - **Do** set display type uppercase in Sofia Sans Extra Condensed at 760-820, inside a pane, at line-height 0.84-0.92.
+- **Do** size type only from the --fs-* scale (display, headline, figure, title, title-s, title-xs, lede, body, small, label).
 - **Do** make buttons framed panes: glass inside a 4px steel frame, square, at least 54px tall.
 - **Do** express state by brightening glass: hover and focus light a pane, selection floods matching panes and frosts the rest, press darkens.
 - **Do** render everything lit with no transitions under prefers-reduced-motion.
