@@ -557,6 +557,7 @@ button.pane:active {
 .opening__feature {
   grid-area: feature;
 }
+
 .shot {
   position: relative;
   height: 100%;
