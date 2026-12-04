@@ -1,5 +1,6 @@
-/* Arthur Henrique — comportamento da parede de vidro.
-   Tudo funciona sem JavaScript; aqui entram a luz, o filtro por linguagem e os diálogos. */
+/* Arthur Henrique — comportamento do portfólio em grafo de commits.
+   Tudo funciona sem JavaScript; aqui entram o filtro por linguagem,
+   a linha main que acompanha a rolagem, as entradas e os diálogos. */
 "use strict";
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -10,7 +11,7 @@ function initMenu() {
   const toggle = $("#navToggle");
   const menu = $("#navMenu");
   if (!toggle || !menu) return;
-  const mobile = window.matchMedia("(max-width: 820px)");
+  const mobile = window.matchMedia("(max-width: 860px)");
   menu.classList.add("is-enhanced");
   toggle.hidden = false;
 
@@ -322,7 +323,8 @@ function initActiveNavigation() {
   const sections = links
     .filter((link) => link.getAttribute("href").startsWith("#"))
     .map((link) => $(link.getAttribute("href")))
-    .filter(Boolean);
+    // A barra de checkout é fixa e estaria sempre "na tela"; não conta como seção.
+    .filter((section) => section && !section.classList.contains("checkout"));
   if (!sections.length) return;
   const observer = new IntersectionObserver(
     (entries) => {
@@ -341,165 +343,101 @@ function initActiveNavigation() {
 }
 
 
-/* ---------- Luz: o vidro clareia quando entra na tela ---------- */
-function initLighting() {
+/* ---------- Movimento: abertura, entradas e a linha main ---------- */
+function initMotion() {
   if (reduceMotion.matches || !("IntersectionObserver" in window)) return;
-  const panes = $$("[data-light]");
-  if (!panes.length) return;
-  document.documentElement.classList.add("js-lighting");
-  const wall = $(".bays") || document.body;
+  document.documentElement.classList.add("js-motion");
 
-  // Varre da esquerda para a direita, como luz atravessando a parede.
-  function delayFor(pane, base = 0) {
-    const box = wall.getBoundingClientRect();
-    const rect = pane.getBoundingClientRect();
-    const x = Math.max(0, (rect.left - box.left) / Math.max(1, box.width));
-    const y = Math.max(0, Math.min(1, rect.top / window.innerHeight));
-    return Math.round(base + x * 420 + y * 260);
-  }
-  function light(pane, delay) {
-    pane.style.setProperty("--light-delay", `${delay}ms`);
-    pane.classList.add("is-lit");
-    setTimeout(() => pane.style.removeProperty("--light-delay"), delay + 1000);
-  }
-
+  // Linhas entram com um leve fade; o que já está na tela aparece de imediato.
+  const items = $$(".reveal");
   const observer = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-in");
         observer.unobserve(entry.target);
-        light(entry.target, delayFor(entry.target));
       });
     },
-    { rootMargin: "0px 0px -6% 0px", threshold: 0.08 },
+    { rootMargin: "0px 0px -8% 0px", threshold: 0.1 },
   );
+  items.forEach((item) => {
+    if (item.getBoundingClientRect().top < window.innerHeight * 0.92) item.classList.add("is-in");
+    else observer.observe(item);
+  });
 
-  // Abertura: a primeira tela acende em sequência, um único momento.
-  requestAnimationFrame(() =>
-    requestAnimationFrame(() => {
-      panes.forEach((pane) => {
-        const rect = pane.getBoundingClientRect();
-        if (rect.top < window.innerHeight && rect.bottom > 0) light(pane, 120 + delayFor(pane));
-        else observer.observe(pane);
-      });
-    }),
+  // A main se preenche até o meio da tela; os nós das seções acendem ao serem alcançados.
+  const trunk = $(".trunk");
+  const fill = $(".trunk__fill");
+  const nodes = $$(".sec__head .node");
+  if (!trunk || !fill) return;
+  let ticking = false;
+  function update() {
+    const box = trunk.getBoundingClientRect();
+    const reach = window.innerHeight * 0.55 - box.top;
+    const progress = Math.min(1, Math.max(0, reach / box.height));
+    fill.style.setProperty("--progress", progress.toFixed(4));
+    nodes.forEach((node) => {
+      node.classList.toggle("is-reached", node.getBoundingClientRect().top < window.innerHeight * 0.55);
+    });
+    ticking = false;
+  }
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(update);
+    },
+    { passive: true },
   );
+  window.addEventListener("resize", update);
+  update();
 }
 
-/* ---------- Linguagens: acende os painéis que usam a linguagem escolhida ---------- */
-function initLanguages() {
+/* ---------- git checkout: filtra projetos e cursos por linguagem ---------- */
+function initCheckout() {
   const buttons = $$("[data-lang]");
   const items = $$("[data-langs]");
   if (!buttons.length || !items.length) return;
-  const main = $(".bays");
-  const projectsList = $("#langProjects");
-  const coursesList = $("#langCourses");
-  const projectsLabel = $("#langProjectsLabel");
-  const coursesLabel = $("#langCoursesLabel");
-  const hours = $("#langHours");
-  const hoursLabel = $("#langHoursLabel");
-  const clear = $("#langClear");
-  const names = Object.fromEntries(buttons.map((b) => [b.dataset.lang, $(".display", b).textContent.trim()]));
+  const wrap = $(".checkout-wrap");
+  const result = $("#checkoutResult");
+  const clear = $("#checkoutClear");
+  const names = Object.fromEntries(buttons.map((b) => [b.dataset.lang, b.textContent.trim()]));
   const langsOf = (item) => (item.dataset.langs || "").split(/\s+/).filter(Boolean);
-  const hoursOf = (course) => parseInt($(".figure", course)?.textContent, 10) || 0;
-  const isProject = (item) => item.classList.contains("project");
+  const isCourse = (item) => item.classList.contains("course");
+  const hoursOf = (item) => parseInt(item.dataset.hours, 10) || 0;
   const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-  const totalHours = items.filter((i) => !isProject(i)).reduce((sum, c) => sum + hoursOf(c), 0);
+  const totals = () => {
+    const courses = items.filter(isCourse);
+    return `Todas as linguagens · ${plural(items.length - courses.length, "projeto", "projetos")} · ${plural(courses.length, "curso", "cursos")} · ${courses.reduce((s, c) => s + hoursOf(c), 0)} h`;
+  };
   let current = null;
-
-  function countText(lang) {
-    const matches = items.filter((i) => langsOf(i).includes(lang));
-    const p = matches.filter(isProject).length;
-    const c = matches.length - p;
-    return [p && plural(p, "projeto", "projetos"), c && plural(c, "curso", "cursos")].filter(Boolean).join(" · ");
-  }
-  buttons.forEach((b) => {
-    const count = $("[data-lang-count]", b);
-    if (count) count.textContent = countText(b.dataset.lang);
-  });
-  $$("[data-lang-link]").forEach((link) => {
-    const small = $("small", link);
-    if (small) small.textContent = countText(link.dataset.langLink);
-  });
-
-  function fill(list, entries, empty) {
-    list.replaceChildren();
-    if (!entries.length) {
-      const li = document.createElement("li");
-      li.className = "muted";
-      li.textContent = empty;
-      list.append(li);
-      return;
-    }
-    entries.forEach((node) => {
-      const li = document.createElement("li");
-      li.append(node);
-      list.append(li);
-    });
-  }
-
-  function setHours(value, label) {
-    hours.replaceChildren(String(value));
-    const unit = document.createElement("small");
-    unit.textContent = " h";
-    hours.append(unit);
-    hoursLabel.textContent = label;
-  }
 
   function select(lang) {
     current = lang;
     buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
-    main.classList.toggle("has-lang", Boolean(lang));
+    wrap.classList.toggle("has-lang", Boolean(lang));
+    clear.hidden = !lang;
+    let projects = 0;
+    let courses = 0;
+    let hours = 0;
     items.forEach((item) => {
       const match = Boolean(lang) && langsOf(item).includes(lang);
       item.classList.toggle("is-match", match);
       item.classList.toggle("is-dim", Boolean(lang) && !match);
+      $$(".lane", item).forEach((lane) => lane.classList.toggle("is-picked", Boolean(lang) && lane.classList.contains(`lane--${lang}`)));
+      if (!match) return;
+      if (isCourse(item)) {
+        courses += 1;
+        hours += hoursOf(item);
+      } else projects += 1;
     });
-    clear.hidden = !lang;
-    if (!lang) {
-      projectsLabel.textContent = "Projetos";
-      coursesLabel.textContent = "Cursos";
-      fill(projectsList, [], "Escolha uma linguagem acima.");
-      fill(coursesList, [], "As horas de estudo aparecem aqui.");
-      setHours(totalHours, "de cursos no total");
-      return;
-    }
-    const name = names[lang];
-    const matches = items.filter((i) => i.classList.contains("is-match"));
-    const projects = matches.filter(isProject);
-    const courses = matches.filter((i) => !isProject(i));
-    projectsLabel.textContent = `Projetos com ${name} (${projects.length})`;
-    coursesLabel.textContent = `Cursos com ${name} (${courses.length})`;
-    fill(
-      projectsList,
-      projects.map((p) => {
-        const a = document.createElement("a");
-        a.href = `#${p.id}`;
-        a.textContent = $("h3", p).textContent.trim();
-        return a;
-      }),
-      `Ainda sem projeto público em ${name}.`,
-    );
-    fill(
-      coursesList,
-      courses.map((c) => {
-        const span = document.createElement("span");
-        const h = hoursOf(c);
-        span.textContent = `${$("h3", c).textContent.trim()}${h ? ` · ${h} h` : ""}`;
-        return span;
-      }),
-      `Nenhum curso específico de ${name}.`,
-    );
-    setHours(
-      courses.reduce((total, c) => total + hoursOf(c), 0),
-      `de cursos com ${name}`,
-    );
+    result.textContent = lang
+      ? `${names[lang]} · ${plural(projects, "projeto", "projetos")} · ${plural(courses, "curso", "cursos")} · ${hours} h`
+      : totals();
   }
 
-  buttons.forEach((b) =>
-    b.addEventListener("click", () => select(current === b.dataset.lang ? null : b.dataset.lang)),
-  );
-  $$("[data-lang-link]").forEach((link) => link.addEventListener("click", () => select(link.dataset.langLink)));
+  buttons.forEach((b) => b.addEventListener("click", () => select(current === b.dataset.lang ? null : b.dataset.lang)));
   clear.addEventListener("click", () => {
     select(null);
     buttons[0].focus();
@@ -513,7 +451,7 @@ initCertificates();
 initCopy();
 initContact();
 initActiveNavigation();
-initLanguages();
-initLighting();
+initCheckout();
+initMotion();
 const currentYear = $("#anoAtual");
 if (currentYear) currentYear.textContent = new Date().getFullYear();
