@@ -32,6 +32,19 @@
   --oxblood: #6c1b29;
   --oxblood-deep: #4c111c;
   --on-color: #f6f7f3;
+  --fs-display: clamp(5rem, 9.4vw, 9.75rem);
+  --fs-headline: clamp(3.6rem, 6.6vw, 6.75rem);
+  --fs-figure: clamp(3rem, 5vw, 4.6rem);
+  --fs-title: clamp(2.2rem, 3vw, 3rem);
+  --fs-title-s: 1.9rem;
+  --fs-title-xs: clamp(1.15rem, 1.5vw, 1.6rem);
+  --fs-lede: clamp(1.06rem, 1.3vw, 1.24rem);
+  --fs-body: 1.0625rem;
+  --fs-small: 0.88rem;
+  --fs-label: 0.82rem;
+  --glint: rgb(255 255 255 / 0.16);
+  --glass-on-color: rgb(255 255 255 / 0.12);
+  --edge-on-color: rgb(255 255 255 / 0.55);
   --bar: 10px;
   --mullion: 18px;
   --pad: clamp(18px, 2vw, 32px);
@@ -58,7 +71,7 @@ body {
   margin: 0;
   background: var(--steel);
   color: var(--ink);
-  font: 400 17px/1.6 var(--text);
+  font: 400 var(--fs-body)/1.6 var(--text);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -192,7 +205,7 @@ img {
 .pane--oxblood {
   color: var(--on-color);
   background-image:
-    radial-gradient(120% 90% at 30% 20%, rgb(255 255 255 / 0.16), transparent 60%),
+    radial-gradient(120% 90% at 30% 20%, var(--glint), transparent 60%),
     var(--rolled);
   background-size: auto, 260px 260px;
 }
@@ -272,22 +285,19 @@ button.pane:active {
   letter-spacing: -0.005em;
   text-wrap: balance;
 }
-.title-xl {
-  font-size: clamp(5rem, 10.4vw, 10.5rem);
-}
 .title-l {
-  font-size: clamp(3.6rem, 6.6vw, 6.75rem);
+  font-size: var(--fs-headline);
 }
 .title-m {
-  font-size: clamp(2.2rem, 3vw, 3rem);
+  font-size: var(--fs-title);
   line-height: 0.9;
 }
 .title-s {
-  font-size: 1.9rem;
+  font-size: var(--fs-title-s);
   line-height: 0.92;
 }
 .lede {
-  font-size: clamp(1.06rem, 1.3vw, 1.24rem);
+  font-size: var(--fs-lede);
   line-height: 1.55;
   max-width: 34em;
   text-wrap: pretty;
@@ -296,7 +306,7 @@ button.pane:active {
   color: var(--ink-soft);
 }
 .pane-label {
-  font-size: 0.82rem;
+  font-size: var(--fs-label);
   font-weight: 640;
   letter-spacing: 0.01em;
 }
@@ -325,7 +335,6 @@ button.pane:active {
   transition: background-color 0.4s var(--ease-out);
 }
 .glass-button .icon {
-  font-size: 1.1rem;
 }
 .glass-button--cobalt {
   background-color: var(--cobalt);
@@ -390,14 +399,14 @@ button.pane:active {
   padding: 3px 9px 4px;
   border: 2px solid var(--steel);
   background: var(--glass-seeded);
-  font-size: 0.8rem;
+  font-size: var(--fs-label);
   font-weight: 600;
   line-height: 1.3;
 }
 .pane--cobalt .chips li,
 .pane--oxblood .chips li {
-  background: rgb(255 255 255 / 0.12);
-  border-color: rgb(255 255 255 / 0.55);
+  background: var(--glass-on-color);
+  border-color: var(--edge-on-color);
   color: var(--on-color);
 }
 
@@ -425,14 +434,14 @@ button.pane:active {
 .brand__name {
   font-family: var(--display);
   font-weight: 800;
-  font-size: 1.75rem;
+  font-size: var(--fs-title-xs);
   line-height: 0.88;
   text-transform: uppercase;
 }
 .brand__role {
   display: block;
   margin-top: 4px;
-  font: 600 0.78rem/1.3 var(--text);
+  font: 600 var(--fs-label)/1.3 var(--text);
   text-transform: none;
   color: var(--ink-soft);
 }
@@ -451,7 +460,7 @@ button.pane:active {
   min-height: 46px;
   font-family: var(--display);
   font-weight: 760;
-  font-size: 1.55rem;
+  font-size: var(--fs-title-xs);
   line-height: 1;
   text-transform: uppercase;
 }
@@ -484,7 +493,7 @@ button.pane:active {
 .rail__cta strong {
   font-family: var(--display);
   font-weight: 800;
-  font-size: 2rem;
+  font-size: var(--fs-title-s);
   line-height: 0.88;
   text-transform: uppercase;
 }
@@ -493,7 +502,7 @@ button.pane:active {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  font-size: 0.9rem;
+  font-size: var(--fs-small);
   font-weight: 600;
 }
 .rail__notes {
@@ -526,7 +535,7 @@ button.pane:active {
   gap: 24px;
 }
 .opening__title h1 {
-  font-size: clamp(5rem, 9.4vw, 9.75rem);
+  font-size: var(--fs-display);
 }
 .opening__title h1 span {
   display: block;
@@ -551,7 +560,7 @@ button.pane:active {
   writing-mode: vertical-rl;
   transform: rotate(180deg);
   font-weight: 650;
-  font-size: 0.86rem;
+  font-size: var(--fs-small);
   text-decoration: none;
 }
 .opening__feature {
@@ -614,7 +623,7 @@ button.pane:active {
   border: 3px solid var(--steel);
   background: var(--glass-seeded);
   color: var(--ink);
-  font-size: 0.82rem;
+  font-size: var(--fs-label);
   font-weight: 640;
   text-decoration: none;
 }
@@ -638,7 +647,7 @@ button.pane:active {
 .opening__avail strong {
   font-family: var(--display);
   font-weight: 780;
-  font-size: 1.3rem;
+  font-size: var(--fs-title-xs);
   line-height: 0.95;
   text-transform: uppercase;
 }
@@ -647,7 +656,7 @@ button.pane:active {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: 0.8rem;
+  font-size: var(--fs-label);
   font-weight: 600;
 }
 .opening__stack {
@@ -665,12 +674,12 @@ button.pane:active {
   padding: 12px 14px;
   font-family: var(--display);
   font-weight: 780;
-  font-size: clamp(1.15rem, 1.5vw, 1.6rem);
+  font-size: var(--fs-title-xs);
   line-height: 0.9;
   text-transform: uppercase;
 }
 .opening__stack a small {
-  font: 600 0.74rem/1.2 var(--text);
+  font: 600 var(--fs-label)/1.2 var(--text);
   text-transform: none;
   color: var(--ink-soft);
 }
@@ -693,7 +702,7 @@ button.pane:active {
 }
 .opening__enem strong {
   font-family: var(--display);
-  font-size: 1.6rem;
+  font-size: var(--fs-title-xs);
   font-weight: 800;
   line-height: 1;
   text-transform: uppercase;
@@ -758,7 +767,7 @@ button.pane:active {
   gap: 16px;
 }
 .project__kind {
-  font-size: 0.82rem;
+  font-size: var(--fs-label);
   font-weight: 640;
   white-space: nowrap;
 }
@@ -830,10 +839,10 @@ button.pane:active {
   min-height: 132px;
 }
 .lang .display {
-  font-size: clamp(2rem, 3vw, 2.9rem);
+  font-size: var(--fs-title);
 }
 .lang__count {
-  font-size: 0.84rem;
+  font-size: var(--fs-label);
   font-weight: 600;
   color: var(--ink-soft);
 }
@@ -864,7 +873,7 @@ button.pane:active {
   font-weight: 600;
 }
 .lang-result .figure {
-  font-size: clamp(3rem, 5vw, 4.6rem);
+  font-size: var(--fs-figure);
 }
 .lang-result__clear {
   display: flex;
@@ -892,8 +901,8 @@ button.pane:active {
   color: var(--on-color);
 }
 .has-lang [data-langs].is-match.project .project__body .chips li {
-  background: rgb(255 255 255 / 0.12);
-  border-color: rgb(255 255 255 / 0.55);
+  background: var(--glass-on-color);
+  border-color: var(--edge-on-color);
   color: var(--on-color);
 }
 .has-lang [data-langs].is-match.course {
@@ -925,14 +934,14 @@ button.pane:active {
   min-height: 190px;
 }
 .course .figure {
-  font-size: clamp(2.6rem, 3.4vw, 3.4rem);
+  font-size: var(--fs-title);
 }
 .course .figure small {
   font-size: 0.5em;
   margin-left: 2px;
 }
 .course h3 {
-  font-size: 1rem;
+  font-size: var(--fs-body);
   font-weight: 650;
   line-height: 1.35;
   text-wrap: pretty;
@@ -942,12 +951,11 @@ button.pane:active {
   align-items: flex-end;
   justify-content: space-between;
   gap: 12px;
-  font-size: 0.84rem;
+  font-size: var(--fs-label);
   font-weight: 600;
   color: var(--ink-soft);
 }
 .course__meta .icon {
-  font-size: 1rem;
   color: var(--ink);
 }
 /* ---------- Trajetória ---------- */
@@ -995,7 +1003,7 @@ button.pane:active {
   font-weight: 650;
 }
 .when {
-  font-size: 0.88rem;
+  font-size: var(--fs-small);
   font-weight: 640;
 }
 
@@ -1012,7 +1020,7 @@ button.pane:active {
   min-height: 220px;
 }
 .step .figure {
-  font-size: 3.4rem;
+  font-size: var(--fs-title);
 }
 .offer {
   display: grid;
@@ -1053,7 +1061,7 @@ button.pane:active {
   gap: 12px;
 }
 .contact__email a {
-  font-size: clamp(1.15rem, 1.8vw, 1.6rem);
+  font-size: var(--fs-lede);
   font-weight: 650;
   overflow-wrap: anywhere;
 }
@@ -1065,13 +1073,13 @@ button.pane:active {
   border: 3px solid var(--on-color);
   background: transparent;
   color: var(--on-color);
-  font-size: 0.86rem;
+  font-size: var(--fs-small);
   font-weight: 640;
   cursor: pointer;
 }
 @media (hover: hover) {
   .copy-button:hover {
-    background: rgb(255 255 255 / 0.14);
+    background: var(--glass-on-color);
   }
 }
 .channel:nth-of-type(1) {
@@ -1096,7 +1104,7 @@ button.pane:active {
 .channel strong {
   font-family: var(--display);
   font-weight: 800;
-  font-size: clamp(2.2rem, 3.4vw, 3.4rem);
+  font-size: var(--fs-title);
   line-height: 0.9;
   text-transform: uppercase;
 }
@@ -1108,7 +1116,7 @@ button.pane:active {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: 0.95rem;
+  font-size: var(--fs-small);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -1127,7 +1135,7 @@ button.pane:active {
 .form label {
   display: grid;
   gap: 6px;
-  font-size: 0.86rem;
+  font-size: var(--fs-small);
   font-weight: 640;
 }
 .form input,
@@ -1138,7 +1146,7 @@ button.pane:active {
   border-radius: 0;
   background: var(--glass-seeded);
   color: var(--ink);
-  font: 400 1rem/1.5 var(--text);
+  font: 400 var(--fs-body)/1.5 var(--text);
 }
 .form textarea {
   min-height: 110px;
@@ -1155,7 +1163,7 @@ button.pane:active {
 }
 .form-status {
   min-height: 1.5em;
-  font-size: 0.9rem;
+  font-size: var(--fs-small);
   font-weight: 600;
 }
 #preparedEmail {
@@ -1171,7 +1179,7 @@ button.pane:active {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  font-size: 0.88rem;
+  font-size: var(--fs-small);
   font-weight: 600;
 }
 
@@ -1197,7 +1205,7 @@ dialog::backdrop {
   border-bottom: var(--bar) solid var(--steel);
 }
 .dialog__bar h2 {
-  font-size: 1.05rem;
+  font-size: var(--fs-body);
   font-weight: 650;
   line-height: 1.35;
 }
@@ -1212,7 +1220,6 @@ dialog::backdrop {
   flex: none;
 }
 .dialog__close .icon {
-  font-size: 1.2rem;
 }
 .lightbox__figure img,
 .certificate-modal__preview img {
@@ -1248,7 +1255,7 @@ dialog::backdrop {
   cursor: pointer;
 }
 .lightbox__navigation > span {
-  font-size: 0.86rem;
+  font-size: var(--fs-small);
   color: var(--ink-soft);
 }
 #lightboxError,
@@ -1269,7 +1276,7 @@ dialog::backdrop {
 }
 .certificate-modal__actions p {
   max-width: 34em;
-  font-size: 0.9rem;
+  font-size: var(--fs-small);
 }
 .is-disabled {
   pointer-events: none;
@@ -1352,6 +1359,10 @@ dialog::backdrop {
     --bar: 8px;
     --mullion: 14px;
   }
+  :root {
+    --fs-display: clamp(4.4rem, 25vw, 7rem);
+    --fs-headline: clamp(3.4rem, 17vw, 5rem);
+  }
   html {
     scroll-padding-top: 112px;
   }
@@ -1377,7 +1388,7 @@ dialog::backdrop {
     height: 40px;
   }
   .brand__name {
-    font-size: 1.4rem;
+    font-size: var(--fs-title-xs);
   }
   .rail .nav-toggle {
     display: grid;
@@ -1450,9 +1461,6 @@ dialog::backdrop {
   .opening__title {
     min-height: 0;
   }
-  .opening__title h1 {
-    font-size: clamp(4.4rem, 25vw, 7rem);
-  }
   .opening__feature.shot {
     aspect-ratio: 16 / 10;
     height: auto;
@@ -1465,9 +1473,6 @@ dialog::backdrop {
   .bay-head .pane:first-child {
     min-height: 0;
     padding-top: 56px;
-  }
-  .title-l {
-    font-size: clamp(3.4rem, 17vw, 5rem);
   }
   .repos {
     grid-template-columns: minmax(0, 1fr);
