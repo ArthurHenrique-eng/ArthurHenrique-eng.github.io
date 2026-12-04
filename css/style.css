@@ -511,18 +511,18 @@ button.pane:active {
 
 /* ---------- Abertura ---------- */
 .opening {
-  grid-template-columns: minmax(0, 1.22fr) 58px minmax(0, 1fr) minmax(0, 0.5fr);
-  grid-template-rows: minmax(300px, 44vh) auto auto;
+  grid-template-columns: minmax(0, 1.22fr) 58px minmax(0, 0.62fr) minmax(0, 0.44fr) minmax(0, 0.44fr);
+  grid-template-rows: minmax(280px, 40vh) auto 128px;
   grid-template-areas:
-    "title strip feature photo"
-    "intro strip caption caption"
-    "stack strip enem    enem";
+    "title strip feature feature feature"
+    "intro strip caption caption photo"
+    "stack strip enem    avail   photo";
 }
 .opening__title {
   grid-area: title;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 24px;
 }
 .opening__title h1 {
@@ -530,19 +530,6 @@ button.pane:active {
 }
 .opening__title h1 span {
   display: block;
-}
-.opening__where {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-weight: 600;
-}
-.status {
-  width: 12px;
-  height: 12px;
-  border: 2px solid var(--steel);
-  background: var(--amber);
-  flex: none;
 }
 .opening__intro {
   grid-area: intro;
@@ -633,15 +620,34 @@ button.pane:active {
 .opening__caption {
   grid-area: caption;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 14px 28px;
-  align-items: end;
+  gap: 16px;
+  align-content: space-between;
 }
 .opening__caption p {
   max-width: 36em;
 }
-.opening__caption .actions {
-  justify-content: flex-end;
+.opening__avail {
+  grid-area: avail;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 14px 16px;
+}
+.opening__avail strong {
+  font-family: var(--display);
+  font-weight: 780;
+  font-size: 1.3rem;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+.opening__avail span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
 }
 .opening__stack {
   grid-area: stack;
@@ -654,9 +660,8 @@ button.pane:active {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 8px;
-  padding: 14px 16px;
-  min-height: 82px;
+  gap: 6px;
+  padding: 12px 14px;
   font-family: var(--display);
   font-weight: 780;
   font-size: clamp(1.15rem, 1.5vw, 1.6rem);
@@ -1095,6 +1100,9 @@ button.pane:active {
   text-transform: uppercase;
 }
 .channel span {
+  margin: 0 calc(-1 * var(--pad)) calc(-1 * var(--pad));
+  padding: 16px var(--pad);
+  border-top: var(--bar) solid var(--steel);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1294,20 +1302,18 @@ dialog::backdrop {
     grid-template-columns: minmax(0, 1fr) 50px minmax(0, 1fr);
     grid-template-rows: auto auto auto auto;
     grid-template-areas:
-      "title strip photo"
-      "intro strip feature"
-      "stack strip caption"
-      "stack strip enem";
+      "title strip feature"
+      "intro strip caption"
+      "stack strip photo"
+      "avail strip enem";
+  }
+  .opening__stack a {
+    min-height: 84px;
   }
   .opening__title {
     min-height: 420px;
   }
-  .opening__caption {
-    grid-template-columns: 1fr;
-  }
-  .opening__caption .actions {
-    justify-content: flex-start;
-  }
+
   .opening__stack {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1426,11 +1432,16 @@ dialog::backdrop {
       "intro"
       "feature"
       "caption"
+      "stack"
+      "avail"
       "photo";
   }
-  .opening__stack,
   .opening__enem {
     display: none;
+  }
+  .opening__stack a {
+    min-height: 0;
+    padding: 10px 12px;
   }
   .strip {
     display: none;
@@ -1446,7 +1457,7 @@ dialog::backdrop {
     height: auto;
   }
   .opening__photo img {
-    aspect-ratio: 16 / 11;
+    aspect-ratio: 2 / 1;
     height: auto;
     object-position: 60% 20%;
   }
