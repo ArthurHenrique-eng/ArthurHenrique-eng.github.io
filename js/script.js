@@ -409,8 +409,23 @@ function initCheckout() {
   const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
   const totals = () => {
     const courses = items.filter(isCourse);
-    return `Todas as linguagens · ${plural(items.length - courses.length, "projeto", "projetos")} · ${plural(courses.length, "curso", "cursos")} · ${courses.reduce((s, c) => s + hoursOf(c), 0)} h`;
+    return [
+      "Todas as linguagens",
+      plural(items.length - courses.length, "projeto", "projetos"),
+      plural(courses.length, "curso", "cursos"),
+      `${courses.reduce((s, c) => s + hoursOf(c), 0)} h`,
+    ];
   };
+  // Cada trecho fica inteiro; a linha só quebra antes de um separador.
+  function showResult(parts) {
+    result.replaceChildren();
+    parts.forEach((part, index) => {
+      const span = document.createElement("span");
+      span.textContent = index ? `· ${part}` : part;
+      if (index) result.append(" ");
+      result.append(span);
+    });
+  }
   let current = null;
 
   function select(lang) {
@@ -432,9 +447,11 @@ function initCheckout() {
         hours += hoursOf(item);
       } else projects += 1;
     });
-    result.textContent = lang
-      ? `${names[lang]} · ${plural(projects, "projeto", "projetos")} · ${plural(courses, "curso", "cursos")} · ${hours} h`
-      : totals();
+    showResult(
+      lang
+        ? [names[lang], plural(projects, "projeto", "projetos"), plural(courses, "curso", "cursos"), `${hours} h`]
+        : totals(),
+    );
   }
 
   buttons.forEach((b) => b.addEventListener("click", () => select(current === b.dataset.lang ? null : b.dataset.lang)));
