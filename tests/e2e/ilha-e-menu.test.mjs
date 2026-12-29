@@ -38,13 +38,13 @@ test('a ilha abre, fecha pelo botão, por Esc e clicando fora, e devolve o foco'
   await p.context().close();
 });
 
-test('a ilha diz onde a pessoa está e, no contato, troca os atalhos', async () => {
+test('a ilha diz onde a pessoa está sem trocar os atalhos', async () => {
   const p = await site.open();
   for (const [id, text] of [['churrasplan', 'ChurrasPlan, no ar'], ['tecnologias', 'Tecnologias'], ['contato', 'Canais de contato']]) {
     await p.evaluate(i => document.getElementById(i).scrollIntoView({ behavior: 'instant' }), id);
     await p.waitForFunction(t => document.querySelector('#ilhaOnde').textContent === t, text);
   }
-  assert.deepEqual(await p.$$eval('.island__links:not([hidden]) a', n => n.map(a => a.textContent.trim())), ['WhatsApp', 'E-mail', 'LinkedIn']);
+  assert.deepEqual(await p.$$eval('.island__links:not([hidden]) a', n => n.map(a => a.textContent.trim())), ['Projetos', 'Sobre mim', 'GitHub']);
   await p.context().close();
 });
 

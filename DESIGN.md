@@ -184,13 +184,14 @@ Só a **Archivo** variável, hospedada no site. O eixo de largura (62 a 125) é 
 - Margem `gutter` e largura máxima de 1560 px. No ultrawide a página fica centralizada.
 - A primeira tela é o nome em uma linha, com o Arthx entre as palavras. O tamanho da letra é calculado da largura da janela, e o do Arthx, do tamanho da letra. No celular o nome vira duas linhas, com ele no meio.
 - Projetos principais formam uma pilha: cada cartão gruda sob a ilha e o próximo cobre o anterior. No celular e em telas baixas, a pilha vira uma lista comum.
+- O Human3D abre a pilha com um cartão próprio (`card--lead`): a tela do corpo em 3D é vertical e ocupa um lado inteiro. Os outros seguem o cartão comum.
 - O Talentix fica fora da pilha, inclinado, com o rótulo "Projeto acadêmico integrador".
-- **Poleiro** (`.perch`) é o lugar onde o Arthx pousa. `--d` é o diâmetro do corpo, e o palco mede `--d / 0.486`. A base do corpo fica a 78,7% da altura do palco, então sentar em uma borda é `translateY(-77.5%)`.
+- **Poleiro** (`.perch`) é o lugar onde o Arthx pousa. `--d` é o diâmetro do corpo, e o palco mede `--d / 0.486`. A base do corpo fica a 78,7% da altura do palco, então sentar em uma borda é `translateY(-77.5%)`. Ele pousa em algo que existe (o cartão de contato, a borda do título), e o acessório precisa caber dentro da margem.
 - Quebras: 900 px (cartões em uma coluna), 760 px (ilha compacta), 520 px. Celular deitado mantém duas colunas.
 
 ## Elevation & Depth
 
-A profundidade vem de sobreposição e de cor, não de sombra. Só a ilha tem sombra, porque flutua sobre conteúdo claro. Diálogos escurecem a página entre 86% e 90%.
+A profundidade vem de sobreposição e de cor, não de sombra. Só a ilha tem sombra, porque flutua sobre conteúdo claro. Diálogos escurecem a página entre 86% e 96%; o menu radial é o mais escuro, porque os botões ficam soltos sobre a página.
 
 ## Shapes
 
@@ -198,8 +199,8 @@ Tudo nasce da bola e da cápsula: pílulas nos controles, 28 px na ilha, até 52
 
 ## Components
 
-- **Dynamic Island**: cápsula única no topo de todas as páginas. Quatro estados: normal, contexto (diz a seção), navegando (diz o destino) e aberta (menu e ajustes). Muda de tamanho com GSAP. O mini Arthx olha em volta, pisca e fica feliz com o mouse ou o toque.
-- **Menu radial**: sistema separado, em `<dialog>`. São 19 links de verdade em volta do Arthx. As posições são calculadas pela largura de cada texto. Se o círculo não couber, os botões diminuem; se ainda não couber, viram uma lista.
+- **Dynamic Island**: cápsula única no topo de todas as páginas. Quatro estados: normal, contexto (diz a seção), navegando (diz o destino) e aberta (menu e ajustes). Muda de tamanho com GSAP. Ela diz onde a pessoa está, mas nunca troca os atalhos: um botão que muda de destino sob o mouse vira clique errado. O mini Arthx olha em volta, pisca e fica feliz com o mouse ou o toque.
+- **Menu radial**: sistema separado, em `<dialog>`. São 19 links de verdade em volta do Arthx. As posições são calculadas pela largura de cada texto, e o cálculo tenta primeiro a forma mais redonda que cabe na tela. Se o círculo não couber, os botões diminuem; se ainda não couber, viram uma lista.
 - **Apresentação de projeto**: a tela sai do cartão e vai ao centro, o texto entra em partes, e o Arthx olha para cada parte enquanto o contorno amarelo passa uma vez.
 - **Visita guiada**: seis paradas, sempre no ritmo da pessoa.
 - **Marca-d'água**: um SVG repetido, com símbolos de código e pequenos Arthx, a 5% de opacidade.

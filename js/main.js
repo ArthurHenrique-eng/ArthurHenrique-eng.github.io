@@ -156,7 +156,9 @@ async function bring3D() {
   } catch (e) { console.warn('Arthx segue em imagem: o 3D não abriu neste aparelho.', e); }
 }
 const later = window.requestIdleCallback ?? (f => setTimeout(f, 300));
-const whenIdle = () => later(() => bring3D(), { timeout: 2500 });
+/** Em rede lenta, a tela do projeto já está pronta quando a pessoa chega ao cartão. */
+const shotsAhead = () => { if (!navigator.connection?.saveData) for (const img of $$('.deck img[loading="lazy"], .academic img[loading="lazy"]')) img.loading = 'eager'; };
+const whenIdle = () => later(() => bring3D().finally(shotsAhead), { timeout: 2500 });
 if (document.readyState === 'complete') whenIdle(); else addEventListener('load', whenIdle, { once: true });
 
 document.documentElement.dataset.ready = '1';

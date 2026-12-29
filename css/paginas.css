@@ -16,8 +16,7 @@ main {
   gap: 20px;
   max-width: 62rem;
 }
-.sec__head p,
-.pagehead p {
+.sec__head p {
   max-width: 44ch;
   color: var(--muted);
   font-size: var(--t-lead);
@@ -29,6 +28,9 @@ main {
 }
 [id] {
   scroll-margin-top: var(--clear);
+}
+.sec[id] {
+  scroll-margin-top: calc(var(--clear) + 28px);
 }
 
 /* Poleiros: onde o Arthx senta. O quadro é um quadrado; o corpo ocupa 48,6% dele,
@@ -45,8 +47,8 @@ main {
 
 /* ------------------------------------------------------------- início */
 .hero {
-  /* "Barbosa" mede 4,37em e "Arthur", 3,29em nesta largura de letra */
-  --word: calc((min(100vw, 2244px) - 2 * var(--gutter) - 18px) / 10.94);
+  /* "Barbosa" mede 4,41em e "Arthur", 3,32em nesta largura de letra */
+  --word: calc((min(100vw, 2244px) - 2 * var(--gutter) - 18px) / 11.02);
   --ball: calc(var(--word) * 2.14);
   position: relative;
   display: grid;
@@ -67,7 +69,7 @@ main {
   font-size: var(--word);
   font-weight: 800;
   font-stretch: 112%;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.04em;
   line-height: 0.9;
 }
 .hero__word {
@@ -96,14 +98,15 @@ main {
   align-items: start;
 }
 .hero__lede {
-  justify-self: end;
-  width: min(100%, calc(var(--word) * 3.27));
-  max-width: 44ch;
-  margin-right: auto;
-  margin-left: calc(100% - var(--word) * 3.27);
+  width: max-content;
+  max-width: calc(var(--word) * 5.1);
+  margin-left: calc(100% - var(--word) * 3.3);
   font-size: var(--t-lead);
   line-height: 1.45;
   text-wrap: pretty;
+}
+.hero__lede span {
+  display: block;
 }
 .hero__side {
   display: grid;
@@ -137,7 +140,11 @@ main {
   }
   .hero__lede {
     width: auto;
+    max-width: none;
     margin: 0;
+  }
+  .hero__lede span {
+    display: inline;
   }
 }
 
@@ -231,7 +238,7 @@ main {
   grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
   gap: clamp(28px, 4vw, 72px);
   align-items: end;
-  min-height: min(700px, calc(100svh - var(--clear) - 28px));
+  min-height: min(clamp(720px, 55vw, 900px), calc(100svh - var(--clear) - 28px));
   padding: clamp(24px, 3.2vw, 56px);
   border-radius: clamp(28px, 3.4vw, 52px);
   background: var(--surface);
@@ -250,15 +257,12 @@ main {
   grid-template-columns: minmax(0, 8fr) minmax(0, 5fr);
 }
 .card__text,
+.card__body,
 .academic__text {
   display: grid;
   gap: 18px;
   align-content: end;
   justify-items: start;
-}
-.card__text {
-  align-self: stretch;
-  grid-template-rows: 1fr;
 }
 .card__top {
   display: grid;
@@ -272,7 +276,7 @@ main {
 .card__name {
   font-size: var(--t-projeto);
   font-weight: 800;
-  font-stretch: 112%;
+  font-stretch: 103%;
   line-height: 0.96;
   letter-spacing: -0.035em;
 }
@@ -280,8 +284,12 @@ main {
   max-width: 46ch;
   text-wrap: pretty;
 }
-.stack {
+.stack,
+.card__note {
   color: var(--muted);
+}
+.card__note:empty {
+  display: none;
 }
 .card__shot,
 .academic__shot {
@@ -339,6 +347,64 @@ main {
   }
   .card--b .card__text {
     order: 0;
+  }
+}
+
+/* O Human3D é o projeto principal: nome de ponta a ponta e a tela sangrando no canto. */
+@media (min-width: 901px) {
+  .card--lead {
+    grid-template-columns: minmax(0, 4.5fr) minmax(0, 8.5fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: clamp(20px, 2.4vw, 36px) clamp(24px, 3vw, 52px);
+    padding-right: 0;
+    padding-bottom: 0;
+  }
+  .card--lead .card__text {
+    display: contents;
+  }
+  .card--lead .card__top {
+    grid-column: 1 / -1;
+  }
+  .card--lead .card__name {
+    font-size: var(--t-titulo);
+    font-stretch: 118%;
+  }
+  .card--lead .card__body {
+    grid-template-rows: auto auto auto 1fr;
+    align-self: stretch;
+    padding-bottom: clamp(24px, 3.2vw, 56px);
+  }
+  .card--lead .acts {
+    align-self: end;
+  }
+  .card--lead .card__shot {
+    align-self: stretch;
+    min-height: 340px;
+  }
+  .card--lead .screen {
+    position: absolute;
+    inset: 0;
+    border-radius: clamp(18px, 2vw, 30px) 0 clamp(28px, 3.4vw, 52px) 0;
+    aspect-ratio: auto;
+  }
+  .card--lead .screen img {
+    object-position: 0 0;
+  }
+  .card--lead .perch--shot {
+    --d: clamp(104px, 13vw, 210px);
+    right: 6%;
+  }
+}
+
+/* No celular, um recorte mais perto da mesma captura: o texto da tela fica legível. */
+@media (max-width: 560px) {
+  .deck .screen,
+  .academic .screen,
+  .tile .screen {
+    aspect-ratio: 1 / 1;
+  }
+  .screen img:not(.is-tall) {
+    object-position: 0 0;
   }
 }
 
@@ -545,19 +611,23 @@ main {
   gap: clamp(32px, 6vw, 110px);
 }
 .study__side {
+  --d: clamp(120px, 15vw, 230px);
   position: sticky;
-  top: var(--clear);
+  top: calc(var(--clear) + var(--d) + 12px);
   align-self: start;
-  padding-bottom: clamp(240px, 27vw, 430px);
+}
+.sec.study {
+  scroll-margin-top: calc(var(--clear) + clamp(120px, 15vw, 230px) + 12px);
 }
 .study__side .title {
   font-size: clamp(2.75rem, 5.9vw, 6rem);
 }
 .perch--study {
-  --d: clamp(150px, 16vw, 250px);
-  left: 0;
-  bottom: 0;
-  transform: translate(-20%, 16%);
+  --d: inherit;
+  left: calc(var(--d) * -0.2);
+  top: 0.13em;
+  transform: translateY(-77.5%);
+  font-size: clamp(2.75rem, 5.9vw, 6rem);
 }
 .schools {
   display: grid;
@@ -619,7 +689,8 @@ main {
   color: var(--muted);
 }
 .cert__hours {
-  text-align: right;
+  justify-self: end;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 @media (hover: hover) {
@@ -642,15 +713,16 @@ main {
   .study {
     grid-template-columns: minmax(0, 1fr);
   }
+  .study {
+    margin-top: calc(var(--gap-sec) + 64px);
+  }
   .study__side {
+    --d: 124px;
     position: relative;
     top: 0;
-    display: flex;
-    padding: 0 0 170px;
   }
-  .perch--study {
-    --d: 140px;
-    transform: translate(-8%, 16%);
+  .sec.study {
+    scroll-margin-top: calc(var(--clear) + 136px);
   }
 }
 
@@ -762,34 +834,18 @@ main {
 }
 
 /* ------------------------------------------------- contato e dúvidas */
-.talk__lead {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(150px, 22vw, 330px);
-  gap: 24px;
-  align-items: end;
-}
-.talk__copy {
-  display: grid;
-  gap: 20px;
-}
-.talk__copy p {
-  max-width: 38ch;
-  color: var(--muted);
-  font-size: var(--t-lead);
-  line-height: 1.45;
-}
-.perch--talk {
-  --d: clamp(130px, 17vw, 260px);
-  position: relative;
-  justify-self: center;
-  margin: calc(var(--s) * -0.3) 0 calc(var(--s) * -0.2);
-}
 .talk__grid {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: clamp(32px, 5vw, 90px);
   margin-top: clamp(44px, 6vw, 88px);
+}
+.perch--talk {
+  --d: clamp(130px, 16vw, 250px);
+  top: 0;
+  right: 0;
+  transform: translateY(-77.5%);
 }
 .mail {
   display: flex;
@@ -878,20 +934,19 @@ main {
   display: none;
 }
 @media (max-width: 900px) {
+  /* Uma coluna: ele senta na linha que abre os canais. */
   .talk__grid {
     grid-template-columns: minmax(0, 1fr);
+    margin-top: 216px;
   }
-}
-@media (max-width: 620px) {
-  .talk__lead {
-    grid-template-columns: minmax(0, 1fr);
+  .talk__channels {
+    padding-top: 26px;
+    border-top: 1px solid var(--line);
   }
   .perch--talk {
-    grid-row: 1;
-    justify-self: start;
-    --d: 150px;
-    margin-top: calc(var(--s) * -0.13);
-    margin-left: calc(var(--s) * -0.08);
+    --d: 140px;
+    right: auto;
+    left: calc(var(--d) * -0.2);
   }
 }
 .faq {
@@ -951,22 +1006,16 @@ main {
 }
 
 /* ------------------------------------------------- todos os projetos */
-.pagehead {
+/* A primeira caixa da página é o assento dele. */
+.seat {
   position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(170px, 24vw, 380px);
-  gap: 24px;
-  align-items: end;
-}
-.pagehead > div:first-child {
-  display: grid;
-  gap: 22px;
+  margin-top: clamp(64px, 7vw, 110px);
 }
 .perch--page {
   --d: clamp(140px, 18vw, 280px);
-  position: relative;
-  justify-self: center;
-  margin: calc(var(--s) * -0.3) 0 calc(var(--s) * -0.2);
+  top: 0;
+  right: 0;
+  transform: translateY(-77.5%);
 }
 .filter {
   display: flex;
@@ -998,22 +1047,40 @@ main {
   }
 }
 .filter p {
-  margin-left: auto;
+  margin-left: 14px;
   color: var(--muted);
 }
 .tiles {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(90px, 9vw, 150px) clamp(24px, 3.4vw, 56px);
-  margin-top: clamp(110px, 10vw, 160px);
+  gap: 0 clamp(24px, 3.4vw, 56px);
+}
+.tile {
+  display: grid;
+  grid-row: span 7;
+  grid-template-rows: subgrid;
+  align-content: start;
+  padding-bottom: clamp(90px, 9vw, 150px);
+}
+.tile:last-child {
+  padding-bottom: 0;
 }
 .tile__shot {
   position: relative;
+  margin-bottom: 24px;
 }
 .tile__text {
   display: grid;
-  gap: 10px;
-  margin-top: 24px;
+  grid-row: span 6;
+  grid-template-rows: subgrid;
+  justify-items: start;
+}
+.tile__text > * {
+  margin-bottom: 10px;
+}
+.tile__text > .card__note:empty {
+  display: block;
+  margin: 0;
 }
 .tile__name {
   font-size: var(--t-bloco);
@@ -1026,7 +1093,7 @@ main {
   max-width: 56ch;
 }
 .tile .acts {
-  margin-top: 8px;
+  margin: 8px 0 0;
 }
 .perch--tile {
   --d: clamp(84px, 9.4vw, 146px);
@@ -1047,15 +1114,24 @@ main {
     width: 100%;
     margin: 6px 0 0;
   }
-  .pagehead {
-    grid-template-columns: minmax(0, 1fr);
+}
+
+/* O filtro para antes dele: o Arthx nunca cobre um botão. */
+@media (min-width: 901px) and (max-width: 1420px) {
+  .filter {
+    max-width: calc(100% - 38vw);
+  }
+}
+@media (max-width: 900px) {
+  .seat {
+    margin-top: 172px;
+  }
+  .filter + .seat {
+    margin-top: 208px;
   }
   .perch--page {
-    grid-row: 1;
-    justify-self: start;
-    --d: 150px;
-    margin-top: calc(var(--s) * -0.13);
-    margin-left: calc(var(--s) * -0.08);
+    --d: 140px;
+    right: calc(var(--d) * -0.1);
   }
 }
 
@@ -1063,7 +1139,6 @@ main {
 .jobs {
   display: grid;
   gap: 24px;
-  margin-top: clamp(56px, 7vw, 110px);
 }
 .job {
   display: grid;

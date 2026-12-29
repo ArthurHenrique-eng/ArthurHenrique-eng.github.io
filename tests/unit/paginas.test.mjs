@@ -16,12 +16,13 @@ test('a Dynamic Island é a mesma em todas as páginas', () => {
   for (const t of ['Arthur Barbosa', 'Projetos', 'Sobre mim', 'GitHub', 'Arthx Assistente']) assert.ok(island('index.html').includes(t), t);
 });
 
-test('a política de segurança libera só o importmap da página', () => {
+test('a política de segurança libera só o início e o importmap da página', () => {
   for (const p of PAGES) {
     const scripts = [...html[p].matchAll(/<script(?![^>]*\ssrc=)([^>]*)>([\s\S]*?)<\/script>/g)].filter(m => !/ld\+json/.test(m[1]));
-    assert.equal(scripts.length, 1, `${p}: um script embutido`);
-    const hash = createHash('sha256').update(scripts[0][2]).digest('base64');
-    assert.ok(html[p].includes(`'sha256-${hash}'`), `${p}: hash do importmap`);
+    assert.equal(scripts.length, 2, `${p}: dois scripts embutidos`);
+    for (const [, , code] of scripts) assert.ok(html[p].includes(`'sha256-${createHash('sha256').update(code).digest('base64')}'`), `${p}: hash de ${code.slice(0, 20)}`);
+    assert.equal(html[p].match(/'sha256-/g).length, 2, `${p}: nenhum hash sobrando`);
+    assert.ok(html[p].indexOf('importmap') < html[p].indexOf('rel="stylesheet"'), `${p}: o importmap vem antes do CSS, senão os módulos esperam por ele`);
     assert.ok(!/unsafe-inline|'unsafe-eval'/.test(html[p]), p);
     assert.ok(!/\sstyle="|\son[a-z]+="/.test(html[p]), `${p}: sem estilo nem evento embutido`);
   }

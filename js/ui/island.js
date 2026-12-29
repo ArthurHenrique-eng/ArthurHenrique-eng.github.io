@@ -20,8 +20,7 @@ export class Island {
     this.menu = $('#ilhaMenu');
     this.button = $('#ilhaArthx');
     this.mini = $('.mini', this.button);
-    this.links = $('.island__links:not(.island__channels)', this.root);
-    this.channels = $('.island__channels', this.root);
+    this.links = $('.island__links', this.root);
     this.section = null;
     this.menu.hidden = this.button.hidden = false;
     this.#buildPanel();
@@ -47,10 +46,8 @@ export class Island {
     this.#morph(() => this.#showSection());
   }
   #showSection() {
-    const id = this.section, talk = id === 'contato' || id === 'duvidas';
+    const id = this.section;
     this.where.textContent = WHERE[id] ?? '';
-    this.links.hidden = talk;
-    this.channels.hidden = !talk;
     for (const a of $$('a', this.links)) if (a.dataset.go === CURRENT[id]) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
     if (!this.isOpen) this.root.dataset.state = WHERE[id] ? 'contexto' : 'normal';
   }
