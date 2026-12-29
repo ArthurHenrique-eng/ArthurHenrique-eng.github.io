@@ -23,7 +23,11 @@ test('destinos têm id único e links externos usam https', () => {
 test('o círculo cabe na tela e nenhum botão encosta em outro', () => {
   const sizes = LABELS.map(l => ({ w: 40 + l.length * 8.4, h: 48 }));
   for (const [width, height] of [[390, 844], [430, 932], [768, 1024], [1024, 768], [1280, 720], [1440, 900], [1920, 1080], [3440, 1440]]) {
-    const edge = width < 600 ? 10 : 28, r = ring(sizes, { width, height, core: Math.min(300, width * 0.42), pad: { top: edge, right: edge, bottom: edge, left: edge } });
+    const edge = width < 600 ? 10 : 28, r = ring(sizes, { width, height, core: Math.min(380, width * 0.42), pad: { top: edge, right: edge, bottom: edge, left: edge } });
+    if (width > height && height >= 700) {
+      const span = k => Math.max(...r.points.map(p => p[k])) - Math.min(...r.points.map(p => p[k]));
+      assert.ok(span('x') / span('y') < 1.25, `${width}x${height}: redondo, não oval`);
+    }
     assert.ok(r.gap >= 5, `${width}x${height}: folga ${r.gap.toFixed(1)}`);
     assert.ok(r.core >= 84, `${width}x${height}: miolo ${r.core.toFixed(0)}`);
     r.points.forEach((p, i) => {

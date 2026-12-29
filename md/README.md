@@ -18,7 +18,11 @@ Depois, abra `http://localhost:8080`. No WAMP, basta a pasta estar em `www`.
 
 ## Publicar
 
-O GitHub Pages publica a branch `main`. Tudo que entra nela vai ao ar em um ou dois minutos. Se mudar CSS ou JavaScript, troque o número depois de `?v=` nas três páginas, para quem já visitou receber a versão nova.
+O GitHub Pages publica a branch `main`. Tudo que entra nela vai ao ar em um ou dois minutos. Se mudar CSS, JavaScript ou o script do início das páginas, rode o comando abaixo com um número novo. Ele troca a versão nas três páginas, para quem já visitou receber os arquivos novos, e refaz os códigos da política de segurança. Sem isso, o navegador bloqueia o script do início.
+
+```bash
+node tools/versao.mjs 20261230-1
+```
 
 ## Como está organizado
 
@@ -36,6 +40,7 @@ O GitHub Pages publica a branch `main`. Tudo que entra nela vai ao ar em um ou d
 | `assets/arthx/` | Imagens do Arthx para aparelhos sem WebGL |
 | `vendor/` | GSAP 3.15.1 e Three.js 0.188.0, servidos pelo próprio site |
 | `tests/` | Testes de regras e testes no navegador |
+| `tools/versao.mjs` | Troca a versão dos arquivos antes de publicar |
 
 ### Quem faz o quê
 
@@ -61,6 +66,7 @@ engine.reset();
 - **Novo projeto:** copie um `<article class="tile">` em `projetos.html` e troque `data-project`, `data-langs`, textos e imagens. Para ele ter figurino e fala, acrescente um contexto em `CONTEXTS`.
 - **Novo certificado:** copie um item da lista em `index.html`. Certificados do IFRS mostram o CPF: **cubra o número antes do primeiro commit**, porque o histórico do Git guarda a imagem original.
 - **Novo destino no menu:** acrescente uma linha em `DESTINATIONS`, em `js/core/navigation.js`.
+- **Novo módulo JavaScript:** acrescente o arquivo no `importmap` e no `modulepreload` das três páginas. Assim todos baixam ao mesmo tempo.
 - **Ilha:** o trecho `<header class="island">` é igual nas três páginas. Se mudar em uma, mude nas outras. Um teste confere.
 
 ## Testes

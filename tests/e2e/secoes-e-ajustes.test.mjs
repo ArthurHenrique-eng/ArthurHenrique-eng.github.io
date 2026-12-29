@@ -93,6 +93,20 @@ test('o filtro de projetos conta certo e não esconde o Arthx', async () => {
   await p.context().close();
 });
 
+test('o Arthx e os acessórios não cobrem os botões do filtro', async () => {
+  const p = await site.open('projetos.html');
+  for (const width of [390, 844, 1024, 1292, 1440]) {
+    await p.setViewportSize({ width, height: 800 });
+    const covered = await p.evaluate(() => {
+      const perch = document.querySelector('.perch--page').getBoundingClientRect(), ball = perch.width * 0.486;
+      const left = perch.right - ball * 2.14, top = document.querySelector('.seat').getBoundingClientRect().top - ball * 1.42;
+      return [...document.querySelectorAll('.filter button')].filter(b => { const r = b.getBoundingClientRect(); return r.right > left && r.bottom > top; }).map(b => b.textContent);
+    });
+    assert.deepEqual(covered, [], `${width}`);
+  }
+  await p.context().close();
+});
+
 test('o formulário confere os campos e só prepara o e-mail', async () => {
   const p = await site.open();
   await p.click('#formContato [type=submit]');

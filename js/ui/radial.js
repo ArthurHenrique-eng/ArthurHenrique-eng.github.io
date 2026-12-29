@@ -39,7 +39,7 @@ export class RadialMenu {
     for (const size of ['normal', 'compacto']) {
       d.dataset.size = size;
       const sizes = this.items.map(i => ({ w: i.offsetWidth, h: i.offsetHeight })), edge = width < 600 ? 10 : 28;
-      const r = ring(sizes, { width, height, core: Math.min(300, width * 0.42), pad: { top: Math.max(edge, safe), right: edge, bottom: Math.max(edge, 16), left: edge } });
+      const r = ring(sizes, { width, height, core: Math.min(380, width * 0.42), pad: { top: Math.max(edge, safe), right: edge, bottom: Math.max(edge, 16), left: edge } });
       if (r.gap >= 5 && r.core >= 84 && !this.#hitsClose(r.points, sizes, width, height)) {
         this.points = r.points;
         d.style.setProperty('--core', `${Math.round(r.core)}px`);

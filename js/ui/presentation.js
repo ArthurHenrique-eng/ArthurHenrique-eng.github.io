@@ -8,7 +8,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 export function readProject(card) {
   const text = q => $(q, card)?.textContent.trim() ?? '', img = $('.screen img', card);
   return {
-    id: card.dataset.project, name: text('h2, h3'), kind: text('[data-kind]'), about: text('[data-about]'), stack: text('[data-stack]'),
+    id: card.dataset.project, name: text('h2, h3'), kind: text('[data-kind]'), about: text('[data-about]'), stack: text('[data-stack]'), note: text('[data-note]'),
     links: $$('.acts a', card).map(a => ({ label: a.textContent.trim(), href: a.href })),
     image: { src: img.getAttribute('src'), srcset: img.getAttribute('srcset') ?? '', alt: img.alt, width: img.width, height: img.height, tall: img.classList.contains('is-tall') },
     zoom: card.dataset.zoom,
@@ -27,10 +27,11 @@ export class ProjectPresentation {
     this.name = el('h2', { id: 'showNome', tabIndex: -1 });
     this.about = el('p');
     this.tech = el('p', { class: 'show__tech' });
+    this.note = el('p', { class: 'card__note' });
     this.links = el('div', { class: 'acts' });
     this.panel = el('div', { class: 'show__panel' },
       el('div', { class: 'show__media' }, this.zoom, this.perch),
-      el('div', { class: 'show__info' }, this.name, this.kind, this.about, this.tech, this.links),
+      el('div', { class: 'show__info' }, this.name, this.kind, this.about, this.tech, this.note, this.links),
       el('button', { class: 'round show__close', type: 'button', 'aria-label': 'Fechar', on: { click: () => this.close() } }, icon('close')));
     this.count = el('p', { role: 'status' });
     this.bar = el('div', { class: 'show__bar' },
@@ -58,6 +59,8 @@ export class ProjectPresentation {
     this.name.textContent = p.name;
     this.about.textContent = p.about;
     this.tech.textContent = p.stack;
+    this.note.textContent = p.note;
+    this.note.hidden = !p.note;
     this.img.srcset = p.image.srcset;
     this.img.sizes = '(max-width: 900px) calc(100vw - 64px), 800px';
     this.img.src = p.image.src;
@@ -95,7 +98,7 @@ export class ProjectPresentation {
       .fromTo(this.panel, { opacity: 0 }, { opacity: 1, duration: 0.2, clearProps: 'opacity' }, 0)
       .fromTo(this.zoom, { x: a.left - b.left, y: a.top - b.top, scale: a.width / b.width, transformOrigin: '0 0' }, { x: 0, y: 0, scale: 1, duration: 0.7, ease: 'assenta', clearProps: 'transform' }, 0)
       .fromTo([this.name, this.kind], { opacity: 0, x: -36 }, { opacity: 1, x: 0, duration: 0.5, ease: 'assenta', stagger: 0.05, clearProps: 'all' }, 0.3);   // 4. as informações entram
-    this.#point(run, [this.about, this.tech, this.links]);
+    this.#point(run, [this.about, this.tech, this.note, this.links]);
     return true;
   }
 
@@ -125,7 +128,7 @@ export class ProjectPresentation {
     if (this.zoomed) this.toggleZoom();
     this.audio.play('toque');
     this.engine.setContext(id, { priority: 'presentation' });
-    const parts = [this.zoom, this.kind, this.name, this.about, this.tech, this.links];
+    const parts = [this.zoom, this.kind, this.name, this.about, this.tech, this.note, this.links];
     if (this.motion.calm) { this.#fill(id); return; }
     const { gsap } = this.motion;
     this.tl?.kill();
@@ -137,7 +140,7 @@ export class ProjectPresentation {
     this.#fill(id);
     this.dialog.scrollTop = 0;
     this.tl = gsap.timeline().fromTo([this.zoom, this.name, this.kind], { opacity: 0, x: 60 * way }, { opacity: 1, x: 0, duration: 0.5, ease: 'assenta', stagger: 0.05, clearProps: 'all' });
-    this.#point(run, [this.about, this.tech, this.links]);
+    this.#point(run, [this.about, this.tech, this.note, this.links]);
   }
 
   toggleZoom() {
