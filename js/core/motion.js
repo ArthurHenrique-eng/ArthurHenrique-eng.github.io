@@ -1,0 +1,102 @@
+// Motion System: GSAP, ScrollTrigger e a mola do Arthx em um lugar só.
+// Tudo aqui é enfeite de algo que já está visível: sem GSAP, a página continua completa.
+import { $, $$ } from './dom.js';
+
+/** Resposta de uma mola amortecida, de 0 a 1. Mesmos números do corpo do Arthx. */
+export function springEase(stiffness, damping, seconds) {
+  const w = Math.sqrt(stiffness), z = damping / (2 * w), d = w * Math.sqrt(1 - z * z);
+  return p => (p >= 1 ? 1 : 1 - Math.exp(-z * w * p * seconds) * (Math.cos(d * p * seconds) + (z * w / d) * Math.sin(d * p * seconds)));
+}
+
+export class MotionSystem {
+  constructor({ bus, prefs }) {
+    this.bus = bus;
+    this.prefs = prefs;
+    this.gsap = window.gsap ?? null;
+    this.system = matchMedia('(prefers-reduced-motion: reduce)');
+    this.system.addEventListener('change', () => this.#sync());
+    if (this.gsap) {
+      this.gsap.registerPlugin(window.ScrollTrigger);
+      this.gsap.registerEase('arthx', springEase(190, 13, 0.8));
+      this.gsap.registerEase('assenta', springEase(260, 25, 0.6));
+    }
+    this.#sync();
+  }
+
+  get calm() { return !this.gsap || this.system.matches || this.prefs.get('motion') === 'calmo'; }
+  setCalm(on) { this.prefs.set('motion', on ? 'calmo' : 'normal'); this.#sync(); }
+
+  #sync() {
+    const root = document.documentElement;
+    if (this.calm) root.dataset.motion = 'calmo'; else delete root.dataset.motion;
+    if (this.calm) this.stopScroll(); else if (this.started) this.startScroll();
+    this.bus.emit('motion:change', this.calm);
+  }
+
+  /** Títulos que se alargam, profundidade da foto e pilha dos projetos. */
+  startScroll() {
+    this.started = true;
+    if (this.calm || this.ctx) return;
+    const { gsap } = this, ST = window.ScrollTrigger;
+    this.ctx = gsap.context(() => {
+      for (const title of $$('.title')) {
+        if (title.getBoundingClientRect().top < innerHeight * 0.9) continue;
+        ST.create({ trigger: title, start: 'top 88%', once: true, onEnter: () => this.widen(title) });
+      }
+      for (const word of $$('.steps li')) gsap.set(word, {});
+      const photo = $('.about__frame img');
+      if (photo) gsap.fromTo(photo, { yPercent: 0 }, { yPercent: -10.7, ease: 'none', scrollTrigger: { trigger: '.about__frame', start: 'top bottom', end: 'bottom top', scrub: true } });
+      const academic = $('.academic .screen');
+      if (academic) gsap.fromTo(academic, { rotate: -5 }, { rotate: 0, ease: 'none', scrollTrigger: { trigger: academic, start: 'top bottom', end: 'center 45%', scrub: true } });
+      gsap.fromTo('.watermark', { y: 0 }, { y: 140, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: true } });
+      const mm = gsap.matchMedia();
+      mm.add('(min-width: 901px) and (min-height: 620px)', () => {
+        const cards = $$('.deck .card');
+        cards.slice(0, -1).forEach((card, i) => gsap.to(card, {
+          scale: 0.93, ease: 'none',
+          scrollTrigger: { trigger: cards[i + 1], start: 'top 85%', end: 'top 15%', scrub: true },
+        }));
+      });
+    });
+  }
+  stopScroll() { this.ctx?.revert(); this.ctx = null; }
+
+  /** Abre a largura da letra. As quebras de linha ficam presas para nada pular. */
+  widen(title) {
+    if (this.calm || title.dataset.wide) return;
+    title.dataset.wide = '1';
+    const text = title.textContent, node = title.firstChild, range = document.createRange(), lines = [];
+    if (title.childNodes.length !== 1 || node.nodeType !== 3) return;
+    let top = null;
+    for (const m of text.matchAll(/\S+\s*/g)) {
+      range.setStart(node, m.index); range.setEnd(node, m.index + m[0].trimEnd().length);
+      const y = Math.round(range.getBoundingClientRect().top);
+      if (y !== top) { lines.push(''); top = y; }
+      lines[lines.length - 1] += m[0];
+    }
+    title.replaceChildren(...lines.map(l => { const s = document.createElement('span'); s.style.cssText = 'display:block;white-space:nowrap'; s.textContent = l; return s; }));
+    const state = { w: 62 }, end = parseFloat(getComputedStyle(title).fontStretch) || 118;
+    this.gsap.to(state, {
+      w: end, duration: 0.95, ease: 'arthx',
+      onUpdate: () => { title.style.fontStretch = `${Math.min(125, state.w).toFixed(1)}%`; },
+      onComplete: () => { title.textContent = text; title.style.fontStretch = ''; },
+    });
+  }
+
+  /** Muda o tamanho de uma caixa com mola: mede, aplica a mudança, mede de novo. */
+  morph(box, change, { ease = 'assenta', duration = 0.6 } = {}) {
+    const a = box.getBoundingClientRect();
+    this.gsap?.killTweensOf(box, 'width,height');
+    box.style.width = box.style.height = '';
+    change();
+    if (this.calm) return Promise.resolve();
+    const b = box.getBoundingClientRect();
+    if (Math.abs(a.width - b.width) < 1 && Math.abs(a.height - b.height) < 1) return Promise.resolve();
+    box.classList.add('is-morphing');
+    return new Promise(done => this.gsap.fromTo(box, { width: a.width, height: a.height }, {
+      width: b.width, height: b.height, duration, ease, clearProps: 'width,height',
+      onComplete: () => { box.classList.remove('is-morphing'); done(); },
+      onInterrupt: done,
+    }));
+  }
+}
