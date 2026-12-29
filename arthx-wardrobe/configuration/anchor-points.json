@@ -1,0 +1,411 @@
+{
+  "version": "1.0.0",
+  "note": "Coordenadas relativas ao centro do corpo (raio ~1). \"blender\": Z para cima, rosto em -Y. \"gltf\": Y para cima, rosto em +Z. L/R são a esquerda/direita do personagem.",
+  "body": {
+    "radius": 1.0,
+    "bottom": -0.975,
+    "eye": {
+      "az": 20.5,
+      "el": 12.5
+    },
+    "mouth": {
+      "az": 0,
+      "el": -12.0
+    }
+  },
+  "hierarchy": "Arthx > Rig_Motion > Rig_Look > Rig_Squash > (Body, Face, âncoras)",
+  "anchors": {
+    "Anchor_HeadTop": {
+      "parent": "Rig_Squash",
+      "description": "Topo da cabeça: chapéus, capelo e coroa",
+      "blender": {
+        "position": [
+          0.0,
+          -0.0,
+          0.935
+        ],
+        "normal": [
+          0.0,
+          -0.0,
+          1.0
+        ]
+      },
+      "gltf": {
+        "position": [
+          0.0,
+          0.935,
+          0.0
+        ],
+        "normal": [
+          0.0,
+          1.0,
+          0.0
+        ]
+      }
+    },
+    "Anchor_Ears": {
+      "parent": "Rig_Squash",
+      "description": "Eixo das orelhas: headsets inteiros",
+      "blender": {
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "gltf": {
+        "position": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "normal": [
+          0.0,
+          1.0,
+          -0.0
+        ]
+      }
+    },
+    "Anchor_Ear_L": {
+      "parent": "Rig_Squash",
+      "description": "Orelha esquerda do personagem",
+      "blender": {
+        "position": [
+          0.98749,
+          -0.0,
+          0.13878
+        ],
+        "normal": [
+          0.98723,
+          -0.0,
+          0.15928
+        ]
+      },
+      "gltf": {
+        "position": [
+          0.98749,
+          0.13878,
+          0.0
+        ],
+        "normal": [
+          0.98723,
+          0.15928,
+          0.0
+        ]
+      }
+    },
+    "Anchor_Ear_R": {
+      "parent": "Rig_Squash",
+      "description": "Orelha direita do personagem",
+      "blender": {
+        "position": [
+          -0.98749,
+          -0.0,
+          0.13878
+        ],
+        "normal": [
+          -0.98723,
+          -0.0,
+          0.15928
+        ]
+      },
+      "gltf": {
+        "position": [
+          -0.98749,
+          0.13878,
+          0.0
+        ],
+        "normal": [
+          -0.98723,
+          0.15928,
+          0.0
+        ]
+      }
+    },
+    "Anchor_Body": {
+      "parent": "Rig_Squash",
+      "description": "Centro do corpo: roupas inteiras",
+      "blender": {
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "gltf": {
+        "position": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "normal": [
+          0.0,
+          1.0,
+          -0.0
+        ]
+      }
+    },
+    "Anchor_Chest": {
+      "parent": "Rig_Squash",
+      "description": "Peito: crachás, broches e gravatas",
+      "blender": {
+        "position": [
+          0.0,
+          -0.83466,
+          -0.56299
+        ],
+        "normal": [
+          0.0,
+          -0.82372,
+          -0.567
+        ]
+      },
+      "gltf": {
+        "position": [
+          0.0,
+          -0.56299,
+          0.83466
+        ],
+        "normal": [
+          0.0,
+          -0.567,
+          0.82372
+        ]
+      }
+    },
+    "Anchor_Back": {
+      "parent": "Rig_Squash",
+      "description": "Costas: mochila e capas",
+      "blender": {
+        "position": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "normal": [
+          0.0,
+          0.9998,
+          0.02
+        ]
+      },
+      "gltf": {
+        "position": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "normal": [
+          0.0,
+          0.02,
+          -0.9998
+        ]
+      }
+    },
+    "Anchor_Side_L": {
+      "parent": "Rig_Squash",
+      "description": "Objeto flutuante à esquerda do personagem",
+      "blender": {
+        "position": [
+          1.33,
+          -0.5,
+          -0.16
+        ],
+        "normal": [
+          1.0,
+          0.0,
+          0.0
+        ]
+      },
+      "gltf": {
+        "position": [
+          1.33,
+          -0.16,
+          0.5
+        ],
+        "normal": [
+          1.0,
+          0.0,
+          -0.0
+        ]
+      }
+    },
+    "Anchor_Side_R": {
+      "parent": "Rig_Squash",
+      "description": "Objeto flutuante à direita do personagem",
+      "blender": {
+        "position": [
+          -1.33,
+          -0.5,
+          -0.16
+        ],
+        "normal": [
+          -1.0,
+          0.0,
+          0.0
+        ]
+      },
+      "gltf": {
+        "position": [
+          -1.33,
+          -0.16,
+          0.5
+        ],
+        "normal": [
+          -1.0,
+          0.0,
+          -0.0
+        ]
+      }
+    },
+    "Anchor_Orbit": {
+      "parent": "Rig_Motion",
+      "description": "Centro das órbitas: acompanha o corpo, sem inclinar",
+      "blender": {
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "gltf": {
+        "position": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "normal": [
+          0.0,
+          1.0,
+          -0.0
+        ]
+      }
+    },
+    "Anchor_Glasses": {
+      "parent": "Face",
+      "description": "Rosto: óculos",
+      "blender": {
+        "position": [
+          0.0,
+          -0.97197,
+          0.21548
+        ],
+        "normal": [
+          0.0,
+          -0.97144,
+          0.23728
+        ]
+      },
+      "gltf": {
+        "position": [
+          0.0,
+          0.21548,
+          0.97197
+        ],
+        "normal": [
+          0.0,
+          0.23728,
+          0.97144
+        ]
+      }
+    },
+    "Anchor_Eye_L": {
+      "parent": "Face",
+      "description": "Olho esquerdo do personagem: símbolos digitais",
+      "blender": {
+        "position": [
+          0.34039,
+          -0.91042,
+          0.21548
+        ],
+        "normal": [
+          0.34021,
+          -0.90992,
+          0.23728
+        ]
+      },
+      "gltf": {
+        "position": [
+          0.34039,
+          0.21548,
+          0.91042
+        ],
+        "normal": [
+          0.34021,
+          0.23728,
+          0.90992
+        ]
+      }
+    },
+    "Anchor_Eye_R": {
+      "parent": "Face",
+      "description": "Olho direito do personagem: símbolos digitais",
+      "blender": {
+        "position": [
+          -0.34039,
+          -0.91042,
+          0.21548
+        ],
+        "normal": [
+          -0.34021,
+          -0.90992,
+          0.23728
+        ]
+      },
+      "gltf": {
+        "position": [
+          -0.34039,
+          0.21548,
+          0.91042
+        ],
+        "normal": [
+          -0.34021,
+          0.23728,
+          0.90992
+        ]
+      }
+    },
+    "Anchor_UpperLip": {
+      "parent": "Face",
+      "description": "Lábio superior: bigodes",
+      "blender": {
+        "position": [
+          0.0,
+          -0.99793,
+          -0.08731
+        ],
+        "normal": [
+          0.0,
+          -0.99772,
+          -0.06745
+        ]
+      },
+      "gltf": {
+        "position": [
+          0.0,
+          -0.08731,
+          0.99793
+        ],
+        "normal": [
+          0.0,
+          -0.06745,
+          0.99772
+        ]
+      }
+    }
+  }
+}

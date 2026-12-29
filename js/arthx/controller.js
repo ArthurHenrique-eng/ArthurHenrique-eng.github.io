@@ -1,0 +1,170 @@
+// Arthx Controller: ONDE o Arthx está. Leva o palco de um poleiro a outro,
+// cuida do olhar, do balão de fala e de ligar ou pausar o desenho.
+import { $, $$, clamp, el } from '../core/dom.js';
+
+export class ArthxController {
+  constructor({ bus, motion, audio, actorFor, home }) {
+    Object.assign(this, { bus, motion, audio, home });
+    this.img = $('#arthxInicial') ?? el('img', { src: 'assets/arthx/arthx-base.webp', width: 800, height: 800, alt: '' });
+    this.img.classList.remove('hero__still');
+    this.hit = el('div', { class: 'stage__hit' });
+    this.bubble = el('p', { class: 'say' });
+    this.stage = el('div', { class: 'stage', 'aria-hidden': 'true' }, this.img, this.hit, this.bubble);
+    this.actor = actorFor(this.stage, this.img);
+    this.hosts = new Map($$('[data-host]').map(h => [h.dataset.host, { id: h.dataset.host, perch: $('[data-perch]', h) }]).filter(([, h]) => h.perch));
+    this.said = new Set();
+    this.pointer = null;
+    this.visible = true;
+    this.perch = null;
+    this.host = null;
+    this.flight = null;
+
+    this.hit.addEventListener('click', () => bus.emit('arthx:poke'));
+    this.hit.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') bus.emit('arthx:hover'); });
+    addEventListener('pointermove', e => { if (e.pointerType !== 'touch') { this.pointer = [e.clientX, e.clientY]; this.#gaze(); } }, { passive: true });
+    addEventListener('scroll', () => this.#gaze(), { passive: true });
+    addEventListener('resize', () => this.measure());
+    document.addEventListener('visibilitychange', () => this.#power());
+    new IntersectionObserver(([e]) => { this.visible = e.isIntersecting; this.#power(); }, { rootMargin: '80px' }).observe(this.stage);
+    motion.bus.on('motion:change', () => this.#power());
+  }
+
+  // ------------------------------------------------------------- lugares
+  /** Começa no primeiro poleiro da página, sem animação. */
+  start(id) {
+    const first = this.hosts.get(id) ?? this.hosts.values().next().value;
+    if (!first) return;
+    this.host = first.id;
+    this.perch = first.perch;
+    this.settle(true);
+  }
+
+  /** Vai para o poleiro de uma seção. Seções sem poleiro não mudam nada. */
+  goTo(id, options) {
+    const h = this.hosts.get(id);
+    if (!h || (this.host === id && this.perch === h.perch)) return false;
+    this.host = id;
+    this.hop(h.perch, options);
+    return true;
+  }
+  goHome(options) { const h = this.hosts.get(this.host) ?? this.hosts.values().next().value; if (h) this.hop(h.perch, options); }
+
+  rect() { return this.stage.getBoundingClientRect(); }
+
+  /** De onde sair quando o Arthx não está na tela: da ilha, pequeno. */
+  #origin() {
+    const r = this.rect();
+    if (this.stage.isConnected && r.width && r.bottom > -r.height * 0.2 && r.top < innerHeight + r.height * 0.2) return r;
+    const m = (this.home?.getClientRects().length ? this.home : document.body).getBoundingClientRect(), w = 90;
+    return { left: m.left + m.width / 2 - w / 2, top: m.top + m.height / 2 - w * 0.55, width: w, height: w };
+  }
+
+  /** Solta o palco do poleiro e o prende à tela, para acompanhar a rolagem. */
+  ride() {
+    if (this.motion.calm || this.stage.closest('dialog')) return;
+    const r = this.#origin();
+    this.flight?.kill();
+    this.flight = null;
+    this.#float(document.body, r, r.width);
+    this.perch = null;
+    this.actor.kick(0.08);
+  }
+
+  #float(layer, r, size) {
+    if (this.stage.parentNode !== layer) layer.append(this.stage);
+    this.stage.classList.add('is-flying');
+    this.stage.style.width = this.stage.style.height = `${size}px`;
+    this.#place(r.left, r.top, r.width / size);
+  }
+  #place(x, y, s) { this.stage.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${s.toFixed(4)})`; }
+
+  hop(perch, { instant = false } = {}) {
+    if (!perch || (perch === this.perch && !this.flight)) return;
+    const from = this.#origin();
+    this.flight?.kill();
+    this.flight = null;
+    this.hush();
+    this.perch = perch;
+    if (instant || this.motion.calm) return this.settle(true);
+
+    const size = perch.offsetWidth, to = perch.getBoundingClientRect();
+    this.#float(perch.closest('dialog') ?? document.body, from, size);
+    this.actor.resize(Math.max(size, from.width));
+    this.actor.run(true);
+    const dist = Math.hypot(to.left - from.left, to.top - from.top), arc = clamp(40 + dist * 0.22, 50, 210);
+    const side = Math.sign(to.left - from.left) || 1, state = { p: 0 };
+    this.actor.kick(0.12);
+    this.actor.hold(side * 0.8, 0.25);
+    this.actor.lean(-side * 0.16);
+    this.audio.play('pulo');
+    this.flight = this.motion.gsap.to(state, {
+      p: 1, duration: clamp(0.5 + dist / 2600, 0.5, 0.86), ease: 'power1.inOut',
+      onUpdate: () => {
+        const p = state.p, t = perch.getBoundingClientRect();        // o destino pode estar rolando junto com a página
+        this.#place(from.left + (t.left - from.left) * p, from.top + (t.top - from.top) * p - arc * 4 * p * (1 - p), (from.width + (t.width - from.width) * p) / size);
+      },
+      onComplete: () => { this.flight = null; this.settle(false); },
+    });
+  }
+
+  settle(quiet) {
+    this.stage.classList.remove('is-flying');
+    this.stage.removeAttribute('style');
+    this.perch.append(this.stage);
+    this.measure();
+    this.actor.release();
+    this.actor.lean(0);
+    if (!quiet) { this.actor.kick(-0.13); this.audio.play('pouso'); this.bus.emit('arthx:land', { host: this.host }); }
+    this.#gaze();
+    this.#power();
+  }
+
+  measure() { if (this.perch && !this.flight) this.actor.resize(Math.round(this.perch.offsetWidth)); }
+
+  // -------------------------------------------------------------- olhar
+  #gaze() {
+    if (!this.pointer || this.gazing || this.motion.calm) return;
+    this.gazing = true;
+    requestAnimationFrame(() => {
+      this.gazing = false;
+      if (!this.visible) return;
+      const r = this.rect(), [x, y] = this.pointer;
+      this.actor.look((x - r.left - r.width / 2) / (innerWidth * 0.42), -(y - r.top - r.height * 0.55) / (innerHeight * 0.42));
+    });
+  }
+  /** Olha para um elemento da interface e fica olhando até release(). */
+  lookAt(target) {
+    const r = this.rect(), t = target.getBoundingClientRect(), dx = t.left + t.width / 2 - r.left - r.width / 2, dy = t.top + t.height / 2 - r.top - r.height * 0.55, k = Math.hypot(dx, dy) || 1;
+    this.actor.hold(dx / k, -dy / k);
+  }
+
+  // --------------------------------------------------------------- fala
+  say(text, seconds = 3.4) {
+    const b = this.bubble;
+    clearTimeout(this.talk);
+    b.textContent = text;
+    b.style.setProperty('--shift', '0px');
+    const r = this.rect(), half = b.offsetWidth / 2, mid = r.left + r.width / 2;
+    const shift = mid - half < 12 ? 12 - (mid - half) : mid + half > document.documentElement.clientWidth - 12 ? document.documentElement.clientWidth - 12 - (mid + half) : 0;
+    b.style.setProperty('--shift', `${Math.round(shift)}px`);
+    b.classList.add('is-on');
+    this.talk = setTimeout(() => this.hush(), seconds * 1000);
+  }
+  sayOnce(key, text, seconds) { if (this.said.has(key)) return; this.said.add(key); this.say(text, seconds); }
+  hush() { clearTimeout(this.talk); this.bubble.classList.remove('is-on'); }
+
+  // ------------------------------------------------------------- atores
+  /** Troca a imagem pelo modelo 3D (ou volta à imagem) sem mudar de lugar. */
+  setActor(actor) {
+    this.actor.run(false);
+    this.actor = actor;
+    if (actor.canvas) {
+      this.stage.prepend(actor.canvas);
+      actor.resize(Math.round(this.perch?.offsetWidth ?? this.rect().width));
+      actor.draw(0);
+      this.stage.classList.add('is-3d');
+    } else this.stage.classList.remove('is-3d');
+    this.#power();
+  }
+  #power() { this.actor.run((this.visible || !!this.flight) && !document.hidden); }
+}

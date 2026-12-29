@@ -2,34 +2,6 @@
   "detector": {
     "ignoreRules": [],
     "ignoreFiles": [],
-    "ignoreValues": [
-      {
-        "rule": "broken-image",
-        "value": "*",
-        "files": [
-          "index.html"
-        ],
-        "createdAt": "2026-12-04T22:43:41.129Z",
-        "reason": "agent: dialog <img> elements (lightboxImage, certificateModalImage) get src from js/script.js when a dialog opens"
-      },
-      {
-        "rule": "design-system-color",
-        "value": "rgb(0, 0, 0)",
-        "files": [
-          "index.html"
-        ],
-        "createdAt": "2026-12-04T23:03:05.177Z",
-        "reason": "agent: .text-link border is currentColor; Chrome computes rgb(20, 20, 20) (steel token); the detector's static render resolves it to pure black"
-      },
-      {
-        "rule": "design-system-color",
-        "value": "#000",
-        "files": [
-          "css/style.css"
-        ],
-        "createdAt": "2026-12-04T23:34:06.785Z",
-        "reason": "agent: alpha stop of the mobile checkout mask-image fade; never painted on screen"
-      }
-    ]
+    "ignoreValues": []
   }
 }

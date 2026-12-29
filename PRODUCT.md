@@ -15,11 +15,11 @@ Os dois públicos precisam sair impressionados tecnicamente e virar contato (vag
 
 ## Product Purpose
 
-Portfólio pessoal de Arthur Henrique, desenvolvedor full stack em formação (Belo Horizonte, MG). Mostra o que ele já construiu e publicou, o que estudou e como trabalha, para gerar convites para estágio/júnior e pedidos de orçamento de freelance. Sucesso = contato por e-mail, WhatsApp ou LinkedIn.
+Portfólio pessoal de Arthur Barbosa, desenvolvedor full stack em formação (Belo Horizonte, MG). Mostra o que ele já construiu e publicou, o que estudou e como trabalha, para gerar convites para estágio/júnior e pedidos de orçamento de freelance. Sucesso = contato por e-mail, WhatsApp ou LinkedIn.
 
 ## Positioning
 
-Um técnico em formação que já tem dois sistemas completos no ar (ChurrasPlan e ENEM TRI, com backend e banco de dados), seis projetos com código aberto no GitHub e 14 certificados somando cerca de 926 horas declaradas de cursos. A prova é o trabalho publicado, não adjetivos.
+Um técnico em formação com três sistemas próprios (Human3D, o principal, e ChurrasPlan e ENEM TRI, no ar com backend e banco de dados), seis projetos com código aberto no GitHub e 14 certificados somando cerca de 926 horas declaradas de cursos. A prova é o trabalho publicado, não adjetivos.
 
 ## Operating Context
 
@@ -30,26 +30,31 @@ Um técnico em formação que já tem dois sistemas completos no ar (ChurrasPlan
 ## Capabilities and Constraints
 
 - Site estático: HTML, CSS e JavaScript puros, publicado pelo GitHub Pages a partir da branch `main`.
-- Páginas: `index.html` (principal) e `projetos.html` (projetos no GitHub).
-- Comportamentos existentes a preservar: modal de certificados, cópia do e-mail, menu mobile, navegação acessível, metadados de SEO/OG.
+- Páginas: `index.html` (principal), `projetos.html` (todos os projetos) e `experiencias.html` (todas as experiências profissionais).
+- O site é conduzido pelo Arthx, mascote 3D do Arthur. Sem WebGL, ele aparece em imagem; sem JavaScript, o conteúdo e os links continuam.
+- Comportamentos a preservar: Dynamic Island em todas as páginas, menu radial, apresentação dos projetos, modal de certificados, cópia do e-mail, navegação por teclado, metadados de SEO/OG.
+- Som sempre desligado até a pessoa ligar.
 - Freelance: orçamento por conversa. Nenhum preço ou prazo fixo é publicado.
 
 ## Brand Commitments
 
-- Nome de exibição: **Arthur Henrique** (nome completo: Arthur Henrique de Paula Barbosa), alinhado ao usuário @ArthurHenrique-eng no GitHub e LinkedIn.
-- Monograma **AH** como ícone (favicon e logo). O desenho antigo do "AH" e o logo "AB" estão descartados.
+- Nome de exibição: **Arthur Barbosa** (nome completo: Arthur Henrique de Paula Barbosa). Usuário nas redes: ArthurHenrique-eng.
+- **Arthx**: esfera vermelha aprovada pelo Arthur. Corpo, rosto e vermelho não mudam.
+- Monograma **AH** como ícone (favicon). O desenho antigo do "AH" e o logo "AB" estão descartados.
 - Idioma do site: português do Brasil.
 
 ## Evidence on Hand
 
+- Human3D: atlas de anatomia humana em 3D (React, TypeScript, Three.js, PHP, PostgreSQL). O repositório é privado. No site aparece só a tela do corpo em 3D.
 - Projetos no ar: ChurrasPlan (https://churrasplan.vercel.app — Python, FastAPI, MySQL, JavaScript; planejamento de churrascos com quantidades, orçamento e divisão de custos) e ENEM TRI (https://enemtri.onrender.com — PHP; simulados com provas oficiais do INEP, cartão-resposta digital e estimativa pela TRI). Prints em `assets/img/optimized/`.
 - Projetos no GitHub: Talentix (projeto acadêmico em equipe, org PROJETO-SENAC-MINAS), Academia Fit, Lumora App, Sistema Biblioteca, Sistema Python, Gestão de Estoque. Links em `projetos.html`; prints em `assets/img/optimized/`, marcas em `DOCS/marca-*.webp`.
+- Experiência: desenvolvedor freelance (seção de tecnologia e página completa) e Jovem Aprendiz na Faleiro desde novembro de 2026 (só na página completa). Não há outros detalhes informados.
 - Formação: Técnico em Desenvolvimento de Sistemas, SENAC Minas, Contagem/MG, noturno, em andamento até jul/2027. Ensino Fundamental e Médio na Escola SESI Alvimar Carneiro de Rezende, concluído em dez/2025.
 - 14 certificados (Fundação Bradesco, IFMG, Cisco Networking Academy, IFRS) com imagens em `assets/img/certificados/`.
 - Ferramentas: HTML, CSS, JavaScript, Python, PHP, C#, SQL, MySQL, SQLite, Java, Node.js, Git e GitHub, VS Code, Visual Studio 2022.
 - Idiomas: português nativo, inglês e espanhol intermediários.
 - Foto: `assets/img/optimized/arthur.webp`.
-- Contato: arthurhpb7@gmail.com, WhatsApp/telefone (31) 98969-5319, LinkedIn /in/arthurhenrique-eng, GitHub ArthurHenrique-eng, Currículo Lattes.
+- Contato: arthurhpb7@gmail.com, WhatsApp/telefone (31) 98969-5319, LinkedIn /in/arthurhenrique-eng, GitHub ArthurHenrique-eng, Instagram a.henriquexx7, Currículo Lattes.
 - Não existem: depoimentos, clientes de freelance anteriores, métricas de uso dos sistemas, preços. Não inventar.
 
 ## Product Principles
