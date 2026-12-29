@@ -40,7 +40,15 @@ export class Actor3D {
     this.size = 0;
     this.running = false;
     this.frame = this.frame.bind(this);
+    this.setCalm(motion.calm);
+    motion.bus.on('motion:change', calm => this.setCalm(calm));
     canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.run(false); this.onlost?.(); });
+  }
+
+  /** Os figurinos também obedecem ao ajuste, mesmo depois de carregados. */
+  setCalm(on) {
+    this.arthx.reducedMotion = on;
+    if (this.arthx.actions.idle) this.arthx.actions.idle.timeScale = on ? 0.35 : 1;
   }
 
   // ------------------------------------------------------------ figurino

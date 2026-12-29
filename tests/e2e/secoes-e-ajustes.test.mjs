@@ -54,6 +54,17 @@ test('o botão Animações liga e desliga o movimento', async () => {
   await p.context().close();
 });
 
+test('o ajuste de movimento chega aos figurinos já carregados', async () => {
+  const p = await site.open('index.html', { ...DESKTOP, gl: true });
+  const wardrobe = () => p.evaluate(() => { const a = site.arthx.actor.arthx; return [a.reducedMotion, a.actions.idle.timeScale]; });
+  assert.deepEqual(await wardrobe(), [false, 1]);
+  await p.click('#ilhaMenu'); await p.click('#ajusteMovimento');
+  assert.deepEqual(await wardrobe(), [true, 0.35]);
+  await p.click('#ajusteMovimento');
+  assert.deepEqual(await wardrobe(), [false, 1]);
+  await p.context().close();
+});
+
 test('escolher uma linguagem mostra os projetos e cursos dela', async () => {
   const p = await site.open();
   for (const w of await p.$$('.tech__word')) {
