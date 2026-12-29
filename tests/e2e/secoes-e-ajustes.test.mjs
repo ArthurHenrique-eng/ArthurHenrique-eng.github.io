@@ -156,6 +156,19 @@ test('endereços antigos do site continuam valendo', async () => {
   await p.context().close();
 });
 
+test('trocar de página faz a transição, sem erro no console', async () => {
+  const p = await site.open();
+  await p.addInitScript(() => addEventListener('pagereveal', e => { window.moved = Boolean(e.viewTransition); }));
+  for (const page of ['projetos.html', 'experiencias.html', 'index.html']) {
+    const errors = []; const note = e => errors.push(e.message); p.on('pageerror', note);
+    await p.evaluate(u => { location.href = u; }, page);
+    await p.waitForURL(`**/${page}`); await p.waitForFunction(() => document.documentElement.dataset.ready === '1');
+    assert.equal(await p.evaluate(() => window.moved), true, page);
+    assert.deepEqual(errors, [], page); p.off('pageerror', note);
+  }
+  await p.context().close();
+});
+
 test('nenhuma página rola para o lado', async () => {
   for (const url of ['index.html', 'projetos.html', 'experiencias.html']) {
     const p = await site.open(url);

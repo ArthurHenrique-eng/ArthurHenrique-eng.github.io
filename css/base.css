@@ -8,9 +8,8 @@
   font-display: swap;
 }
 
-@view-transition {
-  navigation: auto;
-}
+/* A transição entre páginas é ligada no topo do HTML: se a regra chegar com este
+   arquivo, o Chrome já desistiu dela. */
 
 :root {
   color-scheme: dark;
