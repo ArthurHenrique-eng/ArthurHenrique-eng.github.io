@@ -1,0 +1,1452 @@
+{
+  "version": "1.0.0",
+  "character": {
+    "file": "blender/exports/base/arthx-base.glb",
+    "bytes": 632516,
+    "web": "web/base/arthx-base.glb",
+    "webBytes": 330996,
+    "triangles": 10488,
+    "expressions": [
+      "piscar",
+      "feliz",
+      "concentrado",
+      "curioso",
+      "serio",
+      "animado",
+      "relaxado",
+      "engracado",
+      "sonolento",
+      "surpreso",
+      "piscadela"
+    ],
+    "clips": {
+      "idle": 4.0,
+      "hop": 1.1,
+      "nod": 1.1,
+      "shake": 1.1,
+      "celebrate": 2.0
+    }
+  },
+  "categories": {
+    "hats": "Chapéus",
+    "glasses": "Óculos",
+    "mustaches": "Bigodes",
+    "headsets": "Headsets",
+    "clothing": "Roupas",
+    "science": "Elementos científicos",
+    "academic": "Elementos acadêmicos",
+    "tech": "Elementos tecnológicos",
+    "work": "Objetos de trabalho e do dia a dia",
+    "celebration": "Acessórios comemorativos"
+  },
+  "slots": {
+    "head": "Topo da cabeça",
+    "eyes": "Óculos",
+    "eyefx": "Símbolos dentro dos olhos",
+    "lip": "Bigode",
+    "ears": "Orelhas",
+    "body": "Roupa principal",
+    "neck": "Gola, gravata ou estola",
+    "chest": "Peito",
+    "back": "Costas",
+    "side_l": "Flutua à esquerda",
+    "side_r": "Flutua à direita",
+    "orbit": "Órbita"
+  },
+  "rules": {
+    "note": "Uma peça por lugar (slot). slotConflicts vale para qualquer peça dos dois lugares; accessories[id].conflicts lista colisões medidas entre peças.",
+    "slotConflicts": [
+      {
+        "slots": [
+          "head",
+          "ears"
+        ],
+        "reason": "O arco do headset ocupa o topo da cabeça"
+      }
+    ]
+  },
+  "accessories": {
+    "labcoat": {
+      "label": "Jaleco",
+      "category": "clothing",
+      "slot": "body",
+      "anchor": "Anchor_Body",
+      "enter": "garment",
+      "floating": false,
+      "file": "blender/exports/clothing/labcoat.glb",
+      "bytes": 274088,
+      "web": "web/clothing/labcoat.glb",
+      "webBytes": 120348,
+      "triangles": 12660,
+      "movingParts": [],
+      "conflicts": [
+        "badge",
+        "stole",
+        "scarf",
+        "bowtie",
+        "medal",
+        "backpack"
+      ]
+    },
+    "glasses_goggles": {
+      "label": "Óculos de proteção",
+      "category": "glasses",
+      "slot": "eyes",
+      "anchor": "Anchor_Glasses",
+      "enter": "glasses",
+      "floating": false,
+      "file": "blender/exports/glasses/glasses_goggles.glb",
+      "bytes": 79636,
+      "web": "web/glasses/glasses_goggles.glb",
+      "webBytes": 35860,
+      "triangles": 3858,
+      "movingParts": [],
+      "conflicts": [
+        "headphones",
+        "mustache_handlebar",
+        "mustache_walrus",
+        "hoodie",
+        "apron",
+        "badge",
+        "medal",
+        "backpack"
+      ]
+    },
+    "prop_flask": {
+      "label": "Erlenmeyer",
+      "category": "science",
+      "slot": "side_l",
+      "anchor": "Anchor_Side_L",
+      "enter": "float",
+      "floating": true,
+      "file": "blender/exports/thematic/prop_flask.glb",
+      "bytes": 84940,
+      "web": "web/thematic/prop_flask.glb",
+      "webBytes": 42424,
+      "triangles": 3960,
+      "movingParts": [
+        "bubble_0",
+        "bubble_1",
+        "bubble_2",
+        "bubble_3"
+      ],
+      "conflicts": []
+    },
+    "prop_atom": {
+      "label": "Átomo",
+      "category": "science",
+      "slot": "side_r",
+      "anchor": "Anchor_Side_R",
+      "enter": "float",
+      "floating": true,
+      "file": "blender/exports/thematic/prop_atom.glb",
+      "bytes": 85980,
+      "web": "web/thematic/prop_atom.glb",
+      "webBytes": 44404,
+      "triangles": 3792,
+      "movingParts": [
+        "orbit_0",
+        "orbit_1",
+        "orbit_2"
+      ],
+      "conflicts": []
+    },
+    "hat_gradcap": {
+      "label": "Capelo",
+      "category": "hats",
+      "slot": "head",
+      "anchor": "Anchor_HeadTop",
+      "enter": "hat",
+      "floating": false,
+      "file": "blender/exports/hats/hat_gradcap.glb",
+      "bytes": 60448,
+      "web": "web/hats/hat_gradcap.glb",
+      "webBytes": 30900,
+      "triangles": 2390,
+      "movingParts": [
+        "pingente"
+      ],
+      "conflicts": [
+        "backpack",
+        "orbit_confetti"
+      ]
+    },
+    "hat_cap": {
+      "label": "Boné estilizado",
+      "category": "hats",
+      "slot": "head",
+      "anchor": "Anchor_HeadTop",
+      "enter": "hat",
+      "floating": false,
+      "file": "blender/exports/hats/hat_cap.glb",
+      "bytes": 103000,
+      "web": "web/hats/hat_cap.glb",
+      "webBytes": 47552,
+      "triangles": 4764,
+      "movingParts": [],
+      "conflicts": [
+        "glasses_funny",
+        "backpack"
+      ]
+    },
+    "hat_propeller": {
+      "label": "Boné de hélice",
+      "category": "hats",
+      "slot": "head",
+      "anchor": "Anchor_HeadTop",
+      "enter": "hat",
+      "floating": false,
+      "file": "blender/exports/hats/hat_propeller.glb",
+      "bytes": 136208,
+      "web": "web/hats/hat_propeller.glb",
+      "webBytes": 68540,
+      "triangles": 5742,
+      "movingParts": [
+        "helice"
+      ],
+      "conflicts": [
+        "backpack"
+      ]
+    },
+    "hat_chef": {
+      "label": "Chapéu de churrasqueiro",
+      "category": "hats",
+      "slot": "head",
+      "anchor": "Anchor_HeadTop",
+      "enter": "hat",
+      "floating": false,
+      "file": "blender/exports/hats/hat_chef.glb",
+      "bytes": 96792,
+      "web": "web/hats/hat_chef.glb",
+      "webBytes": 45896,
+      "triangles": 4928,
+      "movingParts": [],
+      "conflicts": [
+        "backpack",
+        "orbit_confetti"
+      ]
+    },
+    "hat_party": {
+      "label": "Chapéu de aniversário",
+      "category": "hats",
+      "slot": "head",
+      "anchor": "Anchor_HeadTop",
+      "enter": "hat",
+      "floating": false,
+      "file": "blender/exports/hats/hat_party.glb",
+      "bytes": 152412,
+      "web": "web/hats/hat_party.glb",
+      "webBytes": 73864,
+      "triangles": 6040,
+      "movingParts": [
+        "pompom"
+      ],
+      "conflicts": []
+    },
+    "hat_crown": {
+      "label": "Coroa",
+      "category": "hats",
+      "slot": "head",
+      "anchor": "Anchor_HeadTop",
+      "enter": "hat",
+      "floating": false,
+      "file": "blender/exports/hats/hat_crown.glb",
+      "bytes": 141804,
+      "web": "web/hats/hat_crown.glb",
+      "webBytes": 66864,
+      "triangles": 6420,
+      "movingParts": [],
+      "conflicts": []
+    },
+    "hat_beanie": {
+      "label": "Gorro",
+      "category": "hats",
+      "slot": "head",
+      "anchor": "Anchor_HeadTop",
+      "enter": "hat",
+      "floating": false,
+      "file": "blender/exports/hats/hat_beanie.glb",
+      "bytes": 213340,
+      "web": "web/hats/hat_beanie.glb",
+      "webBytes": 94100,
+      "triangles": 6584,
+      "movingParts": [],
+      "conflicts": [
+        "backpack"
+      ]
+    },
+    "headphones": {
+      "label": "Fones de ouvido",
+      "category": "headsets",
+      "slot": "ears",
+      "anchor": "Anchor_Ears",
+      "enter": "headset",
+      "floating": false,
+      "file": "blender/exports/accessories/headphones.glb",
+      "bytes": 152344,
+      "web": "web/accessories/headphones.glb",
+      "webBytes": 70744,
+      "triangles": 7352,
+      "movingParts": [],
+      "conflicts": [
+        "glasses_goggles",
+        "glasses_elegant",
+        "apron",
+        "stole",
+        "medal"
+      ]
+    },
+    "headset_gamer": {
+      "label": "Headset gamer",
+      "category": "headsets",
+      "slot": "ears",
+      "anchor": "Anchor_Ears",
+      "enter": "headset",
+      "floating": false,
+      "file": "blender/exports/accessories/headset_gamer.glb",
+      "bytes": 212924,
+      "web": "web/accessories/headset_gamer.glb",
+      "webBytes": 98444,
+      "triangles": 9456,
+      "movingParts": [],
+      "conflicts": [
+        "glasses_elegant",
+        "hoodie",
+        "badge",
+        "stole",
+        "medal",
+        "prop_briefcase"
+      ]
+    },
+    "glasses_tech": {
+      "label": "Óculos tecnológicos",
+      "category": "glasses",
+      "slot": "eyes",
+      "anchor": "Anchor_Glasses",
+      "enter": "glasses",
+      "floating": false,
+      "file": "blender/exports/glasses/glasses_tech.glb",
+      "bytes": 114948,
+      "web": "web/glasses/glasses_tech.glb",
+      "webBytes": 52268,
+      "triangles": 4210,
+      "movingParts": [],
+      "conflicts": [
+        "backpack"
+      ]
+    },
+    "glasses_elegant": {
+      "label": "Óculos elegantes",
+      "category": "glasses",
+      "slot": "eyes",
+      "anchor": "Anchor_Glasses",
+      "enter": "glasses",
+      "floating": false,
+      "file": "blender/exports/glasses/glasses_elegant.glb",
+      "bytes": 92340,
+      "web": "web/glasses/glasses_elegant.glb",
+      "webBytes": 41252,
+      "triangles": 3184,
+      "movingParts": [],
+      "conflicts": [
+        "headphones",
+        "headset_gamer",
+        "backpack"
+      ]
+    },
+    "glasses_square": {
+      "label": "Óculos de analista",
+      "category": "glasses",
+      "slot": "eyes",
+      "anchor": "Anchor_Glasses",
+      "enter": "glasses",
+      "floating": false,
+      "file": "blender/exports/glasses/glasses_square.glb",
+      "bytes": 81484,
+      "web": "web/glasses/glasses_square.glb",
+      "webBytes": 36476,
+      "triangles": 2800,
+      "movingParts": [],
+      "conflicts": [
+        "backpack"
+      ]
+    },
+    "glasses_color": {
+      "label": "Óculos coloridos",
+      "category": "glasses",
+      "slot": "eyes",
+      "anchor": "Anchor_Glasses",
+      "enter": "glasses",
+      "floating": false,
+      "file": "blender/exports/glasses/glasses_color.glb",
+      "bytes": 91368,
+      "web": "web/glasses/glasses_color.glb",
+      "webBytes": 41692,
+      "triangles": 3114,
+      "movingParts": [],
+      "conflicts": [
+        "backpack"
+      ]
+    },
+    "glasses_funny": {
+      "label": "Óculos exagerados",
+      "category": "glasses",
+      "slot": "eyes",
+      "anchor": "Anchor_Glasses",
+      "enter": "glasses",
+      "floating": false,
+      "file": "blender/exports/glasses/glasses_funny.glb",
+      "bytes": 166980,
+      "web": "web/glasses/glasses_funny.glb",
+      "webBytes": 71808,
+      "triangles": 7776,
+      "movingParts": [],
+      "conflicts": [
+        "hat_cap",
+        "orbit_confetti"
+      ]
+    },
+    "glasses_star": {
+      "label": "Óculos de estrela",
+      "category": "glasses",
+      "slot": "eyes",
+      "anchor": "Anchor_Glasses",
+      "enter": "glasses",
+      "floating": false,
+      "file": "blender/exports/glasses/glasses_star.glb",
+      "bytes": 72716,
+      "web": "web/glasses/glasses_star.glb",
+      "webBytes": 33276,
+      "triangles": 2496,
+      "movingParts": [],
+      "conflicts": []
+    },
+    "mustache_handlebar": {
+      "label": "Bigode de guidão",
+      "category": "mustaches",
+      "slot": "lip",
+      "anchor": "Anchor_UpperLip",
+      "enter": "mustache",
+      "floating": false,
+      "file": "blender/exports/accessories/mustache_handlebar.glb",
+      "bytes": 93420,
+      "web": "web/accessories/mustache_handlebar.glb",
+      "webBytes": 42200,
+      "triangles": 3240,
+      "movingParts": [],
+      "conflicts": [
+        "glasses_goggles"
+      ]
+    },
+    "mustache_walrus": {
+      "label": "Bigode de morsa",
+      "category": "mustaches",
+      "slot": "lip",
+      "anchor": "Anchor_UpperLip",
+      "enter": "mustache",
+      "floating": false,
+      "file": "blender/exports/accessories/mustache_walrus.glb",
+      "bytes": 92860,
+      "web": "web/accessories/mustache_walrus.glb",
+      "webBytes": 42228,
+      "triangles": 3888,
+      "movingParts": [],
+      "conflicts": [
+        "glasses_goggles"
+      ]
+    },
+    "suit": {
+      "label": "Paletó com gola social e gravata",
+      "category": "clothing",
+      "slot": "body",
+      "anchor": "Anchor_Body",
+      "enter": "garment",
+      "floating": false,
+      "file": "blender/exports/clothing/suit.glb",
+      "bytes": 332072,
+      "web": "web/clothing/suit.glb",
+      "webBytes": 142104,
+      "triangles": 15384,
+      "movingParts": [],
+      "conflicts": [
+        "stole",
+        "scarf",
+        "bowtie",
+        "medal",
+        "backpack"
+      ]
+    },
+    "hoodie": {
+      "label": "Moletom",
+      "category": "clothing",
+      "slot": "body",
+      "anchor": "Anchor_Body",
+      "enter": "garment",
+      "floating": false,
+      "file": "blender/exports/clothing/hoodie.glb",
+      "bytes": 487432,
+      "web": "web/clothing/hoodie.glb",
+      "webBytes": 214180,
+      "triangles": 22748,
+      "movingParts": [
+        "cordao_L",
+        "cordao_R"
+      ],
+      "conflicts": [
+        "glasses_goggles",
+        "headset_gamer",
+        "badge",
+        "stole",
+        "scarf",
+        "bowtie",
+        "medal",
+        "backpack"
+      ]
+    },
+    "apron": {
+      "label": "Avental de churrasqueiro",
+      "category": "clothing",
+      "slot": "body",
+      "anchor": "Anchor_Body",
+      "enter": "garment",
+      "floating": false,
+      "file": "blender/exports/clothing/apron.glb",
+      "bytes": 297604,
+      "web": "web/clothing/apron.glb",
+      "webBytes": 123264,
+      "triangles": 14204,
+      "movingParts": [],
+      "conflicts": [
+        "glasses_goggles",
+        "headphones",
+        "badge",
+        "stole",
+        "scarf",
+        "bowtie",
+        "medal",
+        "backpack"
+      ]
+    },
+    "collar_shirt": {
+      "label": "Camisa com gola",
+      "category": "clothing",
+      "slot": "body",
+      "anchor": "Anchor_Body",
+      "enter": "garment",
+      "floating": false,
+      "file": "blender/exports/clothing/collar_shirt.glb",
+      "bytes": 231820,
+      "web": "web/clothing/collar_shirt.glb",
+      "webBytes": 101500,
+      "triangles": 11114,
+      "movingParts": [],
+      "conflicts": [
+        "stole",
+        "scarf",
+        "bowtie",
+        "medal",
+        "backpack"
+      ]
+    },
+    "badge": {
+      "label": "Crachá",
+      "category": "work",
+      "slot": "chest",
+      "anchor": "Anchor_Chest",
+      "enter": "neck",
+      "floating": false,
+      "file": "blender/exports/thematic/badge.glb",
+      "bytes": 54136,
+      "web": "web/thematic/badge.glb",
+      "webBytes": 30256,
+      "triangles": 2176,
+      "movingParts": [
+        "cartao"
+      ],
+      "conflicts": [
+        "labcoat",
+        "glasses_goggles",
+        "headset_gamer",
+        "hoodie",
+        "apron",
+        "stole",
+        "bowtie",
+        "backpack"
+      ]
+    },
+    "stole": {
+      "label": "Estola de formatura",
+      "category": "clothing",
+      "slot": "neck",
+      "anchor": "Anchor_Chest",
+      "enter": "neck",
+      "floating": false,
+      "file": "blender/exports/clothing/stole.glb",
+      "bytes": 336452,
+      "web": "web/clothing/stole.glb",
+      "webBytes": 138476,
+      "triangles": 16544,
+      "movingParts": [],
+      "conflicts": [
+        "labcoat",
+        "headphones",
+        "headset_gamer",
+        "suit",
+        "hoodie",
+        "apron",
+        "collar_shirt",
+        "badge",
+        "medal",
+        "backpack",
+        "led_band"
+      ]
+    },
+    "scarf": {
+      "label": "Lenço no pescoço",
+      "category": "clothing",
+      "slot": "neck",
+      "anchor": "Anchor_Chest",
+      "enter": "neck",
+      "floating": false,
+      "file": "blender/exports/clothing/scarf.glb",
+      "bytes": 70924,
+      "web": "web/clothing/scarf.glb",
+      "webBytes": 33204,
+      "triangles": 3314,
+      "movingParts": [],
+      "conflicts": [
+        "labcoat",
+        "suit",
+        "hoodie",
+        "apron",
+        "collar_shirt",
+        "medal",
+        "backpack",
+        "led_band"
+      ]
+    },
+    "bowtie": {
+      "label": "Gravata-borboleta",
+      "category": "clothing",
+      "slot": "neck",
+      "anchor": "Anchor_Chest",
+      "enter": "neck",
+      "floating": false,
+      "file": "blender/exports/clothing/bowtie.glb",
+      "bytes": 92776,
+      "web": "web/clothing/bowtie.glb",
+      "webBytes": 41728,
+      "triangles": 4580,
+      "movingParts": [],
+      "conflicts": [
+        "labcoat",
+        "suit",
+        "hoodie",
+        "apron",
+        "collar_shirt",
+        "badge",
+        "medal",
+        "backpack",
+        "led_band"
+      ]
+    },
+    "medal": {
+      "label": "Medalha",
+      "category": "celebration",
+      "slot": "chest",
+      "anchor": "Anchor_Chest",
+      "enter": "neck",
+      "floating": false,
+      "file": "blender/exports/accessories/medal.glb",
+      "bytes": 139764,
+      "web": "web/accessories/medal.glb",
+      "webBytes": 65880,
+      "triangles": 6660,
+      "movingParts": [
+        "disco"
+      ],
+      "conflicts": [
+        "labcoat",
+        "glasses_goggles",
+        "headphones",
+        "headset_gamer",
+        "suit",
+        "hoodie",
+        "apron",
+        "collar_shirt",
+        "stole",
+        "scarf",
+        "bowtie",
+        "backpack",
+        "led_band"
+      ]
+    },
+    "backpack": {
+      "label": "Mochila",
+      "category": "academic",
+      "slot": "back",
+      "anchor": "Anchor_Back",
+      "enter": "back",
+      "floating": false,
+      "file": "blender/exports/thematic/backpack.glb",
+      "bytes": 360844,
+      "web": "web/thematic/backpack.glb",
+      "webBytes": 149468,
+      "triangles": 18836,
+      "movingParts": [
+        "chaveiro"
+      ],
+      "conflicts": [
+        "labcoat",
+        "glasses_goggles",
+        "hat_gradcap",
+        "hat_cap",
+        "hat_propeller",
+        "hat_chef",
+        "hat_beanie",
+        "glasses_tech",
+        "glasses_elegant",
+        "glasses_square",
+        "glasses_color",
+        "suit",
+        "hoodie",
+        "apron",
+        "collar_shirt",
+        "badge",
+        "stole",
+        "scarf",
+        "bowtie",
+        "medal",
+        "orbit_confetti",
+        "led_band"
+      ]
+    },
+    "prop_diploma": {
+      "label": "Diploma",
+      "category": "academic",
+      "slot": "side_r",
+      "anchor": "Anchor_Side_R",
+      "enter": "float",
+      "floating": true,
+      "file": "blender/exports/thematic/prop_diploma.glb",
+      "bytes": 85224,
+      "web": "web/thematic/prop_diploma.glb",
+      "webBytes": 39660,
+      "triangles": 3308,
+      "movingParts": [],
+      "conflicts": []
+    },
+    "prop_briefcase": {
+      "label": "Maleta",
+      "category": "work",
+      "slot": "side_l",
+      "anchor": "Anchor_Side_L",
+      "enter": "float",
+      "floating": true,
+      "file": "blender/exports/thematic/prop_briefcase.glb",
+      "bytes": 121820,
+      "web": "web/thematic/prop_briefcase.glb",
+      "webBytes": 47868,
+      "triangles": 6336,
+      "movingParts": [],
+      "conflicts": [
+        "headset_gamer"
+      ]
+    },
+    "prop_brush": {
+      "label": "Pincel",
+      "category": "work",
+      "slot": "side_r",
+      "anchor": "Anchor_Side_R",
+      "enter": "float",
+      "floating": true,
+      "file": "blender/exports/thematic/prop_brush.glb",
+      "bytes": 41656,
+      "web": "web/thematic/prop_brush.glb",
+      "webBytes": 21260,
+      "triangles": 1990,
+      "movingParts": [],
+      "conflicts": []
+    },
+    "prop_palette": {
+      "label": "Paleta de tintas",
+      "category": "work",
+      "slot": "side_l",
+      "anchor": "Anchor_Side_L",
+      "enter": "float",
+      "floating": true,
+      "file": "blender/exports/thematic/prop_palette.glb",
+      "bytes": 46168,
+      "web": "web/thematic/prop_palette.glb",
+      "webBytes": 24040,
+      "triangles": 2290,
+      "movingParts": [],
+      "conflicts": []
+    },
+    "prop_duck": {
+      "label": "Pato de borracha",
+      "category": "work",
+      "slot": "side_l",
+      "anchor": "Anchor_Side_L",
+      "enter": "float",
+      "floating": true,
+      "file": "blender/exports/thematic/prop_duck.glb",
+      "bytes": 68704,
+      "web": "web/thematic/prop_duck.glb",
+      "webBytes": 34928,
+      "triangles": 3440,
+      "movingParts": [],
+      "conflicts": []
+    },
+    "prop_mug": {
+      "label": "Caneca",
+      "category": "work",
+      "slot": "side_r",
+      "anchor": "Anchor_Side_R",
+      "enter": "float",
+      "floating": true,
+      "file": "blender/exports/thematic/prop_mug.glb",
+      "bytes": 81352,
+      "web": "web/thematic/prop_mug.glb",
+      "webBytes": 40080,
+      "triangles": 3794,
+      "movingParts": [
+        "vapor_0",
+        "vapor_1",
+        "vapor_2"
+      ],
+      "conflicts": []
+    },
+    "prop_balloons": {
+      "label": "Balões",
+      "category": "celebration",
+      "slot": "side_l",
+      "anchor": "Anchor_Side_L",
+      "enter": "float",
+      "floating": true,
+      "file": "blender/exports/accessories/prop_balloons.glb",
+      "bytes": 96132,
+      "web": "web/accessories/prop_balloons.glb",
+      "webBytes": 45032,
+      "triangles": 5004,
+      "movingParts": [
+        "balao_0",
+        "balao_1",
+        "balao_2"
+      ],
+      "conflicts": []
+    },
+    "orbit_confetti": {
+      "label": "Confete",
+      "category": "celebration",
+      "slot": "orbit",
+      "anchor": "Anchor_Orbit",
+      "enter": "orbit",
+      "floating": false,
+      "file": "blender/exports/accessories/orbit_confetti.glb",
+      "bytes": 189816,
+      "web": "web/accessories/orbit_confetti.glb",
+      "webBytes": 88276,
+      "triangles": 5952,
+      "movingParts": [
+        "nuvem_0",
+        "nuvem_1"
+      ],
+      "conflicts": [
+        "hat_gradcap",
+        "hat_chef",
+        "glasses_funny",
+        "backpack"
+      ]
+    },
+    "orbit_stars": {
+      "label": "Estrelas em órbita",
+      "category": "celebration",
+      "slot": "orbit",
+      "anchor": "Anchor_Orbit",
+      "enter": "orbit",
+      "floating": false,
+      "file": "blender/exports/accessories/orbit_stars.glb",
+      "bytes": 82552,
+      "web": "web/accessories/orbit_stars.glb",
+      "webBytes": 41172,
+      "triangles": 3980,
+      "movingParts": [
+        "estrela_0",
+        "estrela_1",
+        "estrela_2",
+        "estrela_3",
+        "estrela_4"
+      ],
+      "conflicts": []
+    },
+    "prop_skewer": {
+      "label": "Espeto de churrasco",
+      "category": "work",
+      "slot": "side_r",
+      "anchor": "Anchor_Side_R",
+      "enter": "float",
+      "floating": true,
+      "file": "blender/exports/thematic/prop_skewer.glb",
+      "bytes": 154392,
+      "web": "web/thematic/prop_skewer.glb",
+      "webBytes": 73012,
+      "triangles": 6924,
+      "movingParts": [
+        "fumaca_0",
+        "fumaca_1"
+      ],
+      "conflicts": []
+    },
+    "prop_clipboard": {
+      "label": "Prancheta",
+      "category": "work",
+      "slot": "side_r",
+      "anchor": "Anchor_Side_R",
+      "enter": "float",
+      "floating": true,
+      "file": "blender/exports/thematic/prop_clipboard.glb",
+      "bytes": 79640,
+      "web": "web/thematic/prop_clipboard.glb",
+      "webBytes": 38044,
+      "triangles": 2986,
+      "movingParts": [],
+      "conflicts": []
+    },
+    "prop_answersheet": {
+      "label": "Cartão-resposta",
+      "category": "academic",
+      "slot": "side_r",
+      "anchor": "Anchor_Side_R",
+      "enter": "float",
+      "floating": true,
+      "file": "blender/exports/thematic/prop_answersheet.glb",
+      "bytes": 306808,
+      "web": "web/thematic/prop_answersheet.glb",
+      "webBytes": 128784,
+      "triangles": 10394,
+      "movingParts": [],
+      "conflicts": []
+    },
+    "prop_pen": {
+      "label": "Caneta preta transparente",
+      "category": "academic",
+      "slot": "side_l",
+      "anchor": "Anchor_Side_L",
+      "enter": "float",
+      "floating": true,
+      "file": "blender/exports/thematic/prop_pen.glb",
+      "bytes": 38800,
+      "web": "web/thematic/prop_pen.glb",
+      "webBytes": 21280,
+      "triangles": 1680,
+      "movingParts": [],
+      "conflicts": []
+    },
+    "prop_envelope": {
+      "label": "Carta",
+      "category": "work",
+      "slot": "side_l",
+      "anchor": "Anchor_Side_L",
+      "enter": "float",
+      "floating": true,
+      "file": "blender/exports/thematic/prop_envelope.glb",
+      "bytes": 31616,
+      "web": "web/thematic/prop_envelope.glb",
+      "webBytes": 17184,
+      "triangles": 1420,
+      "movingParts": [],
+      "conflicts": []
+    },
+    "prop_chat": {
+      "label": "Balão de conversa",
+      "category": "work",
+      "slot": "side_r",
+      "anchor": "Anchor_Side_R",
+      "enter": "float",
+      "floating": true,
+      "file": "blender/exports/thematic/prop_chat.glb",
+      "bytes": 86532,
+      "web": "web/thematic/prop_chat.glb",
+      "webBytes": 39372,
+      "triangles": 4484,
+      "movingParts": [
+        "ponto_0",
+        "ponto_1",
+        "ponto_2"
+      ],
+      "conflicts": []
+    },
+    "eyes_code": {
+      "label": "Olhos de código",
+      "category": "tech",
+      "slot": "eyefx",
+      "anchor": "Anchor_Glasses",
+      "enter": "eyes",
+      "floating": false,
+      "file": "blender/exports/accessories/eyes_code.glb",
+      "bytes": 38072,
+      "web": "web/accessories/eyes_code.glb",
+      "webBytes": 19272,
+      "triangles": 1260,
+      "movingParts": [
+        "olho_R",
+        "olho_L"
+      ],
+      "conflicts": []
+    },
+    "eyes_pixel": {
+      "label": "Olhos em pixel",
+      "category": "tech",
+      "slot": "eyefx",
+      "anchor": "Anchor_Glasses",
+      "enter": "eyes",
+      "floating": false,
+      "file": "blender/exports/accessories/eyes_pixel.glb",
+      "bytes": 162580,
+      "web": "web/accessories/eyes_pixel.glb",
+      "webBytes": 69924,
+      "triangles": 5832,
+      "movingParts": [
+        "olho_R",
+        "olho_L"
+      ],
+      "conflicts": []
+    },
+    "led_band": {
+      "label": "Faixa luminosa",
+      "category": "tech",
+      "slot": "body",
+      "anchor": "Anchor_Body",
+      "enter": "garment",
+      "floating": false,
+      "file": "blender/exports/thematic/led_band.glb",
+      "bytes": 173432,
+      "web": "web/thematic/led_band.glb",
+      "webBytes": 78008,
+      "triangles": 7144,
+      "movingParts": [],
+      "conflicts": [
+        "stole",
+        "scarf",
+        "bowtie",
+        "medal",
+        "backpack"
+      ]
+    },
+    "prop_terminal": {
+      "label": "Terminal flutuante",
+      "category": "tech",
+      "slot": "side_r",
+      "anchor": "Anchor_Side_R",
+      "enter": "float",
+      "floating": true,
+      "file": "blender/exports/thematic/prop_terminal.glb",
+      "bytes": 68452,
+      "web": "web/thematic/prop_terminal.glb",
+      "webBytes": 37424,
+      "triangles": 2748,
+      "movingParts": [
+        "cursor"
+      ],
+      "conflicts": []
+    },
+    "orbit_code": {
+      "label": "Símbolos em órbita",
+      "category": "tech",
+      "slot": "orbit",
+      "anchor": "Anchor_Orbit",
+      "enter": "orbit",
+      "floating": false,
+      "file": "blender/exports/accessories/orbit_code.glb",
+      "bytes": 59816,
+      "web": "web/accessories/orbit_code.glb",
+      "webBytes": 27436,
+      "triangles": 2120,
+      "movingParts": [
+        "anel"
+      ],
+      "conflicts": []
+    },
+    "prop_gamepad": {
+      "label": "Controle",
+      "category": "tech",
+      "slot": "side_l",
+      "anchor": "Anchor_Side_L",
+      "enter": "float",
+      "floating": true,
+      "file": "blender/exports/thematic/prop_gamepad.glb",
+      "bytes": 125716,
+      "web": "web/thematic/prop_gamepad.glb",
+      "webBytes": 63944,
+      "triangles": 5768,
+      "movingParts": [],
+      "conflicts": []
+    },
+    "prop_hologram": {
+      "label": "Holograma do corpo humano",
+      "category": "science",
+      "slot": "side_l",
+      "anchor": "Anchor_Side_L",
+      "enter": "float",
+      "floating": true,
+      "file": "blender/exports/thematic/prop_hologram.glb",
+      "bytes": 84516,
+      "web": "web/thematic/prop_hologram.glb",
+      "webBytes": 40008,
+      "triangles": 3660,
+      "movingParts": [
+        "corpo",
+        "varredura"
+      ],
+      "conflicts": []
+    },
+    "prop_dna": {
+      "label": "DNA",
+      "category": "science",
+      "slot": "side_r",
+      "anchor": "Anchor_Side_R",
+      "enter": "float",
+      "floating": true,
+      "file": "blender/exports/thematic/prop_dna.glb",
+      "bytes": 90124,
+      "web": "web/thematic/prop_dna.glb",
+      "webBytes": 48148,
+      "triangles": 3480,
+      "movingParts": [
+        "helice"
+      ],
+      "conflicts": []
+    }
+  },
+  "outfits": {
+    "developer": {
+      "label": "Desenvolvedor",
+      "group": "principal",
+      "expression": "concentrado",
+      "reaction": "nod",
+      "items": [
+        "glasses_tech",
+        "eyes_code",
+        "headphones",
+        "prop_terminal",
+        "orbit_code"
+      ],
+      "optional": [
+        "headphones"
+      ],
+      "about": "Foco no código: lentes ciano, olhos com </> e {} e um terminal ao lado.",
+      "file": "assets/developer/developer.glb",
+      "bytes": 427204,
+      "triangles": 17690,
+      "preview": "assets/developer/developer.png"
+    },
+    "scientist": {
+      "label": "Cientista",
+      "group": "principal",
+      "expression": "curioso",
+      "reaction": "nod",
+      "items": [
+        "labcoat",
+        "glasses_goggles",
+        "prop_flask",
+        "prop_atom"
+      ],
+      "optional": [
+        "glasses_goggles"
+      ],
+      "about": "Jaleco redesenhado para a esfera, óculos de proteção, erlenmeyer e átomo.",
+      "file": "assets/scientist/scientist.glb",
+      "bytes": 524376,
+      "triangles": 24270,
+      "preview": "assets/scientist/scientist.png"
+    },
+    "executive": {
+      "label": "Executivo",
+      "group": "principal",
+      "expression": "serio",
+      "reaction": "nod",
+      "items": [
+        "suit",
+        "glasses_elegant",
+        "prop_briefcase"
+      ],
+      "optional": [
+        "glasses_elegant"
+      ],
+      "about": "Paletó marinho, gola social, gravata e óculos de metal dourado.",
+      "file": "assets/executive/executive.glb",
+      "bytes": 546068,
+      "triangles": 24904,
+      "preview": "assets/executive/executive.png"
+    },
+    "student": {
+      "label": "Estudante",
+      "group": "principal",
+      "expression": "animado",
+      "reaction": "celebrate",
+      "items": [
+        "hat_gradcap",
+        "stole",
+        "prop_diploma"
+      ],
+      "optional": [],
+      "about": "Capelo com pingente, estola e diploma, em clima de formatura.",
+      "file": "assets/student/student.glb",
+      "bytes": 481772,
+      "triangles": 22242,
+      "preview": "assets/student/student.png"
+    },
+    "creative": {
+      "label": "Criativo",
+      "group": "principal",
+      "expression": "relaxado",
+      "reaction": "shake",
+      "items": [
+        "hat_cap",
+        "glasses_color",
+        "scarf",
+        "prop_brush",
+        "prop_palette"
+      ],
+      "optional": [
+        "scarf"
+      ],
+      "about": "Boné de lado, óculos coloridos, lenço, pincel e paleta.",
+      "file": "assets/creative/creative.glb",
+      "bytes": 351620,
+      "triangles": 15472,
+      "preview": "assets/creative/creative.png"
+    },
+    "gamer": {
+      "label": "Gamer",
+      "group": "principal",
+      "expression": "concentrado",
+      "reaction": "hop",
+      "items": [
+        "headset_gamer",
+        "eyes_pixel",
+        "led_band",
+        "prop_gamepad"
+      ],
+      "optional": [],
+      "about": "Headset com luz, olhos em pixel, faixa luminosa e controle.",
+      "file": "assets/gamer/gamer.glb",
+      "bytes": 672120,
+      "triangles": 28200,
+      "preview": "assets/gamer/gamer.png"
+    },
+    "humor": {
+      "label": "Humorístico",
+      "group": "principal",
+      "expression": "engracado",
+      "reaction": "shake",
+      "items": [
+        "hat_propeller",
+        "glasses_funny",
+        "mustache_handlebar",
+        "prop_duck"
+      ],
+      "optional": [],
+      "about": "Boné de hélice, óculos exagerados, bigodão e um pato de borracha.",
+      "file": "assets/humor/humor.glb",
+      "bytes": 464388,
+      "triangles": 20198,
+      "preview": "assets/humor/humor.png"
+    },
+    "casual": {
+      "label": "Casual",
+      "group": "principal",
+      "expression": "feliz",
+      "reaction": "nod",
+      "items": [
+        "hoodie",
+        "prop_mug"
+      ],
+      "optional": [
+        "hat_beanie"
+      ],
+      "about": "Moletom com capuz e uma caneca quentinha.",
+      "file": "assets/casual/casual.glb",
+      "bytes": 568888,
+      "triangles": 26542,
+      "preview": "assets/casual/casual.png"
+    },
+    "birthday": {
+      "label": "Aniversário",
+      "group": "especial",
+      "expression": "feliz",
+      "reaction": "celebrate",
+      "items": [
+        "hat_party",
+        "glasses_star",
+        "prop_balloons",
+        "orbit_confetti"
+      ],
+      "optional": [
+        "glasses_star"
+      ],
+      "about": "Chapéu de festa, óculos de estrela, balões e confete.",
+      "file": "assets/special/birthday.glb",
+      "bytes": 509616,
+      "triangles": 19492,
+      "preview": "assets/special/birthday.png"
+    },
+    "champion": {
+      "label": "Campeão",
+      "group": "especial",
+      "expression": "feliz",
+      "reaction": "celebrate",
+      "items": [
+        "hat_crown",
+        "medal",
+        "orbit_stars"
+      ],
+      "optional": [],
+      "about": "Coroa, medalha e estrelas em volta.",
+      "file": "assets/special/champion.glb",
+      "bytes": 363900,
+      "triangles": 17060,
+      "preview": "assets/special/champion.png"
+    },
+    "human3d": {
+      "label": "Human3D: pequeno cientista",
+      "group": "projeto",
+      "expression": "curioso",
+      "reaction": "nod",
+      "items": [
+        "labcoat",
+        "glasses_elegant",
+        "prop_hologram",
+        "prop_dna"
+      ],
+      "optional": [
+        "glasses_elegant"
+      ],
+      "about": "O jaleco do Cientista com holograma do corpo humano e DNA.",
+      "file": "assets/human3d/human3d.glb",
+      "bytes": 541048,
+      "triangles": 22984,
+      "preview": "assets/human3d/human3d.png"
+    },
+    "churrasplan": {
+      "label": "ChurrasPlan: pequeno churrasqueiro",
+      "group": "projeto",
+      "expression": "feliz",
+      "reaction": "hop",
+      "items": [
+        "hat_chef",
+        "apron",
+        "prop_skewer"
+      ],
+      "optional": [
+        "mustache_walrus"
+      ],
+      "about": "Avental, chapéu e espeto na mão invisível.",
+      "file": "assets/churrasplan/churrasplan.glb",
+      "bytes": 545524,
+      "triangles": 26056,
+      "preview": "assets/churrasplan/churrasplan.png"
+    },
+    "talentix": {
+      "label": "Talentix: analista de RH",
+      "group": "projeto",
+      "expression": "neutro",
+      "reaction": "nod",
+      "items": [
+        "collar_shirt",
+        "badge",
+        "glasses_square",
+        "prop_clipboard"
+      ],
+      "optional": [
+        "glasses_square"
+      ],
+      "about": "Gola social, crachá e prancheta de entrevista.",
+      "file": "assets/talentix/talentix.glb",
+      "bytes": 444756,
+      "triangles": 19076,
+      "preview": "assets/talentix/talentix.png"
+    },
+    "enemtri": {
+      "label": "EnemTRI: estudante",
+      "group": "projeto",
+      "expression": "concentrado",
+      "reaction": "nod",
+      "items": [
+        "backpack",
+        "prop_answersheet",
+        "prop_pen"
+      ],
+      "optional": [],
+      "about": "Mochila, cartão-resposta e caneta preta de corpo transparente.",
+      "file": "assets/enemtri/enemtri.glb",
+      "bytes": 705980,
+      "triangles": 30910,
+      "preview": "assets/enemtri/enemtri.png"
+    },
+    "contact": {
+      "label": "Contato: companheiro amigável",
+      "group": "projeto",
+      "expression": "feliz",
+      "reaction": "hop",
+      "items": [
+        "bowtie",
+        "prop_envelope",
+        "prop_chat"
+      ],
+      "optional": [],
+      "about": "Gravata-borboleta, carta e balão de conversa.",
+      "file": "assets/contact/contact.glb",
+      "bytes": 210832,
+      "triangles": 10484,
+      "preview": "assets/contact/contact.png"
+    }
+  },
+  "contexts": {
+    "programacao": {
+      "label": "Programação e outros projetos",
+      "outfit": "developer"
+    },
+    "human3d": {
+      "label": "Human3D",
+      "outfit": "human3d"
+    },
+    "churrasplan": {
+      "label": "ChurrasPlan",
+      "outfit": "churrasplan"
+    },
+    "enemtri": {
+      "label": "EnemTRI",
+      "outfit": "enemtri"
+    },
+    "talentix": {
+      "label": "Talentix",
+      "outfit": "talentix"
+    },
+    "academicos": {
+      "label": "Projetos acadêmicos",
+      "outfit": "student"
+    },
+    "formacao": {
+      "label": "Formação",
+      "outfit": "student"
+    },
+    "experiencia": {
+      "label": "Experiência",
+      "outfit": "executive"
+    },
+    "contato": {
+      "label": "Contato",
+      "outfit": "contact"
+    },
+    "inatividade": {
+      "label": "Inatividade",
+      "outfit": "casual"
+    },
+    "surpresa": {
+      "label": "Surpresa aleatória",
+      "outfit": "humor"
+    }
+  }
+}
