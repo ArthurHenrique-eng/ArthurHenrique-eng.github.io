@@ -582,6 +582,10 @@ dialog::backdrop {
 .show {
   --d-show: clamp(88px, min(9.5vw, 15.5svh), 150px);
   --top: clamp(44px, 7svh, 84px);
+  --pad: clamp(20px, 3vw, 52px);
+  --gap: clamp(24px, 3.4vw, 60px);
+  /* Altura que sobra para a tela do projeto, com o Arthx em cima e as setas embaixo. */
+  --room: calc(100svh - var(--d-show) * 1.62 - var(--pad) - 88px);
   position: fixed;
   inset: 0;
   width: 100vw;
@@ -603,11 +607,11 @@ dialog::backdrop {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 8fr) minmax(0, 5fr);
-  gap: clamp(24px, 3.4vw, 60px);
+  gap: var(--gap);
   align-items: center;
-  width: min(1380px, 100vw - 2 * var(--gutter));
+  width: min(1380px, 100vw - 2 * var(--gutter), max(760px, var(--room) * 2.6 + var(--gap) + 2 * var(--pad)));
   margin: var(--top) auto 18px;
-  padding: calc(var(--d-show) * 1.62 - var(--top)) clamp(20px, 3vw, 52px) clamp(20px, 3vw, 52px);
+  padding: calc(var(--d-show) * 1.62 - var(--top)) var(--pad) var(--pad);
   border-radius: clamp(28px, 3.4vw, 52px);
   background: var(--surface);
 }

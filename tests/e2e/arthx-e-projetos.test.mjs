@@ -83,6 +83,20 @@ test('fechar a apresentação no meio não deixa nada invisível', async () => {
   await p.context().close();
 });
 
+test('a apresentação cabe inteira em janela baixa, com as setas à mostra', async () => {
+  const p = await site.open();
+  await p.setViewportSize({ width: 1292, height: 673 });
+  await p.evaluate(() => document.querySelector('[data-present=churrasplan]').click());
+  // A tela voa do cartão até o centro; a medida só vale depois que ela pousa.
+  await p.waitForFunction(() => { const s = document.querySelector('.show'), m = s.querySelector('.show__zoom'); return s.open && getComputedStyle(m).transform === 'none' && s.querySelector('.show__media').getBoundingClientRect().top < innerHeight; });
+  await p.waitForTimeout(1500);
+  for (const [width, height] of [[1292, 673], [1280, 720], [1366, 768], [1440, 900], [2560, 1080]]) {
+    await p.setViewportSize({ width, height });
+    assert.equal(await p.evaluate(() => { const s = document.querySelector('.show'); return s.scrollHeight - s.clientHeight; }), 0, `${width}x${height}`);
+  }
+  await p.context().close();
+});
+
 test('a visita guiada passa por seis paradas no ritmo da pessoa', async () => {
   const p = await site.open('projetos.html');
   await p.click('#ilhaMenu'); await p.click('#visita');

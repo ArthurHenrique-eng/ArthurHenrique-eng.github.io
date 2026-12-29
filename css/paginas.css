@@ -386,9 +386,18 @@ main {
     inset: 0;
     border-radius: clamp(18px, 2vw, 30px) 0 clamp(28px, 3.4vw, 52px) 0;
     aspect-ratio: auto;
+    /* O fundo da captura, para o esqueleto caber inteiro em janela baixa. */
+    background: #fbfcfe;
+    container-type: size;
   }
   .card--lead .screen img {
     object-position: 0 0;
+  }
+  @container (min-aspect-ratio: 8 / 5) {
+    .card--lead .screen img {
+      object-fit: contain;
+      object-position: 50% 0;
+    }
   }
   .card--lead .perch--shot {
     --d: clamp(104px, 13vw, 210px);
@@ -834,7 +843,9 @@ main {
 }
 
 /* ------------------------------------------------- contato e dúvidas */
+/* O formulário começa mais baixo: sobra lugar para ele embaixo do título. */
 .talk__grid {
+  --drop: clamp(64px, 6vw, 110px);
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -842,8 +853,8 @@ main {
   margin-top: clamp(44px, 6vw, 88px);
 }
 .perch--talk {
-  --d: clamp(130px, 16vw, 250px);
-  top: 0;
+  --d: clamp(130px, 14vw, 230px);
+  top: var(--drop);
   right: 0;
   transform: translateY(-77.5%);
 }
@@ -895,6 +906,7 @@ main {
   display: grid;
   gap: 18px;
   align-content: start;
+  margin-top: var(--drop);
   padding: clamp(20px, 2.6vw, 40px);
   border-radius: clamp(28px, 3vw, 44px);
   background: var(--surface);
@@ -936,6 +948,7 @@ main {
 @media (max-width: 900px) {
   /* Uma coluna: ele senta na linha que abre os canais. */
   .talk__grid {
+    --drop: 0px;
     grid-template-columns: minmax(0, 1fr);
     margin-top: 216px;
   }
@@ -1060,7 +1073,8 @@ main {
   grid-row: span 7;
   grid-template-rows: subgrid;
   align-content: start;
-  padding-bottom: clamp(90px, 9vw, 150px);
+  /* Espaço para ele e os símbolos do programador, sem tocar os botões de cima. */
+  padding-bottom: clamp(120px, 12vw, 194px);
 }
 .tile:last-child {
   padding-bottom: 0;
@@ -1096,7 +1110,7 @@ main {
   margin: 8px 0 0;
 }
 .perch--tile {
-  --d: clamp(84px, 9.4vw, 146px);
+  --d: clamp(76px, 7.6vw, 124px);
   top: 0;
   right: 5%;
   transform: translate(14%, -77.5%);
@@ -1120,6 +1134,10 @@ main {
 @media (min-width: 901px) and (max-width: 1420px) {
   .filter {
     max-width: calc(100% - 38vw);
+  }
+  .filter p {
+    width: 100%;
+    margin: 6px 0 0;
   }
 }
 @media (max-width: 900px) {

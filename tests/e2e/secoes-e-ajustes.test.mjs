@@ -93,18 +93,30 @@ test('o filtro de projetos conta certo e não esconde o Arthx', async () => {
   await p.context().close();
 });
 
-test('o Arthx e os acessórios não cobrem os botões do filtro', async () => {
-  const p = await site.open('projetos.html');
-  for (const width of [390, 844, 1024, 1292, 1440]) {
-    await p.setViewportSize({ width, height: 800 });
-    const covered = await p.evaluate(() => {
+test('o Arthx e os acessórios não cobrem botões nem títulos', async () => {
+  // Com os acessórios, ele ocupa até 1,42 corpo de altura e 2,14 de largura.
+  const [lista, inicio] = await Promise.all([site.open('projetos.html'), site.open()]);
+  for (const width of [390, 844, 1024, 1292, 1440, 2560]) {
+    await Promise.all([lista, inicio].map(p => p.setViewportSize({ width, height: 800 })));
+    const covered = await lista.evaluate(() => {
       const perch = document.querySelector('.perch--page').getBoundingClientRect(), ball = perch.width * 0.486;
       const left = perch.right - ball * 2.14, top = document.querySelector('.seat').getBoundingClientRect().top - ball * 1.42;
-      return [...document.querySelectorAll('.filter button')].filter(b => { const r = b.getBoundingClientRect(); return r.right > left && r.bottom > top; }).map(b => b.textContent);
+      const filter = [...document.querySelectorAll('.filter button')].filter(b => { const r = b.getBoundingClientRect(); return r.right > left && r.bottom > top; });
+      const tiles = [...document.querySelectorAll('.tile')], last = tiles.map(t => t.querySelector('.acts').getBoundingClientRect().bottom);
+      const rows = tiles.filter(t => {
+        const y = t.getBoundingClientRect().top, d = t.querySelector('.perch--tile').getBoundingClientRect().width * 0.486;
+        return last.some(b => b < y && b > y - d * 1.42);
+      });
+      return [...filter, ...rows.map(t => t.querySelector('h2'))].map(n => n.textContent);
     });
-    assert.deepEqual(covered, [], `${width}`);
+    assert.deepEqual(covered, [], `projetos, ${width}`);
+    const gap = await inicio.evaluate(() => {
+      const p = document.querySelector('.perch--talk').getBoundingClientRect();
+      return p.top + p.height * 0.775 - p.width * 0.486 - document.querySelector('#t-cont').getBoundingClientRect().bottom;
+    });
+    assert.ok(gap > 0, `contato, ${width}: ${gap.toFixed(0)}`);
   }
-  await p.context().close();
+  await Promise.all([lista, inicio].map(p => p.context().close()));
 });
 
 test('o formulário confere os campos e só prepara o e-mail', async () => {
