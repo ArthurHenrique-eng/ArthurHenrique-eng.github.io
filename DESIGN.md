@@ -223,7 +223,7 @@ The site icon and top-bar mark, `assets/brand/ah.svg` (AH monogram: steel #14141
 
 The page is a 1440px-max column with a left gutter that holds the trunk. The trunk sits at `--trunk-x` and content starts at `--gutter`; section nodes are positioned in the gutter on the trunk line, level with each heading. The right edge padding is `--edge`. A sticky 72px (`--bar-h`) top bar with a translucent ground veil carries the AH mark, nav and "Pedir orçamento".
 
-The hero is two columns (copy, then a 610px git log with an SVG graph where python/sql/js branches merge into "ChurrasPlan está no ar" and php into "ENEM TRI está no ar"). Sections are separated by 112px. Project and course rows lead with a 96px column holding an 8-slot lane strip (12px per slot), then text; repository rows add a thumbnail column and a trailing link. Rows are separated by hairlines rather than gaps. Directly under the top bar, the `git checkout` filter bar sticks (top: `--bar-h`) over projects and courses.
+The hero is two columns (copy, then a 610px git log with an SVG graph where python/sql/js branches merge into "ChurrasPlan está no ar" and php into "ENEM TRI está no ar"). Sections are separated by 112px. Project and course rows lead with a 96px column holding an 8-slot lane strip (12px per slot), then text; repository rows add a 360px thumbnail column (320px below 1180px, full width below 860px) and a trailing link. Rows are separated by hairlines rather than gaps. Directly under the top bar, the `git checkout` filter bar sticks (top: `--bar-h`) over projects and courses.
 
 Breakpoints: at 1360px the checkout status wraps under the refs. At 1180px the hero stacks, `--edge` 48px, `--gutter` 104px, `--trunk-x` 44px, live rows drop the screenshot under the text. At 860px `--edge` 18px, `--gutter` 44px, `--trunk-x` 18px, `--bar-h` 64px; the nav becomes a toggled drop panel, the hero SVG graph is replaced by a narrow column of parallel coloured lines with one node per row, project lane strips turn into a horizontal ruler above the title, refs scroll horizontally with a fade mask, and the freelance step rail turns vertical.
 
@@ -293,6 +293,7 @@ A 3px Strong Hairline line with an ink fill that scales down from the top to the
 - **Do** separate log rows with 1px Hairline rules instead of gaps between equal cards.
 - **Do** keep panels flat (white, 1px Hairline, 16px corners) and reserve the shadow pair for screenshots and floating layers.
 - **Do** ship reduced motion as the finished, fully drawn state.
+- **Do** capture project screenshots for the size they are shown at: a 960–1120px wide 16:10 window at 3x, lossless WebP, with a `-card` file (1100px) for the row and a `-zoom` file for the lightbox. A 1440px window shrunk into a thumbnail is unreadable whatever the format.
 
 ### Don't:
 - **Don't** turn git into a dark terminal costume: no dark mode with neon, no green-on-black, no blinking cursors.

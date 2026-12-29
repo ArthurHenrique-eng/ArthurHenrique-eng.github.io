@@ -1,4 +1,4 @@
 {
-  "prompt": "Origin: crop (0,0,1400,790) of assets/img/optimized/churrasplan.webp, the pre-existing screenshot of the owner's ChurrasPlan site, cut just below its first section.",
-  "createdAt": "2026-12-04T23:00:20.596Z"
+  "prompt": "Origin: screenshot of the live site https://churrasplan.vercel.app (owner's own project), captured with Playwright in an 800px window at 3x, cropped to the hero ratio and saved as lossless WebP at 1400x790.",
+  "createdAt": "2026-12-29T03:45:00.000Z"
 }

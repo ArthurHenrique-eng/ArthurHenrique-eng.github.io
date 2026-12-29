@@ -898,7 +898,8 @@ a.log__title:hover {
 }
 .repo {
   display: grid;
-  grid-template-columns: 96px 232px minmax(0, 1fr) auto;
+  /* 360px: abaixo disso o texto das telas deixa de ser legível. */
+  grid-template-columns: 96px 360px minmax(0, 1fr) auto;
   gap: 28px;
   align-items: start;
   padding: 24px 0 24px 8px;
@@ -919,6 +920,14 @@ a.log__title:hover {
   height: 100%;
   object-fit: cover;
   object-position: left top;
+}
+/* Janela em pé: aparece inteira, sobre o fundo dela mesma. */
+.repo__thumb--window {
+  background: #0f0f0f;
+}
+.repo__thumb--window img {
+  object-fit: contain;
+  object-position: center;
 }
 .repo__text {
   display: grid;
@@ -1427,7 +1436,7 @@ dialog::backdrop {
     grid-column: 2;
   }
   .repo {
-    grid-template-columns: 96px 200px minmax(0, 1fr);
+    grid-template-columns: 96px 320px minmax(0, 1fr);
   }
   .repo__link {
     grid-column: 3;
