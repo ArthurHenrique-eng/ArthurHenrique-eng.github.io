@@ -1,0 +1,142 @@
+import test, { after, before } from 'node:test';
+import assert from 'node:assert/strict';
+import { DESKTOP, PHONE, lab } from './apoio.mjs';
+
+let site;
+before(async () => { site = await lab(); });
+after(() => site.close());
+
+test('o som começa desligado, só liga com um clique e obedece ao volume', async () => {
+  const p = await site.open();
+  await p.click('#ilhaArthx'); await p.waitForTimeout(900); await p.keyboard.press('Escape'); await p.waitForTimeout(400);
+  assert.deepEqual(await p.evaluate(() => [site.audio.enabled, site.audio.ctx ?? null]), [false, null]);
+  await p.click('#ilhaMenu'); await p.click('#ajusteSom');
+  await p.waitForFunction(() => site.audio.enabled && site.audio.ctx.state === 'running');
+  assert.equal(await p.getAttribute('#ajusteSom', 'aria-pressed'), 'true');
+  await p.fill('#ajusteVolume', '20');
+  assert.equal(await p.evaluate(() => site.audio.volume), 0.2);
+  await p.click('#ajusteSom'); assert.equal(await p.evaluate(() => site.audio.enabled), false);
+  await p.reload(); await p.waitForFunction(() => document.documentElement.dataset.ready === '1');
+  await p.click('#ilhaMenu');
+  assert.equal(await p.getAttribute('#ajusteSom', 'aria-pressed'), 'false');
+  assert.equal(await p.inputValue('#ajusteVolume'), '20');
+  await p.context().close();
+});
+
+test('a cor de destaque vale em todas as páginas e o Arthx continua vermelho', async () => {
+  const p = await site.open();
+  await p.click('#ilhaMenu'); await p.check('input[name=cor][value=amarelo]');
+  const accent = () => p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim());
+  const yellow = await accent();
+  await p.goto(`${site.base}projetos.html`);
+  assert.equal(await accent(), yellow);
+  assert.equal(await p.evaluate(() => document.documentElement.dataset.accent), 'amarelo');
+  await p.context().close();
+});
+
+test('movimento reduzido: nada anima sozinho e tudo continua funcionando', async () => {
+  const p = await site.open('index.html', { ...DESKTOP, reducedMotion: 'reduce', first: true });
+  assert.deepEqual(await p.evaluate(() => [site.motion.calm, site.engine.spontaneous, document.getAnimations().length]), [true, false, 0]);
+  await p.click('#ilhaArthx'); await p.click('.radial__item[data-id=contato]');
+  await p.waitForFunction(() => Math.abs(document.getElementById('contato').getBoundingClientRect().top - parseFloat(getComputedStyle(document.getElementById('contato')).scrollMarginTop)) < 4);
+  await p.evaluate(() => document.getElementById('churrasplan').scrollIntoView());
+  await p.click('[data-present=churrasplan]');
+  assert.equal(await p.textContent('#showNome'), 'ChurrasPlan');
+  await p.context().close();
+});
+
+test('o botão Animações liga e desliga o movimento', async () => {
+  const p = await site.open();
+  await p.click('#ilhaMenu'); await p.click('#ajusteMovimento');
+  assert.equal(await p.evaluate(() => site.motion.calm && !site.engine.spontaneous && document.documentElement.dataset.motion), 'calmo');
+  await p.click('#ajusteMovimento');
+  assert.equal(await p.evaluate(() => !site.motion.calm && site.engine.spontaneous), true);
+  await p.context().close();
+});
+
+test('escolher uma linguagem mostra os projetos e cursos dela', async () => {
+  const p = await site.open();
+  for (const w of await p.$$('.tech__word')) {
+    await w.click();
+    const name = (await w.textContent()).trim(), title = await p.textContent('#provas h3');
+    assert.ok(title.startsWith(`${name}: `) && /\d/.test(title), title);
+    assert.ok(await p.$$eval('#provas li', n => n.length) > 0, name);
+  }
+  await p.click('.tech__word[data-lang=python]'); await p.click('#provas button:has-text("ChurrasPlan")');
+  await p.waitForFunction(() => document.querySelector('.show').open);
+  await p.context().close();
+});
+
+test('todos os certificados abrem, e o LinkedIn só depois da imagem', async () => {
+  const p = await site.open();
+  const n = await p.locator('[data-certificate]').count();
+  assert.equal(n, 14);
+  for (let i = 0; i < n; i++) {
+    const b = p.locator('[data-certificate]').nth(i);
+    await b.click();
+    await p.waitForFunction(() => document.querySelector('#certificado a').getAttribute('aria-disabled') === 'false');
+    assert.match(await p.getAttribute('#certificado a', 'href'), /^https:\/\/www\.linkedin\.com\//);
+    assert.ok(await p.evaluate(() => { const r = document.querySelector('#certificado').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }), 'cabe na tela');
+    await p.keyboard.press('Escape');
+  }
+  assert.deepEqual(p.problems, []);
+  await p.context().close();
+});
+
+test('o filtro de projetos conta certo e não esconde o Arthx', async () => {
+  const p = await site.open('projetos.html');
+  for (const b of await p.$$('[data-filter]')) {
+    await b.click();
+    const r = await p.evaluate(() => { const lang = document.querySelector('[data-filter][aria-pressed=true]').dataset.filter, on = [...document.querySelectorAll('.tile:not([hidden])')]; return { n: on.length, right: on.every(t => !lang || t.dataset.langs.split(' ').includes(lang)), status: document.querySelector('#filtroStatus').textContent, seen: document.querySelector('.stage').getClientRects().length > 0 }; });
+    assert.ok(r.n > 0 && r.right && r.seen && r.status.includes(`${r.n} projeto`), JSON.stringify(r));
+  }
+  await p.context().close();
+});
+
+test('o formulário confere os campos e só prepara o e-mail', async () => {
+  const p = await site.open();
+  await p.click('#formContato [type=submit]');
+  assert.equal(await p.evaluate(() => document.activeElement.id), 'fNome');
+  await p.fill('#fNome', 'Ana <b>Souza</b>'); await p.fill('#fMensagem', 'Oi, Arthur! Tenho uma vaga de estágio.');
+  await p.click('#formContato [type=submit]');
+  const href = await p.getAttribute('#emailPronto', 'href');
+  assert.match(decodeURIComponent(href), /^mailto:arthurhpb7@gmail\.com\?subject=Contato pelo portfólio: Ana <b>Souza<\/b>/);
+  await p.context().close();
+});
+
+test('copiar avisa quem usa e quem ouve a página', async () => {
+  const p = await site.open('index.html', { ...DESKTOP, permissions: ['clipboard-read', 'clipboard-write'] });
+  await p.click('[data-copy]');
+  assert.equal(await p.evaluate(() => navigator.clipboard.readText()), 'arthurhpb7@gmail.com');
+  assert.match(await p.textContent('#aviso'), /copiado/);
+  assert.equal(await p.getAttribute('#aviso', 'role'), 'status');
+  await p.context().close();
+});
+
+test('sem JavaScript, o conteúdo e a navegação continuam', async () => {
+  for (const device of [DESKTOP, PHONE]) {
+    const p = await site.open('index.html', { ...device, js: false });
+    assert.ok(await p.isVisible('.island a:has-text("Projetos")'));
+    for (const t of ['Human3D', 'Talentix', 'Desenvolvedor freelance', 'Programador Web']) assert.ok(await p.locator(`main :text("${t}")`).first().isVisible(), t);
+    assert.equal(await p.isVisible('#formContato'), false);
+    await p.context().close();
+  }
+});
+
+test('endereços antigos do site continuam valendo', async () => {
+  const p = await site.open('index.html#cursos');
+  assert.equal(new URL(p.url()).hash, '#certificados');
+  await p.goto(`${site.base}index.html?x=1#p-lumora`); await p.waitForURL('**/projetos.html#lumora');
+  await p.context().close();
+});
+
+test('nenhuma página rola para o lado', async () => {
+  for (const url of ['index.html', 'projetos.html', 'experiencias.html']) {
+    const p = await site.open(url);
+    for (const w of [320, 360, 390, 430, 600, 768, 900, 1024, 1366, 1920, 2560, 3440]) {
+      await p.setViewportSize({ width: w, height: 900 }); await p.waitForTimeout(80);
+      assert.equal(await p.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth), false, `${url} em ${w}px`);
+    }
+    await p.context().close();
+  }
+});

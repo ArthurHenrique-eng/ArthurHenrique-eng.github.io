@@ -2,25 +2,21 @@
 version: 1
 slug: "index-html"
 primary_target: "index.html"
-related_targets: ["projetos.html"]
+related_targets: ["projetos.html","experiencias.html"]
 ---
 
-# Surface brief: index.html (+ projetos.html)
+# Portfólio de Arthur Barbosa
 
-Scope: portfólio pessoal, modo Experience com conversão (vaga e orçamento). Público: recrutadores técnicos (estágio/júnior) e clientes de freelance. Prova: 2 sistemas no ar, 6 repositórios, 14 certificados, Técnico SENAC (até jul. 2027). Nada inventado: sem preços, prazos, clientes, métricas ou datas que não estejam nos certificados.
+Mode: Experience. The visitor meets Arthur's work through Arthx, and leaves by a contact channel.
 
-Histórico: a direção "parede de vidro" (challenger glazier) foi construída e rejeitada pelo usuário ("bagunça"). Na segunda rodada ele viu as primeiras telas renderizadas das três alternativas e escolheu a direção sorteada (assigned): Grafo de commits.
+THESIS: One elastic material. Everything in the interface stretches, squashes and settles with the same spring as Arthx, a red vinyl ball who touches the page: he pushes the name apart, sits on photos, jumps between projects and dresses for each one.
 
-## Direction contract
+OWN-WORLD: The world is Arthx's own studio floor: true black, red vinyl, soft box light. Set in Archivo only, because its width axis lets a word physically widen; wide 800 for display, normal width for reading. Black #000, surfaces #161619 and #1F1F23, text #F2F2F4 and #B0B0B8, red acts, yellow points. Rounded forms come from the ball and the capsule island. A quiet repeated watermark of code marks and tiny Arthx silhouettes.
 
-THESIS: A trajetória de Arthur contada como um histórico git: a linha main atravessa a página, cursos são commits, linguagens são ramos coloridos que fazem merge nos projetos no ar. Recusa o "dark mode com neon/terminal" e a grade de cards iguais; o git aparece como diagrama impresso claro, não como fantasia de terminal.
+STORY: Name, then who Arthur is, then four projects each performed by Arthx in costume, then the languages with their proof, the courses, the freelance offer, and a way to talk. Every claim opens a proof.
 
-OWN-WORLD: Fundo cinza-claro frio (#f4f5f6), superfícies brancas com borda fina (#dfe2e6), tinta #15171c, texto secundário #5a616b. Cor só nos ramos, uma por linguagem: Python #2f55d4, SQL #0b6e8c, JavaScript #d99a00, PHP #7b3fb8, HTML #c24e17, CSS #bb2f6c, Java #8a5a2b, Node.js #2f7a2d. Bricolage Grotesque para títulos e texto; JetBrains Mono só para dados (refs, datas, horas). Nós redondos, linhas de 3px, cantos 10–12px nas superfícies.
+FIRST VIEWPORT: "Arthur" and "Barbosa" on one line across the page with Arthx, about twice the cap height, between them. He drops once per session and pushes both words outward. Below the left word, two lines on who Arthur is; below the right word, the two actions. The dynamic island floats above, centred.
 
-STORY: Em uma tela o visitante vê quem é Arthur, o que ele pôs no ar e de onde isso veio; abre ChurrasPlan/ENEM TRI e o GitHub; faz "checkout" de uma linguagem e vê quais projetos e cursos ficam nela; confere cursos (certificados) e trajetória; pede orçamento pelo WhatsApp ou chama para vaga.
-
-FIRST VIEWPORT: Barra superior com AH + nome, links e "Pedir orçamento". Esquerda: linha main vertical com nó, nome "Arthur Henrique" grande, lede, ações "Ver projetos no ar" e "Código no GitHub", linha de status "HEAD → main · aberto a estágio, júnior e freelance". Direita: um git log com grafo: ramos python/sql/js fazendo merge em "ChurrasPlan está no ar" (com print), php em "ENEM TRI está no ar", e commits de cursos em seus ramos.
-
-FORM: direção sorteada (assigned, item 5 da minha lista), seed:7c786ddfc671d2e4. Interação assinatura: barra "checkout" fixa sobre projetos e cursos; escolher uma linguagem acende os itens daquele ramo e esmaece o resto, com contagem e horas. Movimento: na abertura a main e os ramos se desenham uma vez; ao rolar, a main da página se preenche até onde você está e os nós das seções acendem; linhas entram com um leve fade. Reduced motion: tudo desenhado, sem transições.
+FORM: seed: none (pinned). The brief pins the form: "Dynamic Island fixa e centralizada", "Dark only", "preto, cinza-escuro, cinza, branco, vermelho e amarelo", "Arthx" as the central character, "marca d'água repetida", "linguagem de movimento de Eros Ribeiro" without copying it.
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
