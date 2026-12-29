@@ -60,6 +60,7 @@ function initGallery() {
         link.dataset.image,
         {
           src: link.dataset.image,
+          preview: $("img", link).src,
           title: link.dataset.title,
         },
       ]),
@@ -77,6 +78,8 @@ function initGallery() {
     error.hidden = true;
     picture.hidden = false;
     picture.alt = item.title;
+    // A miniatura aparece no lugar enquanto a imagem grande carrega.
+    picture.style.background = `center / contain no-repeat url("${item.preview}")`;
     picture.src = item.src;
     caption.textContent = item.title;
     counter.textContent = `${String(current + 1).padStart(2, "0")} / ${String(items.length).padStart(2, "0")}`;
