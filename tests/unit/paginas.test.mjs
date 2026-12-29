@@ -21,7 +21,10 @@ test('a política de segurança libera só o início e o importmap da página', 
     const scripts = [...html[p].matchAll(/<script(?![^>]*\ssrc=)([^>]*)>([\s\S]*?)<\/script>/g)].filter(m => !/ld\+json/.test(m[1]));
     assert.equal(scripts.length, 2, `${p}: dois scripts embutidos`);
     for (const [, , code] of scripts) assert.ok(html[p].includes(`'sha256-${createHash('sha256').update(code).digest('base64')}'`), `${p}: hash de ${code.slice(0, 20)}`);
-    assert.equal(html[p].match(/'sha256-/g).length, 2, `${p}: nenhum hash sobrando`);
+    const styles = [...html[p].matchAll(/<style>([\s\S]*?)<\/style>/g)];
+    assert.equal(styles.length, 1, `${p}: só a regra da transição`);
+    assert.ok(html[p].includes(`style-src 'self' 'sha256-${createHash('sha256').update(styles[0][1]).digest('base64')}'`), `${p}: hash do estilo`);
+    assert.equal(html[p].match(/'sha256-/g).length, 3, `${p}: nenhum hash sobrando`);
     assert.ok(html[p].indexOf('importmap') < html[p].indexOf('rel="stylesheet"'), `${p}: o importmap vem antes do CSS, senão os módulos esperam por ele`);
     assert.ok(!/unsafe-inline|'unsafe-eval'/.test(html[p]), p);
     assert.ok(!/\sstyle="|\son[a-z]+="/.test(html[p]), `${p}: sem estilo nem evento embutido`);

@@ -67,6 +67,7 @@ engine.reset();
 - **Novo certificado:** copie um item da lista em `index.html`. Certificados do IFRS mostram o CPF: **cubra o número antes do primeiro commit**, porque o histórico do Git guarda a imagem original.
 - **Novo destino no menu:** acrescente uma linha em `DESTINATIONS`, em `js/core/navigation.js`.
 - **Novo módulo JavaScript:** acrescente o arquivo no `importmap` e no `modulepreload` das três páginas. Assim todos baixam ao mesmo tempo.
+- **Topo das páginas:** a regra da transição entre páginas, o script do início e o `importmap` ficam antes do CSS, nessa ordem. Se a regra da transição for para um arquivo CSS, o Chrome troca de página sem animação.
 - **Ilha:** o trecho `<header class="island">` é igual nas três páginas. Se mudar em uma, mude nas outras. Um teste confere.
 
 ## Testes
