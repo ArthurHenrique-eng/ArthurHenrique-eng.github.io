@@ -184,6 +184,8 @@ export class ArthxWardrobe extends EventTarget {
     this.spring = { x: 0, v: 0 };
     this.items = new Map(); this.leaving = new Set(); this.cache = new Map();
     this.outfit = null; this.time = 0; this._job = 0; this._react = null; this._want = [];
+    /** Chamada com cada peça nova. A peça só conta como pronta quando ela resolve: é a hora de montar os programas de vídeo. */
+    this.warm = null;
   }
 
   // ---------------------------------------------------------- expressão
@@ -230,14 +232,19 @@ export class ArthxWardrobe extends EventTarget {
     let p = this.cache.get(id);
     if (p) this.cache.delete(id);                                  // volta para o fim da fila: foi a última usada
     else {
-      p = this.loader.loadAsync(this.model(this.catalog.accessories[id])).then(g => { p.item = this._prepare(id, g.scene); this._trim(); return p.item; });
+      p = this.loader.loadAsync(this.model(this.catalog.accessories[id])).then(async g => {
+        const item = this._prepare(id, g.scene);
+        await this.warm?.(item.holder);
+        p.item = item; this._trim();
+        return item;
+      });
       p.catch(() => this.cache.delete(id));
     }
     this.cache.set(id, p);
     return p;
   }
 
-  /** Verdadeiro quando a peça já está na memória, pronta para vestir na hora. */
+  /** Verdadeiro quando a peça já está na memória e aquecida, pronta para vestir na hora. */
   has(id) { return Boolean(this.cache.get(id)?.item); }
 
   /** Solta as peças paradas há mais tempo quando passam do limite. Nunca mexe no que está vestido, saindo ou sendo esperado. */

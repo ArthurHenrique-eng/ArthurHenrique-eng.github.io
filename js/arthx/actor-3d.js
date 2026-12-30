@@ -2,7 +2,7 @@
 // personagem sai da tela, e a resolução acompanha o que o aparelho aguenta: baixa e volta a subir.
 import * as THREE from 'three';
 import { ArthxWardrobe } from '../../arthx-wardrobe/runtime/arthx-wardrobe.js';
-import { addStudioLights, createStudioEnvironment } from '../../arthx-wardrobe/runtime/studio.js';
+import { addStudioLights, createStudioEnvironment, loadStudioEnvironment } from '../../arthx-wardrobe/runtime/studio.js';
 
 const QUALITY = [2, 1.5, 1.15];
 /** Segundos de quadros rápidos antes de tentar subir um degrau. Cada tentativa que não dá certo dobra a espera. */
@@ -14,20 +14,22 @@ export class Actor3D {
     canvas.setAttribute('aria-hidden', 'true');
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' });
     try {
-      const arthx = await ArthxWardrobe.load({ baseUrl: 'arthx-wardrobe/', reducedMotion: motion.calm });
-      const actor = new Actor3D({ stage, motion, canvas, renderer, arthx });
+      const baseUrl = 'arthx-wardrobe/';
+      const [arthx, light] = await Promise.all([ArthxWardrobe.load({ baseUrl, reducedMotion: motion.calm }), loadStudioEnvironment({ baseUrl }).catch(() => null)]);
+      const actor = new Actor3D({ stage, motion, canvas, renderer, arthx, light });
       await new Promise(r => setTimeout(r));                      // devolve a vez à página antes da parte pesada
-      if (renderer.extensions.has('KHR_parallel_shader_compile')) await renderer.compileAsync(actor.scene, actor.camera);   // materiais prontos sem travar a rolagem
+      await actor.#warm(actor.scene);
       return actor;
     } catch (e) { renderer.dispose(); throw e; }
   }
 
-  constructor({ stage, motion, canvas, renderer, arthx }) {
+  /** `light` é o ambiente pronto. Sem ele, a placa calcula o seu. */
+  constructor({ stage, motion, canvas, renderer, arthx, light }) {
     Object.assign(this, { stage, motion, canvas, renderer, arthx });
     this.kind = '3d';
     renderer.toneMapping = THREE.NeutralToneMapping;
     const scene = this.scene = new THREE.Scene();
-    scene.environment = createStudioEnvironment(renderer);
+    scene.environment = light ?? createStudioEnvironment(renderer);
     scene.environmentIntensity = 0.8;
     addStudioLights(scene);
     scene.add(arthx.object);
@@ -35,6 +37,7 @@ export class Actor3D {
     camera.position.set(0, 0.6, 8.8);
     camera.lookAt(0, AIM, 0);
     camera.updateMatrixWorld();
+    arthx.warm = (piece) => this.#warm(piece);
     this.held = false;
     this.free = [0, 0];
     this.tilt = { now: 0, to: 0, v: 0 };
@@ -50,6 +53,15 @@ export class Actor3D {
     canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.run(false); this.onlost?.(); });
   }
 
+  /** Monta os programas de vídeo de um objeto antes de ele aparecer. Nunca falha, e nunca segura a roupa por muito tempo. */
+  async #warm(object) {
+    const { renderer, camera, scene } = this;
+    try {
+      if (renderer.extensions.has('KHR_parallel_shader_compile')) await Promise.race([renderer.compileAsync(object, camera, scene), new Promise((r) => { setTimeout(r, 4000); })]);
+      else renderer.compile(object, camera, scene);                 // sem montagem em paralelo, melhor travar um pouco agora do que ao vestir
+    } catch { /* o desenho monta o que faltar */ }
+  }
+
   /** Os figurinos também obedecem ao ajuste, mesmo depois de carregados. */
   setCalm(on) {
     this.arthx.reducedMotion = on;
@@ -61,7 +73,7 @@ export class Actor3D {
   async setOutfit(outfit, { instant = false, expression } = {}) {
     if (outfit) await this.arthx.wearOutfit(outfit, { instant, expression }); else this.arthx.undress({ instant, expression });
   }
-  /** Baixa e prepara as peças sem vestir. */
+  /** Baixa as peças e monta os programas de vídeo delas, sem vestir. Vestir depois é só desenhar. */
   prepare(outfit) { return this.arthx.preload(this.#items(outfit)); }
   has(outfit) { return !outfit || this.#items(outfit).every((id) => this.arthx.has(id)); }
   /** Clipe com que o figurino se apresenta, segundo o catálogo. */
@@ -92,7 +104,7 @@ export class Actor3D {
     this.side = side;
     this.renderer.setPixelRatio(1);
     this.renderer.setSize(side, side, false);
-    if (!this.running) this.draw(0);
+    this.draw(0);                                                 // mudar o tamanho apaga o canvas: desenha já, sem esperar o próximo quadro
   }
 
   run(on) {
