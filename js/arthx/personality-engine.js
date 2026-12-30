@@ -37,7 +37,7 @@ export const CONTEXTS = {
   'academia-fit': { personality: 'programador', outfit: 'developer', expression: 'concentrado' },
   estoque: { personality: 'programador', outfit: 'developer', expression: 'concentrado' },
   python: { personality: 'programador', outfit: 'developer', expression: 'concentrado' },
-  tecnologias: { personality: 'programador', outfit: 'developer', expression: 'concentrado', say: 'Escolha uma palavra.' },
+  tecnologias: { personality: 'programador', outfit: 'developer', expression: 'concentrado', say: 'Escolha uma tecnologia.' },
   formacao: { personality: 'estudante', outfit: 'student', expression: 'animado' },
   experiencia: { personality: 'executivo', outfit: 'executive', expression: 'serio' },
   'todas-experiencias': { personality: 'executivo', outfit: 'executive', expression: 'serio' },
@@ -49,8 +49,8 @@ export const CONTEXTS = {
 
 /** Duração (s) e descanso mínimo (s) de cada gesto espontâneo. */
 export const BEHAVIOURS = {
-  inclinar: { time: 1.6, rest: 8 },
-  'olhar-lado': { time: 1.8, rest: 6 },
+  inclinar: { time: 1.8, rest: 20 },
+  'olhar-lado': { time: 1.8, rest: 14 },
   piscadela: { time: 0.9, rest: 14 },
   concentrar: { time: 2.2, rest: 14 },
   surpresa: { time: 1.4, rest: 18 },
@@ -136,8 +136,8 @@ export class PersonalityEngine {
   start() { this.spontaneous = true; this.#schedule(); }
   stop() { this.spontaneous = false; this.cancelBehaviour(); this.clearTimer(this.#next); this.#next = null; }
 
-  /** Intervalo até o próximo gesto: de 5 a 14 s, menor em personalidades agitadas. */
-  interval() { return (5 + this.random() * 9) / PERSONALITIES[this.state.personality].energy; }
+  /** Intervalo até o próximo gesto: de 10 a 24 s, menor em personalidades agitadas. Entre um e outro, ele fica quieto. */
+  interval() { return (10 + this.random() * 14) / PERSONALITIES[this.state.personality].energy; }
 
   #schedule() {
     this.clearTimer(this.#next);

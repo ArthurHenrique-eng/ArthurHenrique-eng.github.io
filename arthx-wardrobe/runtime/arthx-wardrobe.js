@@ -157,6 +157,7 @@ export class ArthxWardrobe extends EventTarget {
     this.object = gltf.scene; this.object.name = 'ArthxScene';
     this.nodes = {}; this.object.traverse(o => { if (o.name) this.nodes[o.name] ??= o; });
     this.rig = { motion: this.nodes.Rig_Motion, look: this.nodes.Rig_Look, squash: this.nodes.Rig_Squash };
+    this.clipScale = this.rig.squash.scale.clone();               // escala que veio da animação, sem a mola
 
     this.mixer = new THREE.AnimationMixer(this.object);
     this.actions = {};
@@ -166,7 +167,7 @@ export class ArthxWardrobe extends EventTarget {
       this.actions.idle?.reset().play().crossFadeFrom(e.action, .25, false);
       this.dispatchEvent(new CustomEvent('clipend', { detail: e.action.getClip().name }));
     });
-    this.actions.idle?.play();
+    this.actions.idle?.setEffectiveWeight(REST).play();
     if (this.reducedMotion && this.actions.idle) this.actions.idle.timeScale = .35;
 
     this.faces = []; this.glints = [];
@@ -317,9 +318,12 @@ export class ArthxWardrobe extends EventTarget {
   // --------------------------------------------------------------- quadro
   update(dt) {
     dt = Math.min(dt, .1); this.time += dt;
-    const { motion, look, squash } = this.rig;
-    motion.position.set(0, 0, 0); motion.quaternion.identity(); squash.scale.set(1, 1, 1);
+    const { look, squash } = this.rig;
+    // O mixer só escreve no osso quando o valor muda. Zerar o osso antes, como era feito,
+    // fazia o corpo piscar entre a pose de repouso e a pose neutra: era o tremor.
+    squash.scale.copy(this.clipScale);
     this.mixer.update(dt);
+    this.clipScale.copy(squash.scale);
 
     const L = this.look;
     L.cx = damp(L.cx, L.x, 6, dt); L.cy = damp(L.cy, L.y, 6, dt);
@@ -434,5 +438,7 @@ export class ArthxWardrobe extends EventTarget {
   }
 }
 
+/** Parte da animação de repouso que aparece: só uma respiração, sem balançar o corpo. */
+const REST = .5;
 const Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), P = new THREE.Vector3(), E = new THREE.Euler();
 const AXIS = { x: new THREE.Vector3(1, 0, 0), y: new THREE.Vector3(0, 1, 0), z: new THREE.Vector3(0, 0, 1) };

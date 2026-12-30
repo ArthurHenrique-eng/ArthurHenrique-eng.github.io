@@ -34,6 +34,7 @@ export class Actor3D {
     camera.lookAt(0, AIM, 0);
     camera.updateMatrixWorld();
     this.held = false;
+    this.free = [0, 0];
     this.tilt = { now: 0, to: 0, v: 0 };
     this.level = 0;
     this.slow = 0;
@@ -69,9 +70,10 @@ export class Actor3D {
   gesture(name) { if (!this.motion.calm) this.arthx.play(name); }
   kick(v) { this.arthx.kick(v); }
   lean(a) { this.tilt.to = this.motion.calm ? 0 : a; }
-  look(x, y) { if (!this.held) this.arthx.lookAt(x, y); }
+  /** look é o ponteiro; hold é um alvo que manda nele até release(), quando o olho volta ao ponteiro. */
+  look(x, y) { this.free = [x, y]; if (!this.held) this.arthx.lookAt(x, y); }
   hold(x, y) { this.held = true; this.arthx.lookAt(x, y); }
-  release() { this.held = false; }
+  release() { this.held = false; this.arthx.lookAt(...this.free); }
 
   // --------------------------------------------------------------- laço
   resize(px) {
@@ -111,7 +113,7 @@ export class Actor3D {
 
   draw(dt) {
     const t = this.tilt;
-    t.v += (120 * (t.to - t.now) - 11 * t.v) * dt;
+    t.v += (90 * (t.to - t.now) - 17 * t.v) * dt;                 // quase sem balanço: inclina e assenta
     t.now += t.v * dt;
     this.arthx.object.rotation.z = t.now;
     this.arthx.update(dt);

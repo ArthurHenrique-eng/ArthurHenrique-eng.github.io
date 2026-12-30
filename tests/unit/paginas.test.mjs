@@ -54,3 +54,11 @@ test('os projetos principais vêm na ordem pedida e o Talentix fica à parte', (
 test('links externos novos abrem protegidos', () => {
   for (const p of PAGES) for (const [tag] of html[p].matchAll(/<a[^>]+target="_blank"[^>]*>/g)) assert.match(tag, /rel="noopener noreferrer"/, tag);
 });
+
+test('todo símbolo usado existe no arquivo de símbolos', () => {
+  const has = new Set([...read('assets/icons/sprite.svg').matchAll(/id="i-([\w-]+)"/g)].map(m => m[1]));
+  for (const page of PAGES) for (const [, id] of html[page].matchAll(/#i-([\w-]+)"/g)) assert.ok(has.has(id), `${page}: i-${id}`);
+  for (const file of ['island', 'radial', 'sections', 'presentation', 'tour']) {
+    for (const [, id] of read(`js/ui/${file}.js`).matchAll(/\bicon\('([\w-]+)'\)/g)) assert.ok(has.has(id), `${file}: i-${id}`);
+  }
+});

@@ -21,11 +21,24 @@
   --control: #797983;
   --text: #f2f2f4;
   --muted: #b0b0b8;
-  --point: #ffc83d;
 
+  /* Cor de destaque, escolhida pela pessoa. Só estas quatro linhas mudam por cor:
+     accent        preenchimento de botão e de item escolhido
+     accent-ink    texto em cima de accent
+     accent-text   a cor como texto, ícone e linha, clara o bastante para leitura
+     accent-hover  accent com o mouse em cima */
   --accent: #e1141f;
   --accent-ink: #fff;
-  --accent-text: #ff6a6e;
+  --accent-text: #ff5a60;
+  --accent-hover: #c70f19;
+  /* Derivadas: fundo tingido, contorno e anel de foco. */
+  --accent-soft: color-mix(in srgb, var(--accent) 17%, #161619);
+  --accent-line: color-mix(in srgb, var(--accent) 62%, #2d2d33);
+  --focus: var(--accent-text);
+
+  /* Voz do Arthx: o amarelo da identidade. Só no balão de fala e na visita guiada.
+     Não marca estado nenhum e não muda com a cor de destaque. */
+  --voice: #ffc83d;
 
   --spring: linear(0, 0.068, 0.234, 0.446, 0.664, 0.857, 1.008, 1.112, 1.169, 1.186, 1.175, 1.144, 1.105, 1.064, 1.028, 1, 0.98, 0.969, 0.965, 0.967, 0.973, 0.98, 0.988, 0.994, 1, 1.004, 1.006, 1.006, 1);
   --settle: linear(0, 0.077, 0.243, 0.432, 0.605, 0.748, 0.854, 0.929, 0.976, 1.003, 1.016, 1.021, 1.02, 1.017, 1.013, 1.009, 1.006, 1.004, 1.002, 1.001, 1, 1, 1);
@@ -35,37 +48,46 @@
   --t-rotulo: 0.875rem;
   --t-apoio: 0.9375rem;
   --t-controle: 1rem;
-  --t-destaque: 1.1875rem;
-  --t-item: 1.375rem;
-  --t-lead: clamp(1.125rem, 1.45vw, 1.375rem);
-  --t-frase: clamp(1.25rem, 2vw, 1.875rem);
-  --t-bloco: clamp(1.5rem, 2.8vw, 2.75rem);
-  --t-secao: clamp(2rem, 4.2vw, 4rem);
-  --t-projeto: clamp(2.5rem, 4.9vw, 5.25rem);
-  --t-titulo: clamp(min(2.75rem, 12.2vw), 7.6vw, 7rem);
+  --t-destaque: 1.125rem;
+  --t-item: 1.25rem;
+  --t-lead: clamp(1.0625rem, 1.3vw, 1.3125rem);
+  --t-frase: clamp(1.1875rem, 1.6vw, 1.625rem);
+  --t-bloco: clamp(1.375rem, 1.95vw, 2.125rem);
+  --t-secao: clamp(1.75rem, 2.9vw, 3.25rem);
+  --t-projeto: clamp(2rem, 3.5vw, 4.125rem);
+  --t-titulo: clamp(min(2.625rem, 11.8vw), 4.7vw, 5.5rem);
 
   --gutter: clamp(20px, 4.4vw, 72px);
-  --wide: 1560px;
+  --wide: clamp(1200px, 66vw, 1520px);
   --island-top: max(12px, env(safe-area-inset-top));
   --island-h: 56px;
   --clear: calc(var(--island-top) + var(--island-h) + 20px);
-  --gap-sec: clamp(120px, 17vw, 260px);
+  --gap-sec: clamp(104px, 9.6vw, 184px);
 }
 
 :root[data-accent="coral"] {
-  --accent: #ff7f6e;
+  --accent: #ff8a65;
   --accent-ink: #000;
-  --accent-text: #ff9a8c;
+  --accent-text: #ffa585;
+  --accent-hover: #ffa081;
 }
 :root[data-accent="amarelo"] {
   --accent: #ffc83d;
   --accent-ink: #000;
   --accent-text: #ffc83d;
+  --accent-hover: #ffd66e;
 }
 :root[data-accent="branco"] {
   --accent: #f2f2f4;
   --accent-ink: #000;
   --accent-text: #f2f2f4;
+  --accent-hover: #fff;
+}
+@media (min-width: 901px) {
+  :root {
+    --island-h: 52px;
+    --clear: calc(var(--island-top) + var(--island-h) + 18px);
+  }
 }
 
 *,
@@ -76,7 +98,7 @@
 
 html {
   background: var(--bg);
-  scrollbar-color: var(--control) #0b0b0c;
+  scrollbar-color: var(--accent-line) #0b0b0c;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
@@ -88,6 +110,12 @@ body {
   font-stretch: 100%;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
+}
+
+@media (min-width: 901px) {
+  body {
+    font-size: 1rem;
+  }
 }
 
 h1,
@@ -132,7 +160,7 @@ a {
   color: var(--accent-ink);
 }
 :focus-visible {
-  outline: 3px solid var(--point);
+  outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
 main:focus,
@@ -208,6 +236,9 @@ main:focus,
 }
 
 /* Botões */
+.btn .ic {
+  transition: transform 0.6s var(--spring);
+}
 .btn {
   display: inline-flex;
   align-items: center;
@@ -224,7 +255,8 @@ main:focus,
   text-align: center;
   transition:
     transform 0.6s var(--spring),
-    background-color 0.2s;
+    background-color 0.2s,
+    box-shadow 0.2s;
 }
 .btn--main {
   background: var(--accent);
@@ -244,14 +276,15 @@ main:focus,
     transform: scale(1.045, 0.97);
   }
   .btn--main:hover {
-    background: color-mix(in srgb, var(--accent) 88%, #fff);
+    background: var(--accent-hover);
+  }
+  .btn:hover .ic {
+    transform: translate(2px, -2px);
   }
   .btn--quiet:hover {
-    background: #3a3a42;
+    background: var(--accent-soft);
+    box-shadow: inset 0 0 0 1.5px var(--accent-line);
   }
-}
-:root[data-accent="vermelho"] .btn--main:hover {
-  background: #cc0f1a;
 }
 .btn:active {
   transform: scale(0.96, 1.05);

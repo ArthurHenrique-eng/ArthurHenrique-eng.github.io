@@ -4,7 +4,7 @@ import { $, $$, el, icon, modal, toast } from '../core/dom.js';
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const uses = (node, lang) => (node.dataset.langs ?? '').split(/\s+/).includes(lang);
 
-/** Escolher uma linguagem mostra a prova: projetos, cursos e horas. */
+/** Escolher uma tecnologia mostra a prova: projetos, cursos e horas. */
 export function initTech({ audio, motion, onProject, onCourse, onPick }) {
   const words = $$('.tech__word'), proof = $('#provas');
   if (!words.length || !proof) return;
@@ -12,61 +12,85 @@ export function initTech({ audio, motion, onProject, onCourse, onPick }) {
   const others = $$('[data-other]').map(n => ({ node: n, href: $('a', n).getAttribute('href'), name: $('.more__name', n).textContent.trim() }));
   const courses = $$('[data-course]').map(n => ({ node: n, name: $('.cert__name', n).textContent.trim(), hours: Number(n.dataset.hours) || 0 }));
 
+  const about = lang => ({ p: projects.filter(x => uses(x.node, lang)), o: others.filter(x => uses(x.node, lang)), c: courses.filter(x => uses(x.node, lang)) });
+  for (const w of words) {
+    const { p, o, c } = about(w.dataset.lang), total = p.length + o.length;
+    $('.tech__count', w).textContent = [total && plural(total, 'projeto', 'projetos'), c.length && plural(c.length, 'curso', 'cursos')].filter(Boolean).join(', ');
+  }
+
   const pick = (word, quiet) => {
     const lang = word.dataset.lang;
     for (const w of words) w.setAttribute('aria-pressed', String(w === word));
-    const p = projects.filter(x => uses(x.node, lang)), o = others.filter(x => uses(x.node, lang)), c = courses.filter(x => uses(x.node, lang));
+    const { p, o, c } = about(lang);
     const total = p.length + o.length, hours = c.reduce((s, x) => s + x.hours, 0);
     const parts = [total && plural(total, 'projeto', 'projetos'), c.length && plural(c.length, 'curso', 'cursos'), hours && `${hours} h de estudo`].filter(Boolean);
-    const block = (title, items) => items.length ? el('div', {}, el('h4', {}, title), el('ul', {}, items.map(i => el('li', {}, i)))) : null;
+    const block = (title, name, items) => items.length ? el('div', {}, el('h4', {}, icon(name), title), el('ul', {}, items.map(i => el('li', {}, i)))) : null;
     proof.replaceChildren(...[
-      el('h3', {}, `${word.textContent}: ${parts.join(', ')}`),
-      block('Projetos', [
+      el('h3', {}, `${$('.tech__name', word).textContent}: ${parts.join(', ')}`),
+      block('Projetos', 'projetos', [
         ...p.map(x => el('button', { type: 'button', on: { click: e => onProject(x.id, e.currentTarget) } }, x.name)),
         ...o.map(x => el('a', { href: x.href }, x.name)),
       ]),
-      block('Cursos', c.map(x => el('button', { type: 'button', on: { click: e => onCourse($('[data-certificate]', x.node), e.currentTarget) } }, x.name))),
+      block('Cursos', 'certificado', c.map(x => el('button', { type: 'button', on: { click: e => onCourse($('[data-certificate]', x.node), e.currentTarget) } }, x.name))),
     ].filter(Boolean));
     if (quiet) return;
     audio.play('toque');
     if (!motion.calm) motion.gsap.fromTo(proof, { scaleY: 0.94, scaleX: 1.02 }, { scaleX: 1, scaleY: 1, duration: 0.8, ease: 'arthx', transformOrigin: '50% 0', clearProps: 'transform' });
-    onPick?.(lang);
+    onPick?.(word, proof);
   };
   for (const w of words) w.addEventListener('click', () => pick(w));
   pick(words[0], true);
 }
 
 /** Janela do certificado. O LinkedIn só abre depois que a imagem carrega. */
-export function initCertificates({ audio }) {
+export function initCertificates({ audio, onClose }) {
   const buttons = $$('[data-certificate]');
   if (!buttons.length) return { open() {} };
-  const title = el('h2', { id: 'certTitulo' }), img = el('img', { alt: '', hidden: true }), wait = el('p', {}, 'Carregando certificado…');
-  const fail = el('p', { role: 'status', hidden: true }, 'Não foi possível carregar a imagem deste certificado.');
-  const note = el('p'), link = el('a', { class: 'btn btn--main', target: '_blank', rel: 'noopener noreferrer' }, 'Abrir no LinkedIn', icon('out'));
+  const title = el('h2', { id: 'certTitulo' }), meta = el('p');
+  const img = el('img', { alt: '' }), full = el('a', { class: 'cert-modal__img', target: '_blank', rel: 'noopener', 'aria-label': 'Ver a imagem em tamanho real', hidden: true }, img, el('span', { class: 'show__hint', 'aria-hidden': 'true' }, icon('zoom')));
+  const wait = el('div', { class: 'cert-modal__wait' }, icon('certificado'), el('p', {}, 'Carregando o certificado…'));
+  const again = el('button', { class: 'btn btn--quiet btn--small', type: 'button', on: { click: () => load() } }, icon('tentar'), 'Tentar de novo');
+  const fail = el('div', { class: 'cert-modal__fail', hidden: true }, icon('alerta'), el('p', { role: 'status' }, 'Não foi possível carregar a imagem deste certificado. Confira a sua conexão.'), again);
+  const note = el('p', { role: 'status' }), link = el('a', { class: 'btn btn--main', target: '_blank', rel: 'noopener noreferrer' });
   const dialog = el('dialog', { class: 'cert-modal', id: 'certificado', 'aria-labelledby': 'certTitulo' },
-    el('div', { class: 'cert-modal__top' }, title, el('button', { class: 'round', type: 'button', 'aria-label': 'Fechar certificado', on: { click: () => dialog.close() } }, icon('close'))),
-    el('div', { class: 'cert-modal__view' }, wait, img, fail),
+    el('div', { class: 'cert-modal__top' }, el('span', { class: 'cert__icon' }, icon('certificado')), el('div', {}, title, meta), el('button', { class: 'round', type: 'button', 'aria-label': 'Fechar certificado', on: { click: () => dialog.close() } }, icon('close'))),
+    el('div', { class: 'cert-modal__view' }, wait, full, fail),
     el('div', { class: 'cert-modal__foot' }, note, link));
   document.body.append(dialog);
-  const box = modal(dialog, { onClose: () => { img.removeAttribute('src'); audio.play('fechar'); } });
-  const lock = (on, text) => { link.setAttribute('aria-disabled', String(on)); link.tabIndex = on ? -1 : 0; note.textContent = text; };
-  const show = state => { wait.hidden = state !== 'wait'; img.hidden = state !== 'ok'; fail.hidden = state !== 'fail'; };
-  img.addEventListener('load', () => { show('ok'); lock(false, 'Certificado carregado. Agora você pode abrir a credencial no LinkedIn.'); });
-  img.addEventListener('error', () => { if (!img.getAttribute('src')) return; show('fail'); lock(true, 'A imagem não carregou, então o botão do LinkedIn continua bloqueado.'); });
-  link.addEventListener('click', e => { if (link.getAttribute('aria-disabled') === 'true') e.preventDefault(); });
-  dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
-  const open = (button, from = button) => {
-    const d = button.dataset;
-    title.textContent = d.title;
-    img.alt = `Certificado: ${d.title}`;
-    link.href = d.linkedin;
+  let row = null;
+  const box = modal(dialog, { onClose: () => { const last = row; last?.classList.remove('is-open'); row = null; img.removeAttribute('src'); audio.play('fechar'); if (last) onClose?.(last); } });
+  /** Fechado, o botão fica sem endereço: nem o teclado nem o botão do meio do mouse abrem. */
+  const lock = (on, text) => {
+    link.setAttribute('aria-disabled', String(on));
+    if (on) link.removeAttribute('href'); else link.href = row.dataset.linkedin;
+    link.replaceChildren(icon(on ? 'cadeado' : 'linkedin'), 'Abrir no LinkedIn');
+    note.textContent = text;
+  };
+  const show = state => { dialog.dataset.state = state; wait.hidden = state !== 'wait'; full.hidden = state !== 'ok'; fail.hidden = state !== 'fail'; };
+  const load = () => {
     show('wait');
-    lock(true, 'O LinkedIn é liberado depois que a imagem do certificado carregar.');
+    lock(true, 'A credencial no LinkedIn é liberada quando a imagem carregar.');
+    img.removeAttribute('src');
+    img.src = full.href = row.dataset.image;
+  };
+  img.addEventListener('load', () => { if (!row) return; show('ok'); lock(false, 'Certificado carregado. A credencial no LinkedIn já pode ser aberta.'); });
+  img.addEventListener('error', () => { if (!row || !img.getAttribute('src')) return; show('fail'); lock(true, 'Sem a imagem, o acesso ao LinkedIn continua bloqueado.'); });
+  dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
+  const text = (node, q) => $(q, node).textContent.trim();
+  const open = (button, from = button) => {
+    row = button;
+    row.classList.add('is-open');
+    title.textContent = button.dataset.title.replace(/, \d+ h$/, '');
+    meta.textContent = `${text(button, '.cert__by')}, ${text(button, '.cert__hours')}, ${button.closest('ul').previousElementSibling.firstChild.textContent.trim().toLowerCase()}`;
+    img.alt = `Certificado: ${button.dataset.title}`;
+    load();
     box.open(from);
     audio.play('abrir');
-    img.src = d.image;
   };
-  for (const b of buttons) b.addEventListener('click', () => open(b));
+  for (const b of buttons) {
+    b.setAttribute('aria-haspopup', 'dialog');
+    b.addEventListener('click', e => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); open(b); });
+  }
   return { open };
 }
 
@@ -81,7 +105,7 @@ export function initFilter({ audio, onChange }) {
     for (const b of buttons) b.setAttribute('aria-pressed', String(b === button));
     let n = 0;
     for (const t of tiles) { t.hidden = !!lang && !uses(t, lang); if (!t.hidden) n++; }
-    status.textContent = lang ? `${button.textContent}: ${plural(n, 'projeto', 'projetos')}` : plural(n, 'projeto', 'projetos');
+    status.textContent = lang ? `${button.textContent.trim()}: ${plural(n, 'projeto', 'projetos')}` : plural(n, 'projeto', 'projetos');
     audio.play('toque');
     onChange?.();
   };
