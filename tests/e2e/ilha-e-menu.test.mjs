@@ -56,6 +56,24 @@ test('o mini Arthx fica feliz com o mouse e pisca', async () => {
   await p.context().close();
 });
 
+test('em celular estreito nada sai da cápsula, qualquer que seja a parte da página', async () => {
+  for (const width of [320, 344, 360, 390]) {
+    const p = await site.open('index.html', { ...PHONE, viewport: { width, height: 640 } });
+    for (const id of ['certificados', 'talentix', 'briefing']) {
+      await p.evaluate((id) => site.nav.go(id), id); await settled(p); await p.waitForFunction(() => document.querySelector('.island').dataset.state === 'contexto'); await p.waitForTimeout(500);
+      const r = await p.evaluate(() => { const box = (q) => document.querySelector(q).getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(document.querySelector('.island__name')); return { inside: Math.round(box('.island__bar').right - box('#ilhaArthx').right), free: Math.round(box('#ilhaBusca').left - g.getBoundingClientRect().right), where: document.querySelector('#ilhaOnde').textContent }; });
+      assert.ok(r.inside >= 5 && r.free >= 0, `${width}px: ${JSON.stringify(r)}`);
+    }
+    await p.click('#ilhaMenu'); await p.waitForTimeout(700);
+    assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('.island__panel :is(label, button, a)')].filter((n) => n.checkVisibility()).flatMap((n) => {
+      const g = document.createRange(), b = n.getBoundingClientRect(); g.selectNodeContents([...n.childNodes].findLast((c) => c.textContent.trim()));
+      const rects = [...g.getClientRects()], track = n.matches('.toggle') ? n.querySelector('i').getBoundingClientRect() : null;
+      return rects.some((q) => q.left < b.left + 1 || q.right > b.right - 1) || (track && (track.width < 46 || rects[0].left < track.right + 5)) ? [n.textContent.trim()] : [];
+    })), [], `${width}px: o nome passa da borda do botão no painel, ou encosta na chave`);
+    await p.context().close();
+  }
+});
+
 // Decisão: são 21 destinos, os 19 de antes e as duas seções novas (IA no meu fluxo e Montar briefing).
 // O anel precisa de uns 1000px de largura para nenhum rótulo encostar na borda: tablet em pé usa o painel.
 const OPTIONS = 21;
@@ -80,6 +98,30 @@ for (const [w, h] of [[320, 568], [390, 664], [390, 844], [430, 932], [844, 390]
   });
 }
 
+for (const [w, h] of [[1024, 768], [1280, 640], [1292, 673], [1366, 633], [1366, 768], [1440, 900], [1920, 1080]]) {
+  test(`no centro do mapa, a dica e a fala não encostam em nada em ${w}x${h}`, async () => {
+    const p = await site.open('index.html', { viewport: { width: w, height: h } });
+    // Lê o texto do centro, linha por linha, e o que há em volta. Na fala conta o balão inteiro.
+    const touching = () => p.evaluate(() => {
+      const d = document.querySelector('.radial'), say = d.querySelector('.radial__say'), box = (n) => { const q = n.getBoundingClientRect(); return [q.left, q.top, q.right, q.bottom]; };
+      const letters = (t) => { const m = t.getScreenCTM(); return Array.from({ length: t.getNumberOfChars() }, (_, i) => { const e = t.getExtentOfChar(i), c = [[e.x, e.y], [e.x + e.width, e.y], [e.x, e.y + e.height], [e.x + e.width, e.y + e.height]], x = c.map(([x, y]) => m.a * x + m.c * y + m.e), y = c.map(([x, y]) => m.b * x + m.d * y + m.f); return [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)]; }); };
+      const disc = (n) => { const [x, y, X, Y] = box(n), R = (X - x) / 2; return Array.from({ length: 12 }, (_, i) => { const a = -R + (i * R) / 6, b = a + R / 6, half = Math.sqrt(R * R - Math.min(a * a, b * b, a * b < 0 ? 0 : Infinity)); return [x + R - half, y + R + a, x + R + half, y + R + b]; }); };   // o disco é redondo: em fatias
+      const lines = say.classList.contains('is-voice') ? [box(say)] : [...say.children].flatMap((n) => { const g = document.createRange(); g.selectNodeContents(n); return [...g.getClientRects()].map((q) => [q.left, q.top, q.right, q.bottom]); });
+      const around = [['.radial__curve', letters], ['.radial__disc', disc], ['.radial__label', (n) => [box(n)]], ['.radial__acts', (n) => [box(n)]]].flatMap(([q, read]) => [...d.querySelectorAll(q)].filter((n) => getComputedStyle(n).visibility === 'visible').map((n) => [n.textContent.trim() || n.closest('[data-id]')?.dataset.id || q, read(n)]));
+      const hit = (a, b) => Math.min(a[2], b[2]) > Math.max(a[0], b[0]) && Math.min(a[3], b[3]) > Math.max(a[1], b[1]);
+      const acts = box(d.querySelector('.radial__acts')), top = letters(d.querySelector('.radial__curve')).filter((q) => hit(q, acts)).length;
+      return { said: say.innerText.replace(/\s+/g, ' ').trim(), on: around.filter(([, list]) => list.some((q) => lines.some((l) => hit(l, q)))).map(([name]) => name), top };
+    });
+    await p.focus('#ilhaArthx'); await p.keyboard.press('Enter'); await p.waitForTimeout(1300);
+    const seen = [];
+    for (let i = 0; i < OPTIONS; i++) { seen.push(await touching()); await p.keyboard.press('ArrowRight'); }
+    for (let i = 0; i < 12; i++) { await p.click('.radial__poke'); seen.push(await touching()); }
+    assert.equal(new Set(seen.map((x) => x.said)).size >= OPTIONS + 8, true, 'leu as dicas e as falas');
+    assert.deepEqual(seen.filter((x) => x.on.length || x.top).map((x) => `${x.said} × ${x.on.join(', ')}${x.top ? ' e o botão de vestir' : ''}`), []);
+    await p.context().close();
+  });
+}
+
 test('teclado no menu radial: setas, Home, End, Esc e foco de volta', async () => {
   const p = await site.open();
   await p.focus('#ilhaArthx'); await p.keyboard.press('Enter');
@@ -95,6 +137,31 @@ test('teclado no menu radial: setas, Home, End, Esc e foco de volta', async () =
   await p.keyboard.press('Escape');
   await p.waitForFunction(() => !document.querySelector('.radial').open);
   assert.equal(await p.evaluate(() => document.activeElement.id), 'ilhaArthx');
+  await p.context().close();
+});
+
+test('Esc repetido fecha o mapa na hora, e ele volta inteiro na próxima vez', async () => {
+  const p = await site.open();
+  const parts = () => p.evaluate(() => [...document.querySelectorAll('.radial__orbit, .radial__track, .radial__curve, .radial__item, .radial__label, .radial__say, .radial__acts')].filter((n) => getComputedStyle(n).opacity !== '1').map((n) => n.getAttribute('class')));
+  await p.click('#ilhaArthx'); await p.waitForTimeout(1300);
+  assert.deepEqual(await parts(), [], 'na primeira vez aparece tudo');
+  // O navegador entrega o primeiro Esc ao site, que fecha com animação. No segundo, ele mesmo fecha a janela, no meio dela.
+  await p.keyboard.press('Escape'); await p.keyboard.press('Escape');
+  await p.waitForFunction(() => !document.querySelector('.radial').open);
+  assert.equal(await p.evaluate(() => document.activeElement.id), 'ilhaArthx');
+  await p.waitForTimeout(500);
+  await p.click('#ilhaArthx'); await p.waitForTimeout(1300);
+  assert.deepEqual(await parts(), [], 'na segunda vez também');
+  // Quem já escolheu um destino chega nele, mesmo que aperte Esc logo depois.
+  await p.click('.radial__item[data-id=contato]'); await p.keyboard.press('Escape'); await p.keyboard.press('Escape');
+  await p.waitForFunction(() => location.hash === '#contato' && !document.querySelector('.radial').open);
+  // Trocar pela busca com o mapa ainda se abrindo não deixa um arco pela metade.
+  await settled(p);
+  await p.click('#ilhaArthx'); await p.waitForTimeout(260); await p.keyboard.press('Control+k');
+  await p.waitForFunction(() => document.querySelector('.seek')?.open && !document.querySelector('.radial').open);
+  await p.waitForTimeout(100);
+  assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('.radial__arc')].map((n) => n.style.strokeDashoffset).filter(Boolean)), [], 'arcos inteiros');
+  assert.deepEqual(p.problems, []);
   await p.context().close();
 });
 

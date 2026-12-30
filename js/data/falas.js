@@ -68,7 +68,7 @@ export const TECH = {
 export const POKES = [
   { say: 'Opa! Isso faz cócegas.', gesture: 'feliz' },
   { say: 'Sou praticamente só barriga.', gesture: 'inclinar' },
-  { say: 'Está testando? Gosto de quem testa.', gesture: 'concordar' },
+  { say: 'Testando? Gosto de quem testa.', gesture: 'concordar' },
   { say: 'Assim eu fico vermelho. Mais ainda.', gesture: 'vergonha' },
   { say: 'Já são {n}. Estou contando.', gesture: 'surpresa' },
   { say: 'Se é carinho, pode continuar.', gesture: 'piscadela' },
