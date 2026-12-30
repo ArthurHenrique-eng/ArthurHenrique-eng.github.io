@@ -7,7 +7,7 @@ import { TOTAL } from '../../js/data/certificados.js';
 import { GROUPS, LEVELS, TECHS, TOOLS, proof, summary } from '../../js/data/tecnologias.js';
 import { DEFAULT_ACTS, PATHS } from '../../js/data/caminhos.js';
 import { AUDIT, FLOW, IN_PROJECTS, LOCKS, PROMPT, REASON } from '../../js/data/ia.js';
-import { PITCH, VCARD_FILE, listed } from '../../js/data/resumo.js';
+import { PITCH, VCARD_FILE, capital, listed } from '../../js/data/resumo.js';
 import { forIntent, mail, whatsapp } from '../../js/data/mensagens.js';
 import { TERMS, TYPES } from '../../js/data/briefing.js';
 import { FAQ } from '../../js/data/respostas.js';
@@ -217,7 +217,7 @@ const briefing = (k) => `      <section class="sec order" id="briefing" data-hos
           <div class="order__card" id="montador">
             <h3>O que ajuda na primeira conversa</h3>
             <ul class="order__plain">
-              <li><b>Tipo de projeto.</b> ${listed(TYPES.slice(0, 6).map((t) => t.label.replace(/^(Site|Landing|Sistema|Manutenção)/, (w) => w.toLowerCase())))}.</li>
+              <li><b>Tipo de projeto.</b> ${capital(listed(TYPES.slice(0, 6).map((t) => t.label.replace(/^(Site|Landing|Sistema|Manutenção)/, (w) => w.toLowerCase()))))}.</li>
               <li><b>Objetivo.</b> O que precisa ser resolvido e quem vai usar.</li>
               <li><b>Funcionalidades.</b> O que não pode faltar na primeira versão.</li>
               <li><b>Prazo e investimento.</b> Se ainda não souber, tudo bem.</li>

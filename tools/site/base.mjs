@@ -1,6 +1,7 @@
 // Peças comuns a todas as páginas: topo do HTML, cápsula, rodapé e os pequenos ajudantes de marcação.
 import { createHash } from 'node:crypto';
-import { readdirSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
+import { posix } from 'node:path';
 import { CHANNELS, PERSON, SITE } from '../../js/data/pessoa.js';
 import { destination, hrefFor } from '../../js/data/destinos.js';
 
@@ -9,10 +10,20 @@ export const esc = (text) => String(text).replace(/&/g, '&amp;').replace(/</g, '
 const hash = (text) => `'sha256-${createHash('sha256').update(text).digest('base64')}'`;
 
 /** Só entram na tela quando alguém pede: ficam no mapa de módulos, sem pré-carga. */
-const LAZY = [/^js\/arthx\/actor-3d/, /^js\/demos\//, /^js\/ui\/(assistant|briefing|palette|provador|shortcuts|flow|certificates|ambient)\.js$/, /^js\/curriculo\.js$/, /^js\/data\/(briefing|respostas|ia|figurinos|visita|percurso)\.js$/];
+const LAZY = /^js\/(arthx\/actor-3d|demos\/)/;
 
-const walk = (dir) => readdirSync(new URL(dir, ROOT), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${dir}${e.name}/`) : e.name.endsWith('.js') ? [`${dir}${e.name}`] : []));
-export const MODULES = walk('js/').filter((f) => f !== 'js/main.js').sort();
+/** Todo arquivo de js/ a que se chega seguindo as importações a partir de um deles. Arquivo que ninguém importa fica de fora. */
+export function reach(start) {
+  const seen = new Set(), queue = [start];
+  while (queue.length) {
+    const file = queue.pop();
+    if (seen.has(file) || !file.startsWith('js/')) continue;
+    seen.add(file);
+    for (const [, to] of readFileSync(new URL(file, ROOT), 'utf8').matchAll(/(?:from |import |import\()'(\.[^']+)'/g)) queue.push(posix.join(posix.dirname(file), to));
+  }
+  return [...seen].filter((f) => f !== start).sort();
+}
+export const MODULES = reach('js/main.js');
 const WARDROBE = ['arthx-wardrobe/runtime/arthx-wardrobe.js', 'arthx-wardrobe/runtime/studio.js'];
 
 /** Roda antes da primeira pintura: cor, movimento e caminho escolhidos em outra visita ou página. */
@@ -140,7 +151,7 @@ export function page(version, { file, id, head, main, data = null, extra = '' })
     <script defer src="vendor/gsap/gsap.min.js"></script>
     <script defer src="vendor/gsap/ScrollTrigger.min.js"></script>
     <script type="module" src="js/main.js${k.v}"></script>
-    ${MODULES.filter((f) => !LAZY.some((rule) => rule.test(f))).map((f) => `<link rel="modulepreload" href="${f}${k.v}" />`).join('\n    ')}${data ? `\n    <script type="application/ld+json">${JSON.stringify(data)}</script>` : ''}
+    ${MODULES.filter((f) => !LAZY.test(f)).map((f) => `<link rel="modulepreload" href="${f}${k.v}" />`).join('\n    ')}${data ? `\n    <script type="application/ld+json">${JSON.stringify(data)}</script>` : ''}
   </head>
   <body data-page="${id}">
     <a class="skip" href="#conteudo">Pular para o conteúdo</a>

@@ -217,6 +217,7 @@ export class ArthxController {
   // --------------------------------------------------------------- fala
   /** Fala agora. No ar, guarda a frase para o pouso. */
   say(text, seconds = 3.4) {
+    if (!text) return;
     if (this.flight) { this.waiting = [text, seconds]; return; }
     const b = this.bubble;
     clearTimeout(this.talk);

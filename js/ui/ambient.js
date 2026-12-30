@@ -61,9 +61,9 @@ export function sharing(id, page = 'inicio') {
 
 /** Um botão discreto ao lado de cada título de seção e no pé de cada projeto. */
 export function initShare({ page, menu }) {
-  for (const head of $$('main .sec__head, main .deck__head')) {
-    const id = head.closest('[id]')?.id, title = $('.title', head);
-    if (!id || !title || !destination(id)) continue;
+  for (const title of $$('main .title')) {
+    const id = title.closest('[data-section]')?.dataset.section ?? title.closest('section[id]')?.id;
+    if (!id || !destination(id)) continue;
     title.after(el('button', { class: 'round round--small linkto', type: 'button', 'aria-label': `Compartilhar: ${title.textContent.trim()}`, on: { click: (e) => menu.open(sharing(id, page), e.currentTarget) } }, icon('link')));
   }
   for (const card of $$('main [data-project]')) {

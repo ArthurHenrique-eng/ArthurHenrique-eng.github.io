@@ -2,7 +2,7 @@
 <html lang="pt-BR" data-accent="vermelho">
   <head>
     <meta charset="UTF-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-nFxNCY2DjhFxwSnp7058dI5r3E4jS4ouDMY5+7bbuec=' 'sha256-jEUOcC/9IQI0pR1/j8Y3lfpNAWJpKaGwWLO6Jmhh6U8='; style-src 'self' 'sha256-Ngvvth3plOsBTn7B8lkGqas66JJgMv74SWTaougjSJk='; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-nFxNCY2DjhFxwSnp7058dI5r3E4jS4ouDMY5+7bbuec=' 'sha256-AOwG298NzL2vzi+MK9CxfXr5j5p2IALF1dgn3Jhs9JE='; style-src 'self' 'sha256-Ngvvth3plOsBTn7B8lkGqas66JJgMv74SWTaougjSJk='; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="theme-color" content="#000000" />
@@ -29,16 +29,20 @@
         "./js/arthx/animation-manager.js": "./js/arthx/animation-manager.js?v=20261230-2",
         "./js/arthx/controller.js": "./js/arthx/controller.js?v=20261230-2",
         "./js/arthx/personality-engine.js": "./js/arthx/personality-engine.js?v=20261230-2",
+        "./js/arthx/poke.js": "./js/arthx/poke.js?v=20261230-2",
         "./js/arthx/scroll-story.js": "./js/arthx/scroll-story.js?v=20261230-2",
         "./js/arthx/wardrobe-manager.js": "./js/arthx/wardrobe-manager.js?v=20261230-2",
         "./js/core/audio.js": "./js/core/audio.js?v=20261230-2",
+        "./js/core/boot.js": "./js/core/boot.js?v=20261230-2",
         "./js/core/bus.js": "./js/core/bus.js?v=20261230-2",
         "./js/core/dom.js": "./js/core/dom.js?v=20261230-2",
+        "./js/core/find.js": "./js/core/find.js?v=20261230-2",
         "./js/core/motion.js": "./js/core/motion.js?v=20261230-2",
         "./js/core/navigation.js": "./js/core/navigation.js?v=20261230-2",
         "./js/core/preferences.js": "./js/core/preferences.js?v=20261230-2",
+        "./js/core/share.js": "./js/core/share.js?v=20261230-2",
         "./js/core/theme.js": "./js/core/theme.js?v=20261230-2",
-        "./js/curriculo.js": "./js/curriculo.js?v=20261230-2",
+        "./js/core/visit.js": "./js/core/visit.js?v=20261230-2",
         "./js/data/briefing.js": "./js/data/briefing.js?v=20261230-2",
         "./js/data/caminhos.js": "./js/data/caminhos.js?v=20261230-2",
         "./js/data/certificados.js": "./js/data/certificados.js?v=20261230-2",
@@ -47,18 +51,34 @@
         "./js/data/figurinos.js": "./js/data/figurinos.js?v=20261230-2",
         "./js/data/ia.js": "./js/data/ia.js?v=20261230-2",
         "./js/data/mensagens.js": "./js/data/mensagens.js?v=20261230-2",
-        "./js/data/percurso.js": "./js/data/percurso.js?v=20261230-2",
         "./js/data/pessoa.js": "./js/data/pessoa.js?v=20261230-2",
         "./js/data/projetos.js": "./js/data/projetos.js?v=20261230-2",
         "./js/data/respostas.js": "./js/data/respostas.js?v=20261230-2",
         "./js/data/resumo.js": "./js/data/resumo.js?v=20261230-2",
         "./js/data/tecnologias.js": "./js/data/tecnologias.js?v=20261230-2",
         "./js/data/visita.js": "./js/data/visita.js?v=20261230-2",
+        "./js/demos/churrasco.js": "./js/demos/churrasco.js?v=20261230-2",
+        "./js/demos/human3d.js": "./js/demos/human3d.js?v=20261230-2",
+        "./js/demos/talentix.js": "./js/demos/talentix.js?v=20261230-2",
+        "./js/demos/tri.js": "./js/demos/tri.js?v=20261230-2",
+        "./js/ui/acts.js": "./js/ui/acts.js?v=20261230-2",
+        "./js/ui/ambient.js": "./js/ui/ambient.js?v=20261230-2",
+        "./js/ui/assistant.js": "./js/ui/assistant.js?v=20261230-2",
+        "./js/ui/cases.js": "./js/ui/cases.js?v=20261230-2",
+        "./js/ui/certificates.js": "./js/ui/certificates.js?v=20261230-2",
+        "./js/ui/contact.js": "./js/ui/contact.js?v=20261230-2",
+        "./js/ui/dressing.js": "./js/ui/dressing.js?v=20261230-2",
+        "./js/ui/fields.js": "./js/ui/fields.js?v=20261230-2",
+        "./js/ui/flow.js": "./js/ui/flow.js?v=20261230-2",
+        "./js/ui/hero.js": "./js/ui/hero.js?v=20261230-2",
         "./js/ui/island.js": "./js/ui/island.js?v=20261230-2",
+        "./js/ui/orbit.js": "./js/ui/orbit.js?v=20261230-2",
+        "./js/ui/order.js": "./js/ui/order.js?v=20261230-2",
+        "./js/ui/palette.js": "./js/ui/palette.js?v=20261230-2",
         "./js/ui/presentation.js": "./js/ui/presentation.js?v=20261230-2",
+        "./js/ui/projects.js": "./js/ui/projects.js?v=20261230-2",
         "./js/ui/radial.js": "./js/ui/radial.js?v=20261230-2",
-        "./js/ui/ring.js": "./js/ui/ring.js?v=20261230-2",
-        "./js/ui/sections.js": "./js/ui/sections.js?v=20261230-2",
+        "./js/ui/tech.js": "./js/ui/tech.js?v=20261230-2",
         "./js/ui/tour.js": "./js/ui/tour.js?v=20261230-2",
         "./arthx-wardrobe/runtime/arthx-wardrobe.js": "./arthx-wardrobe/runtime/arthx-wardrobe.js?v=20261230-2",
         "./arthx-wardrobe/runtime/studio.js": "./arthx-wardrobe/runtime/studio.js?v=20261230-2"
@@ -99,29 +119,52 @@
     <link rel="modulepreload" href="js/arthx/animation-manager.js?v=20261230-2" />
     <link rel="modulepreload" href="js/arthx/controller.js?v=20261230-2" />
     <link rel="modulepreload" href="js/arthx/personality-engine.js?v=20261230-2" />
+    <link rel="modulepreload" href="js/arthx/poke.js?v=20261230-2" />
     <link rel="modulepreload" href="js/arthx/scroll-story.js?v=20261230-2" />
     <link rel="modulepreload" href="js/arthx/wardrobe-manager.js?v=20261230-2" />
     <link rel="modulepreload" href="js/core/audio.js?v=20261230-2" />
+    <link rel="modulepreload" href="js/core/boot.js?v=20261230-2" />
     <link rel="modulepreload" href="js/core/bus.js?v=20261230-2" />
     <link rel="modulepreload" href="js/core/dom.js?v=20261230-2" />
+    <link rel="modulepreload" href="js/core/find.js?v=20261230-2" />
     <link rel="modulepreload" href="js/core/motion.js?v=20261230-2" />
     <link rel="modulepreload" href="js/core/navigation.js?v=20261230-2" />
     <link rel="modulepreload" href="js/core/preferences.js?v=20261230-2" />
+    <link rel="modulepreload" href="js/core/share.js?v=20261230-2" />
     <link rel="modulepreload" href="js/core/theme.js?v=20261230-2" />
+    <link rel="modulepreload" href="js/core/visit.js?v=20261230-2" />
+    <link rel="modulepreload" href="js/data/briefing.js?v=20261230-2" />
     <link rel="modulepreload" href="js/data/caminhos.js?v=20261230-2" />
     <link rel="modulepreload" href="js/data/certificados.js?v=20261230-2" />
     <link rel="modulepreload" href="js/data/destinos.js?v=20261230-2" />
     <link rel="modulepreload" href="js/data/falas.js?v=20261230-2" />
+    <link rel="modulepreload" href="js/data/figurinos.js?v=20261230-2" />
+    <link rel="modulepreload" href="js/data/ia.js?v=20261230-2" />
     <link rel="modulepreload" href="js/data/mensagens.js?v=20261230-2" />
     <link rel="modulepreload" href="js/data/pessoa.js?v=20261230-2" />
     <link rel="modulepreload" href="js/data/projetos.js?v=20261230-2" />
+    <link rel="modulepreload" href="js/data/respostas.js?v=20261230-2" />
     <link rel="modulepreload" href="js/data/resumo.js?v=20261230-2" />
     <link rel="modulepreload" href="js/data/tecnologias.js?v=20261230-2" />
+    <link rel="modulepreload" href="js/data/visita.js?v=20261230-2" />
+    <link rel="modulepreload" href="js/ui/acts.js?v=20261230-2" />
+    <link rel="modulepreload" href="js/ui/ambient.js?v=20261230-2" />
+    <link rel="modulepreload" href="js/ui/assistant.js?v=20261230-2" />
+    <link rel="modulepreload" href="js/ui/cases.js?v=20261230-2" />
+    <link rel="modulepreload" href="js/ui/certificates.js?v=20261230-2" />
+    <link rel="modulepreload" href="js/ui/contact.js?v=20261230-2" />
+    <link rel="modulepreload" href="js/ui/dressing.js?v=20261230-2" />
+    <link rel="modulepreload" href="js/ui/fields.js?v=20261230-2" />
+    <link rel="modulepreload" href="js/ui/flow.js?v=20261230-2" />
+    <link rel="modulepreload" href="js/ui/hero.js?v=20261230-2" />
     <link rel="modulepreload" href="js/ui/island.js?v=20261230-2" />
+    <link rel="modulepreload" href="js/ui/orbit.js?v=20261230-2" />
+    <link rel="modulepreload" href="js/ui/order.js?v=20261230-2" />
+    <link rel="modulepreload" href="js/ui/palette.js?v=20261230-2" />
     <link rel="modulepreload" href="js/ui/presentation.js?v=20261230-2" />
+    <link rel="modulepreload" href="js/ui/projects.js?v=20261230-2" />
     <link rel="modulepreload" href="js/ui/radial.js?v=20261230-2" />
-    <link rel="modulepreload" href="js/ui/ring.js?v=20261230-2" />
-    <link rel="modulepreload" href="js/ui/sections.js?v=20261230-2" />
+    <link rel="modulepreload" href="js/ui/tech.js?v=20261230-2" />
     <link rel="modulepreload" href="js/ui/tour.js?v=20261230-2" />
   </head>
   <body data-page="experiencias">
