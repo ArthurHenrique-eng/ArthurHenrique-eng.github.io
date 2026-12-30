@@ -1,0 +1,59 @@
+// Cartões dos projetos principais: a demonstração dentro do cartão, o pulo entre "testar" e "ver a tela"
+// e a pilha que para no topo. A demonstração só é baixada quando o cartão está perto.
+import { $, $$, el } from '../core/dom.js';
+import { choices } from './fields.js';
+import { project } from '../data/projetos.js';
+
+const DEMOS = {
+  human3d: () => import('../demos/human3d.js'),
+  churrasco: () => import('../demos/churrasco.js'),
+  tri: () => import('../demos/tri.js'),
+  talentix: () => import('../demos/talentix.js'),
+};
+/** Distância, em alturas de tela, em que a demonstração começa a ser baixada. */
+const AHEAD = 1.2;
+
+export function initCases({ audio, motion, arthx, animation, onError, onLayout }) {
+  const cards = $$('.deck > .card, .deck .card');
+  const live = new Map();
+  if (!cards.length) return { live, fit() {}, async show() {} };
+
+  // ------------------------------------------------------------- pilha
+  /** Cada cartão sabe a própria altura: se for mais alto que a tela, para com o pé à vista, não com o topo. */
+  const fit = () => { for (const c of cards) c.style.setProperty('--h', `${c.offsetHeight}px`); };
+  if (window.ResizeObserver) { const seen = new ResizeObserver(() => { fit(); clearTimeout(fit.t); fit.t = setTimeout(() => onLayout?.(), 180); }); for (const c of cards) seen.observe(c); }
+  fit();
+
+  // ----------------------------------------------------- demonstrações
+  async function show(view) {
+    if (live.has(view)) return live.get(view);
+    const card = view.closest('[data-project]'), one = project(card.dataset.project), name = view.dataset.view;
+    const task = (async () => {
+      const { mount } = await DEMOS[name]();
+      const stage = el('div', { class: `demo demo--${name}`, role: 'group', 'aria-label': `Demonstração: ${one.name}` });
+      const demo = mount(stage, { audio, motion, arthx, animation });
+      const screen = $('.view__screen', view);
+      const pick = (id, sound = true) => {
+        view.dataset.show = id;
+        stage.hidden = id !== 'demo';
+        screen.hidden = id === 'demo';
+        if (sound) audio.play('toque');
+      };
+      const tabs = choices('O que ver neste cartão', [{ id: 'demo', label: 'Testar aqui' }, { id: 'tela', label: 'Ver a tela' }], { value: 'demo', hidden: true, onPick: pick });
+      tabs.classList.add('view__switch');
+      view.before(tabs);
+      view.append(stage);
+      pick('demo', false);
+      return { ...demo, demo, pick, stage };
+    })();
+    live.set(view, task);
+    try { const ready = await task; live.set(view, ready); fit(); onLayout?.(); return ready; }
+    catch (error) { live.delete(view); onError?.(`demo ${name}`, error); return null; }   // a captura do sistema continua no lugar
+  }
+  const views = $$('.view[data-view]');
+  if (window.IntersectionObserver) {
+    const seen = new IntersectionObserver((entries) => { for (const e of entries) if (e.isIntersecting) { seen.unobserve(e.target); show(e.target); } }, { rootMargin: `${AHEAD * 100}% 0px` });
+    for (const v of views) seen.observe(v);
+  } else for (const v of views) show(v);
+  return { live, fit, show: (id) => show($(`[data-project="${id}"] .view`)) };
+}
