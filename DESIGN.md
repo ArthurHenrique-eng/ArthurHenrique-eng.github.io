@@ -273,6 +273,8 @@ Tudo nasce da bola e da cápsula: pílulas nos controles, 28 px na ilha, até 44
 
 **Falas.** Uma por parte, uma vez por visita. Na página de projetos ele fala só na chegada, para não repetir nove vezes. Mudam com o caminho, a tecnologia e a cor escolhida.
 
+**O centro nunca fica vazio.** O Arthx da abertura chega em três tempos: uma versão de 96 px dentro do CSS, a imagem e o 3D. Cada um entra no lugar do anterior sem deixar um quadro sem ele, também em aparelho lento.
+
 **Uma cena por seção.** Cada parte tem um momento próprio, e só um. O único que toca sozinho é a abertura, uma vez por sessão. O resto responde à rolagem ou à pessoa. Comemoração só ao concluir o briefing, copiar o contato e achar uma surpresa.
 
 **Movimento reduzido.** Pedido pelo sistema ou pelo botão Animações, vale também no CSS puro. Os elementos trocam de lugar na hora, nenhum gesto acontece sozinho e nada de 3D é baixado até a pessoa ligar. A escolha da pessoa vale mais que a do sistema na próxima visita.
