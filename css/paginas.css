@@ -719,7 +719,7 @@ main {
   }
 }
 /* A fala fica ao lado dele, e não por cima: ali fica a borda do cartão ou o fim da parte anterior. */
-:is(.about, .card, .study, .tech) .stage .say {
+:is(.about, .card, .study, .tech, .faq) .stage .say {
   left: 80%;
   bottom: auto;
   top: 48%;
@@ -728,10 +728,10 @@ main {
   transform: translate(-14px, -50%) scale(0.6);
   transform-origin: 0 50%;
 }
-:is(.about, .card, .study, .tech) .stage .say.is-on {
+:is(.about, .card, .study, .tech, .faq) .stage .say.is-on {
   transform: translate(0, -50%);
 }
-:is(.about, .card, .study, .tech) .stage .say::after {
+:is(.about, .card, .study, .tech, .faq) .stage .say::after {
   left: -8px;
   top: calc(50% - 7px);
   width: 9px;
@@ -739,7 +739,7 @@ main {
   margin: 0;
   clip-path: polygon(100% 0, 100% 100%, 0 50%);
 }
-:is(.about, .study, .tech) .stage .say {
+:is(.about, .study, .tech, .faq) .stage .say {
   max-width: min(13.5rem, 100vw - 2 * var(--gutter) - 12.5rem);   /* ali ele é maior */
 }
 /* Notebook baixo: aperta as folgas, e o cartão inteiro cabe debaixo da cápsula. */

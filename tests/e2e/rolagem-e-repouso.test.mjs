@@ -66,7 +66,7 @@ test('descer e subir a página: ele passa por todas as seções, em ordem, sem e
   };
   await p.mouse.move(1420, 500);
   await roll(130);
-  const down = await p.evaluate(() => window.path.splice(0)), order = ['sobre', 'human3d', 'churrasplan', 'enemtri', 'talentix', 'ia', 'tecnologias', 'formacao', 'experiencia', 'briefing', 'contato'];
+  const down = await p.evaluate(() => window.path.splice(0)), order = ['sobre', 'human3d', 'churrasplan', 'enemtri', 'talentix', 'ia', 'tecnologias', 'formacao', 'experiencia', 'briefing', 'contato', 'duvidas'];
   assert.deepEqual(down, order);
   await roll(-130);
   assert.deepEqual(await p.evaluate(() => window.path), [...order.slice(0, -1).reverse(), 'inicio']);
@@ -112,9 +112,9 @@ test('rolagem muito rápida: ele espera a pessoa parar, em vez de pular em cada 
   const p = await site.open();
   await p.evaluate(() => { window.hops = 0; const go = site.arthx.hop.bind(site.arthx); site.arthx.hop = (...a) => { window.hops++; return go(...a); }; });
   await p.evaluate(() => new Promise(done => { const end = document.documentElement.scrollHeight - innerHeight; const go = () => { scrollBy({ top: 420, behavior: 'instant' }); if (scrollY < end - 2) requestAnimationFrame(go); else done(); }; go(); }));
-  await p.waitForFunction(() => site.arthx.host === 'contato' && !site.arthx.flight);
+  await p.waitForFunction(() => site.arthx.host === 'duvidas' && !site.arthx.flight);
   assert.ok(await p.evaluate(() => window.hops) <= 2, `${await p.evaluate(() => window.hops)} pulos`);
-  assert.equal(await p.evaluate(() => site.engine.state.context), 'contato');
+  assert.equal(await p.evaluate(() => site.engine.state.context), 'duvidas');
   await p.context().close();
 });
 
