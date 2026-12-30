@@ -10,7 +10,7 @@ export function choices(legend, items, { value = '', onPick, hidden = false, nam
   const box = el('fieldset', { class: 'choice' }, el('legend', { class: hidden ? 'sr' : 'choice__name' }, legend),
     el('div', { class: 'choice__row' }, items.map((item) => el('label', { class: 'choice__one' },
       el('input', { type: 'radio', name, value: item.id, checked: item.id === value, on: { change: () => onPick(item.id) } }),
-      el('span', {}, item.icon ? icon(item.icon) : null, item.label)))));
+      el('span', {}, item.icon ? icon(item.icon) : null, item.label, item.count === undefined ? null : el('small', {}, item.count))))));
   box.pick = (id) => { const input = $(`input[value="${id}"]`, box); if (input) input.checked = true; };
   return box;
 }

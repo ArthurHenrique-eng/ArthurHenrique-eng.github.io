@@ -8,7 +8,7 @@ import { forIntent, forProject, whatsapp } from '../data/mensagens.js';
 export function lastCall(one, path) {
   const live = one.live && { url: one.live.url, label: one.live.action };
   const code = one.code && { url: one.code, label: 'Ver o código' };
-  const similar = { url: whatsapp(forProject(one)), label: 'Quero algo parecido' };
+  const similar = { url: whatsapp(forProject(one).message), label: 'Quero algo parecido' };
   const plan = { go: 'briefing', label: 'Montar o briefing' };
   const talk = { url: whatsapp(forIntent('estagio').message), label: 'Falar de vaga' };
   const order = { recrutador: [code, live, talk], projeto: [similar, plan, live] }[path] ?? [live, code, similar];
