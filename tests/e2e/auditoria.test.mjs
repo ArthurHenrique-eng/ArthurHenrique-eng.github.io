@@ -269,16 +269,18 @@ test('16. a abertura nunca mostra um centro vazio nem um círculo vazio na cáps
   const p = await site.open('404.html', { ...DESKTOP, js: false }), context = await p.context().browser().newContext({ ...DESKTOP }), page = await context.newPage();
   await p.context().close();
   await page.route('**/vendor/three/**', r => r.abort());
+  await page.route('**/js/ui/radial.js*', async r => { await new Promise(go => setTimeout(go, 900)); await r.continue(); });   // aparelho lento: o site leva quase um segundo a mais para subir
   await page.addInitScript(() => {
     window.frames16 = [];
     const look = () => {
       const img = document.querySelector('#arthxInicial'), mini = document.querySelector('.mini');
+      if (!img && window.frames16.length) window.frames16.push({ t: performance.now(), size: 0, o: 0, mid: 0, done: true, mini: true });   // saiu da página: o centro está vazio
       if (img) { const r = img.getBoundingClientRect(), t = performance.now(); let o = 1; for (let e = img; e; e = e.parentElement) o *= Number(getComputedStyle(e).opacity); window.frames16.push({ t, size: r.width, o, mid: r.top + r.height / 2, done: img.complete && img.naturalWidth > 0, mini: !mini || !mini.getClientRects().length || getComputedStyle(mini).backgroundImage !== 'none' }); }
-      if (performance.now() < 3500) requestAnimationFrame(look);
+      if (performance.now() < 4500) requestAnimationFrame(look);
     };
     requestAnimationFrame(look);
   });
-  await page.goto(`${site.base}index.html`); await page.waitForTimeout(3600);
+  await page.goto(`${site.base}index.html`); await page.waitForTimeout(4600);
   const frames = await page.evaluate(() => window.frames16), drawn = frames.filter(f => f.done);
   assert.ok(frames.length > 20);
   const empty = drawn.filter(f => f.o < 0.5 || f.size < 60 || f.mid < 0 || f.mid > 900);
