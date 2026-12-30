@@ -91,14 +91,24 @@ main {
   /* "Barbosa" mede 4,41em e "Arthur", 3,32em nesta largura de letra */
   --word: min((min(100vw, 1760px) - 2 * var(--gutter) - 18px) / 11.1, 17svh);
   --ball: calc(var(--word) * 2.14);
+  /* Do nome até a cápsula cabem a bola, o que ele tiver na cabeça e uma linha de fala. */
+  --voz: min(calc(var(--word) * 1.32 + 28px), 26svh);
+  --pe: clamp(64px, 12svh, 140px);   /* do nome ao pé */
+  --acoes: 182px;                    /* a pílula e duas fileiras de chamadas */
   position: relative;
-  display: grid;
-  align-content: center;
-  row-gap: clamp(64px, 12svh, 140px);
+  display: flex;
+  flex-direction: column;
   min-height: max(100svh, 620px);
   width: min(100% - 2 * var(--gutter), 1760px);
   margin: 0 auto;
   padding: var(--clear) 0 max(40px, env(safe-area-inset-bottom));
+}
+/* O conjunto fica no meio da janela, e nunca mais perto da cápsula do que a fala precisa. A conta só usa
+   a janela: se as chamadas de um caminho ocuparem mais fileiras, elas crescem para baixo e o nome não anda. */
+.hero::before {
+  content: "";
+  flex: none;
+  height: max(var(--voz), (100svh - var(--clear) - 40px - var(--word) * 0.9 - var(--pe) - var(--acoes)) / 2);
 }
 .hero__stage {
   position: relative;
@@ -140,11 +150,16 @@ main {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   column-gap: calc(var(--word) * 2.16);
   align-items: start;
+  margin-top: var(--pe);
 }
-.hero__lede {
+.hero__intro {
+  display: grid;
+  gap: 16px;
   width: max-content;
   max-width: min(27rem, var(--word) * 5.46 - 28px);   /* até a coluna dos botões */
   margin-left: calc(100% - var(--word) * 3.3);
+}
+.hero__lede {
   font-size: var(--t-lead);
   line-height: 1.45;
   text-wrap: pretty;
@@ -154,8 +169,10 @@ main {
 }
 .hero__side {
   display: grid;
+  align-content: start;
   gap: 18px;
   justify-items: start;
+  min-height: var(--acoes);
 }
 .hero__status {
   display: flex;
@@ -169,6 +186,9 @@ main {
   flex: none;
   margin-top: 0.12em;
   color: var(--accent-text);
+}
+.hero .stage .say {
+  max-width: min(27rem, 100vw - 2 * var(--gutter));   /* larga, para caber em uma linha */
 }
 
 /* Os dois caminhos repetem o desenho do nome: palavra, bola, palavra.
@@ -228,14 +248,30 @@ main {
 .paths__one:focus-visible {
   outline-offset: 3px;
 }
+@media (max-width: 1160px) {
+  .paths__one {
+    padding: 8px 6px 8px 22px;
+    font-size: var(--t-controle);
+  }
+  .paths__one + .paths__one {
+    padding: 8px 22px 8px 6px;
+  }
+}
 
 @media (max-width: 820px), (max-aspect-ratio: 1/1) {
   .hero {
     --word: min(20vw, 11.5svh, 11rem);
     --ball: calc(var(--word) * 1.95);
+    --voz: max(62px, 8svh);
     min-height: max(100svh, 600px);
-    gap: 24px;
     padding-bottom: max(28px, env(safe-area-inset-bottom));
+  }
+  .hero::before {
+    height: var(--voz);   /* a sobra fica toda no pé */
+  }
+  /* A primeira palavra fica em cima dele: a fala sai por cima dela, sem cobrir nenhuma letra. */
+  .hero .stage .say {
+    bottom: calc(50% + var(--word) * 1.48 + 12px);
   }
   .hero__name {
     grid-template-columns: minmax(0, 1fr);
@@ -250,30 +286,32 @@ main {
     gap: 20px;
     width: 100%;
     max-width: 34rem;
-    margin-inline: auto;
+    margin: 24px auto 0;
   }
-  .hero__lede {
-    width: auto;
-    max-width: none;
-    margin: 0;
+  .hero__intro {
+    display: contents;
+  }
+  .hero__status {
+    order: 1;   /* as chamadas ficam à mão, e a disponibilidade logo embaixo delas */
   }
   .hero__lede span {
     display: inline;
   }
   .hero__side {
     gap: 14px;
+    min-height: 0;
   }
   .paths {
     width: 100%;
-    column-gap: 26px;
+    column-gap: 22px;
   }
   .paths__one {
     min-height: 54px;
-    padding: 6px 4px 6px 14px;
+    padding: 6px 2px 6px 12px;
     font-size: var(--t-controle);
   }
   .paths__one + .paths__one {
-    padding: 6px 14px 6px 4px;
+    padding: 6px 12px 6px 2px;
   }
 }
 

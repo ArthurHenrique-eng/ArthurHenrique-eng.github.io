@@ -5,7 +5,7 @@ import { LIVE, OPEN, PROJECTS } from '../../js/data/projetos.js';
 import { capital, inWords } from '../../js/data/resumo.js';
 
 const tile = (k, one) => `            <li class="tile" id="${one.id}" data-project="${one.id}" data-host="${one.id}">
-              <div class="tile__shot">${k.perch('tile')}<div class="screen${one.tall ? ' is-tall' : ''}">${shot(one)}</div></div>
+              <div class="tile__shot">${k.perch('tile')}<div class="screen${one.tall ? ' is-tall' : ''}">${shot(one, '(max-width: 560px) calc(160vw - 64px), (max-width: 760px) calc(100vw - 40px), min(44vw, 740px)')}</div></div>
               <div class="tile__text">
                 <h2 class="tile__name">${esc(one.name)}</h2>
                 <p class="card__kind">${esc(one.kind)}</p>

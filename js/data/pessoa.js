@@ -12,6 +12,7 @@ export const PERSON = {
   role: 'Desenvolvedor full stack em formação',
   city: 'Belo Horizonte, MG',
   photo: 'assets/img/optimized/arthur.webp',
+  photoSmall: 'assets/img/optimized/arthur-640.webp',
   say: 'Minha curiosidade começa na modelagem dos dados e vai até a experiência de quem usa o sistema.',
   about:
     'Divido o problema, testo cada etapa e documento o que construí. Gosto de trabalhar em equipe, me adapto rápido e aprendo o que o projeto pedir. Busco minha primeira oportunidade em tecnologia para contribuir com o que já sei e evoluir com um time.',

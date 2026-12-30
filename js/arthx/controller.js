@@ -8,6 +8,10 @@ const DEAD = 0.012;
 const BODY = 0.486, BASE = 0.787;
 /** Lado do palco quando ele sai da cápsula: o corpo fica do tamanho do mini Arthx que mora ali. */
 const SMALL = 90;
+/** O máximo que o balão desce para não entrar embaixo da cápsula. Mais que isso e ele taparia o rosto. */
+const DROP = 28;
+/** Encolhido abaixo disso, a letra do balão fica pequena demais para ler. */
+const LEGIBLE = 0.9;
 /** Trecho do pulo em que ele dá a volta. No meio dela, de costas, a roupa troca. */
 const TURN = [0.18, 0.82];
 
@@ -31,6 +35,8 @@ export class ArthxController {
     this.change = null;
     this.progress = 0;
     this.tucked = 1;
+    this.shift = 0;
+    this.speaking = false;
     this.aim = [9, 9];
 
     this.hit.addEventListener('click', () => bus.emit('arthx:poke'));
@@ -93,11 +99,12 @@ export class ArthxController {
       if (!beside) k = clamp((p.top + p.height * BASE - b.bottom - 6) / tall, 0, 1);
       if (k < 0.36) k = 0;                                         // menor que isso ele vira um ponto solto: entra de vez na cápsula
     }
+    if (this.speaking && this.#short() > 0) this.hush();             // a página rolou com o balão aberto: a fala não passa por baixo
     if (k === this.tucked) return;
     this.tucked = k;
     this.stage.classList.toggle('is-tucked', k === 0);
     this.stage.style.scale = k < 1 ? k.toFixed(3) : '';
-    if (k < 0.4) this.hush();
+    if (k < LEGIBLE) this.hush();
   }
 
   /** Roda uma vez no alto do pulo, quando ele está de costas: é ali que a roupa troca. Sem pulo, roda agora. */
@@ -217,22 +224,41 @@ export class ArthxController {
   #endGlance() { if (this.glancing) { clearTimeout(this.glancing); this.glancing = null; this.actor.release(); } }
 
   // --------------------------------------------------------------- fala
-  /** Fala agora. No ar, guarda a frase para o pouso. */
+  /** Fala agora. No ar, guarda a frase para o pouso. Devolve `false` quando não há espaço para o balão. */
   say(text, seconds = 3.4) {
     if (!text) return;
     if (this.flight) { this.waiting = [text, seconds]; return; }
     const b = this.bubble;
     clearTimeout(this.talk);
     b.textContent = text;
-    b.style.setProperty('--shift', '0px');
-    const r = this.rect(), half = b.offsetWidth / 2, mid = r.left + r.width / 2;
-    const shift = mid - half < 12 ? 12 - (mid - half) : mid + half > document.documentElement.clientWidth - 12 ? document.documentElement.clientWidth - 12 - (mid + half) : 0;
-    b.style.setProperty('--shift', `${Math.round(shift)}px`);
+    b.style.width = '';
+    b.style.setProperty('--drop', '0px');
+    // Com a frase em duas linhas a caixa ficaria do tamanho do limite. Ela passa a ter a largura da linha mais comprida.
+    const words = document.createRange();
+    words.selectNodeContents(b);
+    const zoom = b.getBoundingClientRect().width / b.offsetWidth || 1, { paddingLeft, paddingRight } = getComputedStyle(b);
+    b.style.width = `${Math.ceil(words.getBoundingClientRect().width / zoom + parseFloat(paddingLeft) + parseFloat(paddingRight)) + 1}px`;
+    const r = this.rect(), half = b.offsetWidth / 2, mid = r.left + r.width / 2, edge = document.documentElement.clientWidth - 12;
+    this.shift = Math.round(mid - half < 12 ? 12 - (mid - half) : mid + half > edge ? edge - (mid + half) : 0);
+    b.style.setProperty('--shift', `${this.shift}px`);
+    // Perto da cápsula a fala desce um pouco, até encostar no que ele tem na cabeça. Se nem assim couber, ele fica quieto.
+    const short = this.#short(8);
+    if (short > DROP || this.tucked < LEGIBLE) { this.hush(); return false; }
+    b.style.setProperty('--drop', `${Math.max(0, Math.ceil(short))}px`);
     b.classList.add('is-on');
+    this.speaking = true;
     this.talk = setTimeout(() => this.hush(), seconds * 1000);
   }
-  sayOnce(key, text, seconds) { if (this.said.has(key)) return; this.said.add(key); this.say(text, seconds); }
-  hush() { clearTimeout(this.talk); this.bubble.classList.remove('is-on'); }
+  sayOnce(key, text, seconds) { if (!this.said.has(key) && this.say(text, seconds) !== false) this.said.add(key); }
+  hush() { clearTimeout(this.talk); this.bubble.classList.remove('is-on'); this.speaking = false; }
+  /** Quantos pixels o balão, no lugar de sempre, entra na cápsula (ou na folga pedida embaixo dela). Negativo ou zero: não entra. */
+  #short(gap = 0) {
+    if (!this.bar || this.stage.closest('dialog')) return 0;
+    const r = this.rect(), b = this.bubble, bar = this.bar.getBoundingClientRect(), mid = r.left + r.width / 2 + this.shift, half = b.offsetWidth / 2;
+    if (mid + half < bar.left || mid - half > bar.right) return 0;
+    const drop = this.speaking ? parseFloat(b.style.getPropertyValue('--drop')) || 0 : 0;
+    return bar.bottom + gap - (r.top + b.offsetTop * (r.height / this.stage.offsetHeight || 1) + drop);
+  }
 
   // ------------------------------------------------------------- atores
   /** Troca a imagem pelo modelo 3D (ou volta à imagem) sem mudar de lugar. */

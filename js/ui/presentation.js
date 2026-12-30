@@ -95,7 +95,10 @@ export class ProjectPresentation {
     this.list = chapters(one);
     this.name.textContent = one.name;
     this.kind.textContent = one.kind;
-    this.img.src = image.card;
+    // Abre com a captura que o cartão já baixou, ou com a menor, e troca pela nítida quando ela chega: os capítulos ampliam pedaços dela.
+    const seen = this.#card(id)?.querySelector('img');
+    this.img.src = seen?.complete && seen.currentSrc ? seen.currentSrc : image.small ?? image.card;
+    this.#sharpen(image.card);
     this.img.alt = one.alt;
     this.img.width = image.width;
     this.img.height = image.height;
@@ -190,6 +193,14 @@ export class ProjectPresentation {
   /** Se o botão com foco apagou ou sumiu, o foco vai para o que leva adiante. */
   #keep() { if (document.activeElement === document.body || document.activeElement?.disabled || !this.dialog.contains(document.activeElement)) this.next.focus({ preventScroll: true }); }
 
+  /** Troca a captura por outra mais nítida, só quando ela terminou de baixar. Vale a última pedida. */
+  #sharpen(url) {
+    const { id } = this, full = new Image();
+    this.sharp = url;
+    full.onload = () => { if (this.id === id && this.sharp === url && this.img.src !== full.src) this.img.src = url; };
+    full.src = url;
+  }
+
   toggleZoom() {
     const on = this.dialog.classList.toggle('is-zoomed');
     this.zoom.setAttribute('aria-pressed', String(on));
@@ -197,11 +208,7 @@ export class ProjectPresentation {
     this.#look(this.list[this.at].focus);
     this.audio.play(on ? 'abrir' : 'fechar');
     this.status.textContent = on ? 'Imagem ampliada.' : 'Imagem no tamanho normal.';
-    if (on && this.img.getAttribute('src') !== this.big) {              // a versão grande só é baixada aqui
-      const { id, big } = this, full = new Image();
-      full.onload = () => { if (this.id === id) this.img.src = big; };
-      full.src = big;
-    }
+    if (on) this.#sharpen(this.big);                                   // a versão grande só é baixada aqui
     this.arthx.measure();
   }
 

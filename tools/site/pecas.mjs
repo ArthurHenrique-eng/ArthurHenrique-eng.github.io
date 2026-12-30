@@ -7,9 +7,13 @@ import { SCHOOLS } from '../../js/data/pessoa.js';
 export const state = (k, one) =>
   `<ul class="state" aria-label="Situação do projeto">${situation(one).map((s) => `<li data-state="${s.id}"${s.on ? ' data-on' : ''}>${k.ic(s.icon)}${esc(s.label)}</li>`).join('')}</ul>`;
 
+/**
+ * `sizes` diz com que largura a captura é desenhada: com ela o navegador escolhe o arquivo menor que ainda fica nítido.
+ * Até 560 px a captura é recortada em um quadrado e desenhada 1,6 vez mais larga do que a caixa.
+ */
 export const shot = (one, sizes) => {
-  const s = shots(one);
-  return `<img src="${s.card}" width="${s.width}" height="${s.height}" alt="${esc(one.alt)}" loading="lazy" decoding="async"${sizes ? ` sizes="${sizes}"` : ''} />`;
+  const s = shots(one), set = s.small ? ` srcset="${s.small} 1100w, ${s.card} ${s.width}w" sizes="${sizes}"` : '';
+  return `<img src="${s.small ?? s.card}"${set} width="${s.width}" height="${s.height}" alt="${esc(one.alt)}" loading="lazy" decoding="async" />`;
 };
 
 /** Botões de um projeto: abrir ou ver o código, conhecer com o Arthx e pedir algo parecido. */

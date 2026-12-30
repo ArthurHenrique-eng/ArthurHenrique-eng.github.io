@@ -37,7 +37,7 @@ export const ACCENT = {
 
 /** Caminho escolhido na abertura. */
 export const PATH = {
-  recrutador: 'Vesti o paletó. Resumo, currículo e código estão na frente.',
+  recrutador: 'Vesti o paletó. Resumo e currículo na frente.',
   projeto: 'Boa! Comece pelo briefing, eu ajudo a escrever.',
 };
 export const PATH_OFF = 'Sem pressa. Fique à vontade.';
