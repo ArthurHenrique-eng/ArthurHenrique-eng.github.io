@@ -51,6 +51,9 @@ export function initFlow({ audio, motion, arthx, onStep }) {
     const spot = $('.flow__perch', stations[to]) ?? stations[to].appendChild(el('span', { class: 'flow__perch perch', 'aria-hidden': 'true' }));
     arthx.moveHost?.('ia', spot);
     if (quiet) return;
+    // Na tela estreita a linha rola: a etapa escolhida vem para o meio.
+    const stop = stations[to];
+    track.scrollTo({ left: stop.offsetLeft - (track.clientWidth - stop.offsetWidth) / 2, behavior: motion.calm ? 'auto' : 'smooth' });
     audio.play('toque');
     if (!motion.calm) motion.gsap.fromTo(who.children, { x: 36 * way, opacity: 0.35 }, { x: 0, opacity: 1, duration: 0.42, ease: 'assenta', stagger: 0.05, clearProps: 'all' });
     onStep?.(s, to);

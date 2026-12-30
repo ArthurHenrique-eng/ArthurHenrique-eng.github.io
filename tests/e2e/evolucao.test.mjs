@@ -466,6 +466,21 @@ test('na página de projetos a tela do produto desliza de leve com a rolagem, e 
   await Promise.all([p, calmo].map(q => q.context().close()));
 });
 
+test('fluxo com IA no celular: a etapa escolhida vem para a tela, com o Arthx junto', async () => {
+  const p = await site.open('index.html', PHONE);
+  await p.evaluate(() => document.querySelector('.flow__stage').scrollIntoView({ block: 'end', behavior: 'instant' }));
+  await p.waitForFunction(() => site.arthx.host === 'ia' && !site.arthx.flight);
+  const next = p.locator('.flow__stage .btn', { hasText: 'Próxima etapa' });
+  for (let i = 1; i < FLOW.length; i++) {
+    await next.click();
+    await p.waitForFunction((i) => { const r = document.querySelectorAll('.flow__stop')[i].getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; }, i, { timeout: 2500 });
+  }
+  await p.waitForFunction(() => { const r = document.querySelector('.stage').getBoundingClientRect(), mid = r.left + r.width / 2; return !site.arthx.flight && mid > 30 && mid < innerWidth - 30; });
+  await p.locator('.flow__stop').last().focus(); await p.keyboard.press('Home');
+  await p.waitForFunction(() => { const r = document.querySelector('.flow__stop').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; });
+  await p.context().close();
+});
+
 test('cada parte veste e fala do seu jeito: nenhum contexto fica sem fala', async () => {
   // A abertura fala pelo nome e pelo caminho; "projetos" é só o título, e quem fala é o primeiro cartão. Decisão: nos cartões
   // da página de projetos ele olha e não fala, porque seriam nove falas seguidas. O que ele diz de cada um está na apresentação.
