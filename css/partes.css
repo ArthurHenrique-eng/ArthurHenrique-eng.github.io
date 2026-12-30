@@ -207,6 +207,16 @@
 .tools__count {
   font-variant-numeric: tabular-nums;
 }
+/* Coluna mais estreita: a busca ocupa a linha de cima, e as três listas dividem a de baixo. */
+.certs__tools .find {
+  flex-basis: 100%;
+}
+.certs__tools .tools__order {
+  flex: 1 1 9rem;
+}
+.certs__tools select {
+  width: 100%;
+}
 @media (max-width: 620px) {
   .tools__order {
     flex: 1 1 8.5rem;
@@ -345,9 +355,16 @@
   .exam__tag,
   .exam h4,
   .grill__people,
-  .match__side h4,
-  .bones__sheet h4 {
+  .match__side h4 {
     padding-right: 7.5rem;
+  }
+  .exam__tag {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .bones__side {
+    padding-top: 52px;   /* a ficha usa a largura toda, abaixo do botão */
   }
 }
 
@@ -607,7 +624,7 @@
 .exam__stage {
   display: grid;
   gap: 16px;
-  align-content: center;
+  align-content: start;   /* a resposta aparece embaixo: nada do que já estava ali muda de lugar */
   min-height: 19rem;
 }
 .exam__tag {
@@ -1266,7 +1283,7 @@
 }
 .where a,
 .faq__go a,
-.ask__go a {
+.ask__go :is(a, button) {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -1277,7 +1294,14 @@
   text-decoration-thickness: 2px;
   text-underline-offset: 0.24em;
 }
+.ask__go button {
+  padding: 0;
+  border: 0;
+  background: none;
+  text-decoration-line: underline;
+}
 @media (hover: hover) {
+  .ask__go button:hover,
   :is(.where, .faq__go, .ask__go) a:hover {
     color: var(--accent-text);
   }
@@ -1336,7 +1360,7 @@
   max-width: 66ch;
   color: var(--soft);
 }
-.order__card[data-ready] {
+.order__card.is-live {
   grid-template-columns: 13rem minmax(0, 1fr);
   gap: clamp(28px, 4.4vw, 80px);
 }
@@ -1450,9 +1474,13 @@
 }
 .types {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(15rem, 30%)), 1fr));
   gap: 10px;
   min-width: 0;
+}
+/* São sete, em até três colunas: a última fecha a grade na linha inteira. */
+.types__one:last-child {
+  grid-column: 1 / -1;
 }
 .types__one {
   position: relative;
@@ -1507,7 +1535,7 @@
   margin-top: 0;
 }
 @media (max-width: 900px) {
-  .order__card[data-ready] {
+  .order__card.is-live {
     grid-template-columns: minmax(0, 1fr);
     gap: 24px;
   }

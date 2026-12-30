@@ -61,7 +61,10 @@ test('Todo projeto principal tem o estudo de caso inteiro e quatro capítulos co
     assert.ok(one.problem && one.about && one.similar, one.id);
     const list = chapters(one);
     assert.equal(list.length, 4);
-    for (const c of list) assert.ok(c.say && c.focus.length === 3, `${one.id}/${c.id}`);
+    for (const c of list) {
+      const [left, top, k] = c.focus;                             // o trecho da tela que o capítulo mostra
+      assert.ok(c.say && k >= 1 && left >= 0 && top >= 0 && left + 1 / k <= 1.001 && top + 1 / k <= 1.001, `${one.id}/${c.id}: ${c.focus}`);
+    }
   }
 });
 

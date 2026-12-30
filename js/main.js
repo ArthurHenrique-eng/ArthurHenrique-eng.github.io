@@ -128,6 +128,7 @@ bus.on('nav:end', async () => {
 bus.on('arthx:poke', () => { if (!busy()) openMap($('#ilhaArthx')); });
 let hovered = -Infinity;
 bus.on('arthx:hover', () => { if (busy() || engine.behaviour || performance.now() - hovered < 2600) return; hovered = performance.now(); animation.play('feliz'); });
+bus.on('arthx:land', () => { if (page === 'inicio' && !busy()) motion.dip(arthx.perch); });
 bus.on('arthx:land', ({ host }) => { if (page !== 'inicio' || busy() || tour.isOn === true) return; const line = lines.lineFor(host, visit.path); if (line) arthx.sayOnce(host, line); });
 bus.on('theme:accent', (accent) => { if (started) arthx.say(lines.ACCENT[accent]); });
 for (const w of ['radial', 'show', 'dress']) { bus.on(`${w}:open`, () => { trip++; engine.stop(); }); bus.on(`${w}:close`, () => { if (!motion.calm) engine.start(); soon(() => { story.pending = true; story.settle(); }); }); }

@@ -35,7 +35,7 @@ export const PROJECTS = [
       'React na tela, Three.js no 3D, PHP e PostgreSQL por trás.',
       'Está no ar. Dá para abrir agora, com conta grátis.',
     ],
-    focus: [[0.5, 0.5, 1], [0.5, 0.36, 1.9], [0.24, 0.45, 1.5], [0.5, 0.5, 1]],
+    focus: [[0, 0, 1], [0.273, 0.1, 2.2], [0.01, 0.2, 1.7], [0, 0, 1]],
     similar: 'uma plataforma como o Human3D',
   },
   {
@@ -63,7 +63,7 @@ export const PROJECTS = [
       'Python e FastAPI fazem a conta. O MySQL guarda a festa.',
       'Teste com a sua turma, é de graça.',
     ],
-    focus: [[0.5, 0.5, 1], [0.5, 0.62, 1.35], [0.76, 0.42, 2], [0.5, 0.5, 1]],
+    focus: [[0, 0, 1], [0.02, 0.32, 1.5], [0.588, 0.15, 2.43], [0, 0, 1]],
     similar: 'um sistema como o ChurrasPlan',
   },
   {
@@ -91,7 +91,7 @@ export const PROJECTS = [
       'PHP do começo ao fim, corrigindo pelo gabarito do INEP.',
       'Faça um simulado e volte para me contar.',
     ],
-    focus: [[0.5, 0.5, 1], [0.73, 0.56, 1.6], [0.23, 0.42, 1.6], [0.5, 0.5, 1]],
+    focus: [[0, 0, 1], [0.01, 0.22, 1.75], [0.44, 0.28, 1.8], [0, 0, 1]],
     similar: 'um sistema de estudos como o ENEM TRI',
   },
   {
@@ -122,7 +122,7 @@ export const PROJECTS = [
       'Uma API em Python, dividida em módulos, e um time mexendo nela.',
       'O código está aberto, com o histórico de quem fez cada parte.',
     ],
-    focus: [[0.5, 0.5, 1], [0.7, 0.5, 1.5], [0.21, 0.5, 1.6], [0.5, 0.5, 1]],
+    focus: [[0, 0, 1], [0, 0.2, 2.4], [0.42, 0.13, 1.75], [0, 0, 1]],
     similar: 'uma plataforma como o Talentix',
   },
   {
@@ -143,7 +143,7 @@ export const PROJECTS = [
       'Flask leve, SQLite simples, painel em JavaScript.',
       'O código está aberto. Pode olhar por dentro.',
     ],
-    focus: [[0.5, 0.5, 1], [0.75, 0.56, 1.6], [0.2, 0.42, 1.5], [0.5, 0.5, 1]],
+    focus: [[0, 0, 1], [0, 0.17, 1.92], [0.5, 0.26, 2], [0, 0, 1]],
     similar: 'um painel financeiro como o Lumora',
   },
   {
@@ -164,7 +164,7 @@ export const PROJECTS = [
       'Python e MySQL cuidam de quem pegou o quê.',
       'O código está aberto. Pode olhar por dentro.',
     ],
-    focus: [[0.5, 0.5, 1], [0.64, 0.46, 1.5], [0.14, 0.36, 2], [0.5, 0.5, 1]],
+    focus: [[0, 0, 1], [0.259, 0.04, 1.35], [0, 0.03, 1.6], [0, 0, 1]],
     similar: 'um sistema de controle como o da Biblioteca',
   },
   {
@@ -185,7 +185,7 @@ export const PROJECTS = [
       'HTML, CSS e JavaScript, direto no navegador.',
       'O código está aberto. Pode olhar por dentro.',
     ],
-    focus: [[0.5, 0.5, 1], [0.5, 0.32, 1.5], [0.5, 0.86, 1.7], [0.5, 0.5, 1]],
+    focus: [[0, 0, 1], [0.18, 0.11, 1.5], [0, 0, 1], [0, 0, 1]],
     similar: 'um sistema como o Academia Fit',
   },
   {
@@ -206,7 +206,7 @@ export const PROJECTS = [
       'HTML, CSS e JavaScript em um painel só.',
       'O código está aberto. Pode olhar por dentro.',
     ],
-    focus: [[0.5, 0.5, 1], [0.6, 0.82, 1.5], [0.22, 0.36, 1.6], [0.5, 0.5, 1]],
+    focus: [[0, 0, 1], [0, 0.12, 1.93], [0, 0.31, 1.45], [0, 0, 1]],
     similar: 'um painel de estoque',
   },
   {
@@ -228,7 +228,7 @@ export const PROJECTS = [
       'Python puro, com Tkinter na janela.',
       'O código está aberto. Pode olhar por dentro.',
     ],
-    focus: [[0.5, 0.5, 1], [0.5, 0.5, 1.2], [0.5, 0.42, 1.4], [0.5, 0.5, 1]],
+    focus: [[0, 0, 1], [0.083, 0.083, 1.2], [0.143, 0.12, 1.4], [0, 0, 1]],
     similar: 'um sistema de desktop',
   },
 ];

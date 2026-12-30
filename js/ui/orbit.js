@@ -4,7 +4,7 @@ const TAU = Math.PI * 2;
 /** Espaço a mais entre uma área e outra. */
 const GAP = (10 * Math.PI) / 180;
 /** Medidas do desenho no raio de referência. As telas maiores e menores usam as mesmas proporções. */
-const REF = { radius: 296, core: 150, main: { w: 156, h: 60, x: 130, y: 107 } };
+const REF = { radius: 296, core: 194, main: { w: 156, h: 58, x: 130, y: 133 } };
 /** Menor raio que ainda lê bem, e a folga mínima entre dois elementos. */
 const MIN = 236, AIR = 3;
 

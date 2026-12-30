@@ -57,8 +57,11 @@ main {
 
 /* Poleiros: onde o Arthx senta. O quadro é um quadrado; o corpo ocupa 48,6% dele,
    com o centro a 55% da altura e a base a 78,7%, por isso o deslocamento. --d é o diâmetro. */
-.perch {
+/* O tamanho padrão não pesa: qualquer poleiro, em qualquer folha, diz o seu. */
+:where(.perch) {
   --d: 150px;
+}
+.perch {
   --s: calc(var(--d) / 0.486);
   position: absolute;
   z-index: var(--z-apoio);
@@ -70,7 +73,7 @@ main {
 /* ------------------------------------------------------------- início */
 .hero {
   /* "Barbosa" mede 4,41em e "Arthur", 3,32em nesta largura de letra */
-  --word: calc((min(100vw, 1760px) - 2 * var(--gutter) - 18px) / 13.4);
+  --word: min((min(100vw, 1760px) - 2 * var(--gutter) - 18px) / 11.1, 17svh);
   --ball: calc(var(--word) * 2.14);
   position: relative;
   display: grid;

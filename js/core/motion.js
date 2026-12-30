@@ -99,6 +99,17 @@ export class MotionSystem {
     ST.create({ trigger: list, start: 'top 66%', end: 'bottom 62%', onUpdate: self => paint(self.progress), onRefresh: self => paint(self.progress) });
   }
 
+  /** O peso dele: quando pousa, o que está embaixo cede alguns pixels junto com o poleiro e volta. */
+  dip(perch) {
+    if (this.calm || !this.gsap || !perch?.parentElement) return;
+    const p = perch.getBoundingClientRect(), base = p.top + p.height * 0.787, mid = p.left + p.width / 2;
+    const seat = [...perch.parentElement.children].find((node) => {
+      if (node === perch) return false;
+      const r = node.getBoundingClientRect();
+      return r.left <= mid && r.right >= mid && Math.abs(r.top - base) < p.height * 0.2;
+    });
+    if (seat) this.gsap.from([seat, perch], { y: '+=7', duration: 0.7, ease: 'arthx', overwrite: true, clearProps: 'transform' });
+  }
   /** Abre a largura da letra. As quebras de linha ficam presas para nada pular. */
   widen(title) {
     if (this.calm || title.dataset.wide) return;

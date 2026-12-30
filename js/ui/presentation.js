@@ -126,10 +126,9 @@ export class ProjectPresentation {
     this.#look(c.focus);
   }
 
-  /** A imagem anda até o trecho do capítulo. Ampliada, ela aparece inteira. */
-  #look([x, y, k]) {
-    this.img.style.transformOrigin = `${x * 100}% ${y * 100}%`;
-    this.img.style.transform = this.zoomed ? '' : `scale(${k})`;
+  /** A imagem anda até o trecho do capítulo: canto de cima, à esquerda, e ampliação. Ampliada, ela aparece inteira. */
+  #look([left, top, k]) {
+    this.img.style.transform = this.zoomed ? '' : `scale(${k}) translate(${-left * 100}%, ${-top * 100}%)`;
   }
 
   /** O Arthx fala do capítulo, e o leitor de tela ouve onde está e o que mudou. */

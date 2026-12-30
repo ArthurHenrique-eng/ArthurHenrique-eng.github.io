@@ -602,6 +602,9 @@ dialog {
 dialog::backdrop {
   background: rgb(0 0 0 / 0.86);
 }
+.show::backdrop {
+  background: rgb(0 0 0 / 0.95);   /* a barra de baixo fica direto sobre ele */
+}
 .modal-open {
   overflow: hidden;
 }
@@ -1086,6 +1089,7 @@ dialog::backdrop {
   height: 100%;
   object-fit: cover;
   object-position: 0 0;
+  transform-origin: 0 0;
   transition: transform 1.1s var(--settle);
 }
 .show__screen.is-tall img {

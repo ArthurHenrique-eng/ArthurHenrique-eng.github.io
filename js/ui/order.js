@@ -42,6 +42,7 @@ export class OrderBuilder {
     this.next = el('button', { class: 'btn btn--main', type: 'submit' });
     this.form = el('form', { class: 'order__form', noValidate: true, on: { submit: (e) => { e.preventDefault(); this.#forward(); } } }, this.title, this.hint, this.fields, this.error, el('div', { class: 'acts' }, this.back, this.next));
     this.box.replaceChildren(el('div', { class: 'order__bar' }, this.steps, el('div', { class: 'order__track', 'aria-hidden': 'true' }, this.fill)), this.form);
+    this.box.classList.add('is-live');
     this.#draw();
   }
   get step() { return STEPS[this.at]; }
