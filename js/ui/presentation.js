@@ -1,166 +1,220 @@
-// Project Presentation: o cartão vem ao centro, o conteúdo entra em partes e o
-// Arthx aponta cada uma. O conteúdo é lido do próprio cartão da página.
-import { $, $$, el, icon, modal } from '../core/dom.js';
+// Apresentação de um projeto, contada pelo Arthx em quatro capítulos. O cartão vem ao centro, a imagem
+// anda até o trecho de que ele está falando e nada fica escondido à espera da vez.
+import { $, $$, el, icon, modal, wait } from '../core/dom.js';
+import { PROJECTS, chapters, project, shots } from '../data/projetos.js';
+import { forIntent, forProject, whatsapp } from '../data/mensagens.js';
 
-const wait = ms => new Promise(r => setTimeout(r, ms));
-
-/** Lê um projeto do HTML: o cartão é a única fonte do texto. */
-export function readProject(card) {
-  const text = q => $(q, card)?.textContent.trim() ?? '', img = $('.screen img', card);
-  return {
-    id: card.dataset.project, name: text('h2, h3'), kind: text('[data-kind]'), about: text('[data-about]'), stack: text('[data-stack]'), note: text('[data-note]'),
-    links: $$('.acts a', card).map(a => ({ label: a.textContent.trim(), href: a.href })),
-    image: { src: img.getAttribute('src'), srcset: img.getAttribute('srcset') ?? '', alt: img.alt, width: img.width, height: img.height, tall: img.classList.contains('is-tall') },
-    zoom: card.dataset.zoom,
-  };
+/** A chamada do último capítulo: quem contrata vê a prova; quem tem uma ideia vê como pedir algo parecido. */
+export function lastCall(one, path) {
+  const live = one.live && { url: one.live.url, label: one.live.action };
+  const code = one.code && { url: one.code, label: 'Ver o código' };
+  const similar = { url: whatsapp(forProject(one)), label: 'Quero algo parecido' };
+  const plan = { go: 'briefing', label: 'Montar o briefing' };
+  const talk = { url: whatsapp(forIntent('estagio').message), label: 'Falar de vaga' };
+  const order = { recrutador: [code, live, talk], projeto: [similar, plan, live] }[path] ?? [live, code, similar];
+  return order.filter(Boolean);
 }
 
 export class ProjectPresentation {
-  constructor({ bus, motion, audio, engine, arthx, animation }) {
-    Object.assign(this, { bus, motion, audio, engine, arthx, animation });
-    this.cards = $$('[data-project]');
-    this.ids = this.cards.map(c => c.dataset.project);
+  constructor({ bus, motion, audio, engine, arthx, animation, nav, visit }) {
+    Object.assign(this, { bus, motion, audio, engine, arthx, animation, nav, visit });
     this.perch = el('div', { class: 'perch perch--show', 'aria-hidden': 'true' });
     this.img = el('img', { alt: '' });
-    this.zoom = el('button', { class: 'show__zoom', type: 'button', 'aria-label': 'Ampliar a imagem', on: { click: () => this.toggleZoom() } }, el('div', { class: 'screen' }, this.img, el('span', { class: 'show__hint' }, icon('zoom'))));
-    this.kind = el('p', { class: 'card__kind' });
+    this.screen = el('span', { class: 'show__screen' }, this.img);
+    this.zoom = el('button', { class: 'show__zoom', type: 'button', 'aria-pressed': 'false', 'aria-label': 'Ampliar a imagem', on: { click: () => this.toggleZoom() } }, this.screen, el('span', { class: 'show__hint', 'aria-hidden': 'true' }, icon('zoom')));
     this.name = el('h2', { id: 'showNome', tabIndex: -1 });
-    this.about = el('p');
-    this.tech = el('p', { class: 'show__tech' });
-    this.note = el('p', { class: 'card__note' });
-    this.links = el('div', { class: 'acts' });
+    this.kind = el('p', { class: 'card__kind' });
+    this.steps = el('div', { class: 'show__steps', role: 'group', 'aria-label': 'Capítulos' });
+    this.chapter = el('div', { class: 'show__chapter' });
+    this.back = el('button', { class: 'btn btn--quiet', type: 'button', on: { click: () => this.turn(-1) } }, icon('left'), 'Voltar');
+    this.next = el('button', { class: 'btn', type: 'button', on: { click: () => this.turn(1) } }, 'Continuar', icon('right'));
     this.panel = el('div', { class: 'show__panel' },
       el('div', { class: 'show__media' }, this.zoom, this.perch),
-      el('div', { class: 'show__info' }, this.name, this.kind, this.about, this.tech, this.note, this.links),
+      el('div', { class: 'show__info' }, this.name, this.kind, this.steps, this.chapter, el('div', { class: 'show__walk' }, this.back, this.next, el('p', { class: 'show__keys only-keys' }, 'Ou use as setas do teclado.'))),
       el('button', { class: 'round show__close', type: 'button', 'aria-label': 'Fechar', on: { click: () => this.close() } }, icon('close')));
-    this.count = el('p', { role: 'status' });
+    this.count = el('p', { class: 'show__count' });
     this.bar = el('div', { class: 'show__bar' },
       el('button', { class: 'round', type: 'button', 'aria-label': 'Projeto anterior', on: { click: () => this.step(-1) } }, icon('left')), this.count,
       el('button', { class: 'round', type: 'button', 'aria-label': 'Próximo projeto', on: { click: () => this.step(1) } }, icon('right')));
-    this.dialog = el('dialog', { class: 'show', id: 'apresentacao', 'aria-labelledby': 'showNome' }, this.panel, this.bar);
+    this.status = el('p', { class: 'sr', role: 'status' });
+    this.dialog = el('dialog', { class: 'show', id: 'apresentacao', 'aria-labelledby': 'showNome' }, this.panel, this.bar, this.status);
     document.body.append(this.dialog);
     this.modal = modal(this.dialog, { onClose: () => this.#closed() });
-    this.dialog.addEventListener('cancel', e => { e.preventDefault(); if (this.zoomed) this.toggleZoom(); else this.close(); });
-    this.dialog.addEventListener('click', e => { if (e.target === this.dialog) this.close(); });
-    this.dialog.addEventListener('keydown', e => {
-      if (e.key === 'ArrowRight') this.step(1);
-      if (e.key === 'ArrowLeft') this.step(-1);
+    this.dialog.addEventListener('cancel', (e) => { e.preventDefault(); if (this.zoomed) this.toggleZoom(); else this.close(); });
+    this.dialog.addEventListener('click', (e) => { if (e.target === this.dialog) this.close(); });
+    this.dialog.addEventListener('keydown', (e) => {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === 'ArrowRight') this.turn(1);
+      if (e.key === 'ArrowLeft') this.turn(-1);
     });
     for (const b of $$('[data-present]')) { b.hidden = false; b.addEventListener('click', () => this.open(b.dataset.present, b)); }
   }
 
   get isOpen() { return this.dialog.open; }
   get zoomed() { return this.dialog.classList.contains('is-zoomed'); }
-
-  #fill(id) {
-    const p = readProject(this.cards[this.ids.indexOf(id)]);
-    this.id = id;
-    this.kind.textContent = p.kind;
-    this.name.textContent = p.name;
-    this.about.textContent = p.about;
-    this.tech.textContent = p.stack;
-    this.note.textContent = p.note;
-    this.note.hidden = !p.note;
-    this.img.srcset = p.image.srcset;
-    this.img.sizes = '(max-width: 900px) calc(100vw - 64px), 800px';
-    this.img.src = p.image.src;
-    this.img.alt = p.image.alt;
-    this.img.width = p.image.width;
-    this.img.height = p.image.height;
-    this.img.classList.toggle('is-tall', p.image.tall);
-    this.zoomSrc = p.zoom;
-    this.links.replaceChildren(...p.links.map(l => el('a', { class: 'btn btn--main', href: l.href, target: '_blank', rel: 'noopener noreferrer' }, l.label, icon('out'))));
-    this.links.hidden = !p.links.length;
-    this.count.textContent = `${this.ids.indexOf(id) + 1} de ${this.ids.length}`;
-    return p;
+  /** Os projetos que estão na tela, na ordem da tela. O que o filtro escondeu não entra. */
+  #around(id) {
+    const shown = $$('[data-project]').filter((c) => !c.hidden).map((c) => c.dataset.project);
+    return shown.includes(id) ? shown : PROJECTS.map((p) => p.id);
   }
+  #card(id) { return $(`[data-project="${id}"]:not([hidden]) :is(.view__screen, .screen)`); }
 
   async open(id, from) {
-    if (!this.ids.includes(id) || this.isOpen) return false;
-    const card = this.cards[this.ids.indexOf(id)], run = this.run = Symbol('apresentação');
-    this.engine.setContext(id, { priority: 'presentation' });     // 1. o Arthx reage
+    if (!project(id) || this.isOpen) return false;
+    const run = this.run = Symbol('apresentação');
+    this.ids = this.#around(id);
+    this.engine.setContext(id, { priority: 'presentation' });          // 1. o Arthx reage
     this.animation.play('susto');
     this.audio.play('toque');
     if (!this.motion.calm) await wait(170);
     if (run !== this.run) return false;
-    const a = $('.screen', card).getBoundingClientRect();
-    this.#fill(id);
+    const a = this.#card(id)?.getBoundingClientRect();
+    this.#project(id);
     this.modal.open(from);
     this.dialog.scrollTop = 0;
     this.audio.play('abrir');
-    this.arthx.hop(this.perch);                                   // 2. pula para o painel
+    this.arthx.hop(this.perch);                                        // 2. pula para o painel
     this.name.focus({ preventScroll: true });
     this.bus.emit('show:open', { id });
+    this.#tell();
     if (this.motion.calm) return true;
-    const b = this.zoom.getBoundingClientRect(), { gsap } = this.motion;
+    const { gsap } = this.motion, b = this.zoom.getBoundingClientRect();
     this.tl?.kill();
-    this.tl = gsap.timeline()                                     // 3. a tela do cartão vem ao centro
-      .fromTo(this.panel, { opacity: 0 }, { opacity: 1, duration: 0.2, clearProps: 'opacity' }, 0)
-      .fromTo(this.zoom, { x: a.left - b.left, y: a.top - b.top, scale: a.width / b.width, transformOrigin: '0 0' }, { x: 0, y: 0, scale: 1, duration: 0.7, ease: 'assenta', clearProps: 'transform' }, 0)
-      .fromTo([this.name, this.kind], { opacity: 0, x: -36 }, { opacity: 1, x: 0, duration: 0.5, ease: 'assenta', stagger: 0.05, clearProps: 'all' }, 0.3);   // 4. as informações entram
-    this.#point(run, [this.about, this.tech, this.note, this.links]);
+    this.tl = gsap.timeline().fromTo(this.panel, { opacity: 0 }, { opacity: 1, duration: 0.2, clearProps: 'opacity' }, 0);
+    if (a?.width) this.tl.fromTo(this.zoom, { x: a.left - b.left, y: a.top - b.top, scale: a.width / b.width, transformOrigin: '0 0' }, { x: 0, y: 0, scale: 1, duration: 0.7, ease: 'assenta', clearProps: 'transform' }, 0);   // 3. a tela do cartão vem ao centro
+    this.#enter(1, 0.18);                                              // 4. as informações entram
     return true;
   }
 
-  /** 5. O Arthx olha e marca cada parte, uma vez, sem travar ninguém. */
-  async #point(run, parts) {
-    const { gsap } = this.motion;
-    for (const p of parts) gsap.set(p, { opacity: 0 });
-    await wait(620);
-    for (const part of parts) {
-      if (run !== this.run || !this.isOpen) break;
-      if (part.hidden || this.zoomed) { gsap.set(part, { clearProps: 'all' }); continue; }
-      this.arthx.lookAt(part);
-      this.arthx.actor.kick(0.05);
-      gsap.fromTo(part, { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.45, ease: 'assenta', clearProps: 'all' });
-      part.classList.add('is-pointed');
-      await wait(780);
-      part.classList.remove('is-pointed');
-    }
-    for (const p of parts) { p.classList.remove('is-pointed'); if (run === this.run) gsap.set(p, { clearProps: 'all' }); }
-    if (run === this.run) this.arthx.actor.release();
+  /** Troca o projeto do painel e volta ao primeiro capítulo. */
+  #project(id, at = 0) {
+    const one = project(id), image = shots(one);
+    this.id = id;
+    this.one = one;
+    this.list = chapters(one);
+    this.name.textContent = one.name;
+    this.kind.textContent = one.kind;
+    this.img.src = image.card;
+    this.img.alt = one.alt;
+    this.img.width = image.width;
+    this.img.height = image.height;
+    this.screen.classList.toggle('is-tall', !!one.tall);
+    this.big = image.zoom;
+    this.count.textContent = `${this.ids.indexOf(id) + 1} de ${this.ids.length}`;
+    this.steps.replaceChildren(...this.list.map((c, i) => el('button', { type: 'button', class: 'show__step', on: { click: () => this.go(i) } }, el('span', { class: 'show__dot', 'aria-hidden': 'true' }), c.title)));
+    this.#chapter(at);
   }
 
-  async step(way) {
+  #chapter(at) {
+    const c = this.list[at], last = at === this.list.length - 1, { one } = this;
+    this.at = at;
+    [...this.steps.children].forEach((b, i) => { b.toggleAttribute('data-done', i < at); if (i === at) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+    this.chapter.replaceChildren(...[
+      el('h3', {}, c.title),
+      el('p', {}, c.text),
+      c.stack && el('p', { class: 'show__tech' }, c.stack.join(', ')),
+      c.note && el('p', { class: 'show__note' }, c.note),
+      c.stack && one.roleLink && el('a', { class: 'show__more', href: one.roleLink.url, target: '_blank', rel: 'noopener noreferrer' }, one.roleLink.label, icon('out')),
+      c.end && el('div', { class: 'acts' }, lastCall(one, this.visit.path).map((a, i) => el('a', {
+        class: i ? 'btn btn--quiet' : 'btn btn--main', href: a.url ?? `index.html#${a.go}`, target: a.go ? null : '_blank', rel: a.go ? null : 'noopener noreferrer',
+        on: a.go && { click: (e) => { e.preventDefault(); this.modal.leave(); this.nav.go(a.go); } },
+      }, a.label, a.go ? null : icon('out')))),
+    ].filter(Boolean));
+    this.back.disabled = at === 0;
+    const following = this.ids[(this.ids.indexOf(this.id) + 1) % this.ids.length];
+    this.next.replaceChildren(...(last ? [this.ids.length > 1 ? `Próximo: ${project(following).name}` : 'Recomeçar'] : ['Continuar']), icon('right'));
+    this.#look(c.focus);
+  }
+
+  /** A imagem anda até o trecho do capítulo. Ampliada, ela aparece inteira. */
+  #look([x, y, k]) {
+    this.img.style.transformOrigin = `${x * 100}% ${y * 100}%`;
+    this.img.style.transform = this.zoomed ? '' : `scale(${k})`;
+  }
+
+  /** O Arthx fala do capítulo, e o leitor de tela ouve onde está e o que mudou. */
+  #tell({ full = true } = {}) {
+    const c = this.list[this.at];
+    this.arthx.say(c.say, 6);
+    this.arthx.lookAt(this.chapter);
+    clearTimeout(this.free);
+    this.free = setTimeout(() => this.arthx.actor.release(), 1600);
+    this.status.textContent = `${full ? `${this.one.name}, projeto ${this.count.textContent}. ` : ''}Capítulo ${this.at + 1} de ${this.list.length}: ${c.title}. ${c.text}`;
+  }
+
+  /** O texto entra andando, sem passar por invisível: links e botões podem receber foco a qualquer momento. */
+  #enter(way, delay = 0) {
+    if (this.motion.calm) return;
+    const { gsap } = this.motion, parts = [...this.chapter.children];
+    gsap.killTweensOf(parts);
+    gsap.fromTo(parts, { x: 44 * way, opacity: 0.35 }, { x: 0, opacity: 1, duration: 0.42, ease: 'assenta', delay, stagger: { each: 0.03, ease: 'power2.out' }, clearProps: 'all' });
+  }
+
+  /** Vai a um capítulo deste projeto. */
+  go(at) {
+    if (!this.isOpen || at === this.at || !this.list[at]) return;
+    const way = Math.sign(at - this.at);
+    if (this.zoomed) this.toggleZoom();
+    this.audio.play('toque');
+    this.#chapter(at);
+    this.#keep();
+    this.#tell({ full: false });
+    this.#enter(way);
+  }
+  /** Um passo adiante ou atrás. No fim de um projeto, começa o próximo. */
+  turn(way) {
     if (!this.isOpen) return;
-    const n = this.ids.length, id = this.ids[(this.ids.indexOf(this.id) + way + n) % n], run = this.run = Symbol('apresentação');
-    this.id = id;                                                 // cliques seguidos contam a partir do destino, não do que ainda está na tela
+    const at = this.at + way;
+    if (at < 0) return;
+    if (at < this.list.length) this.go(at); else this.step(1);
+  }
+  /** Troca de projeto. O foco continua no botão que a pessoa usou. */
+  step(way) {
+    if (!this.isOpen) return;
+    const n = this.ids.length, id = this.ids[(this.ids.indexOf(this.id) + way + n) % n];
     if (this.zoomed) this.toggleZoom();
     this.audio.play('toque');
     this.engine.setContext(id, { priority: 'presentation' });
-    const parts = [this.zoom, this.kind, this.name, this.about, this.tech, this.note, this.links];
-    if (this.motion.calm) { this.#fill(id); return; }
-    const { gsap } = this.motion;
-    this.tl?.kill();
-    gsap.killTweensOf(parts);
-    gsap.set(parts, { clearProps: 'all' });
-    parts.forEach(p => p.classList.remove('is-pointed'));
-    await gsap.to(parts, { opacity: 0, x: -40 * way, duration: 0.14, ease: 'power1.in' });
-    if (run !== this.run) return;
-    this.#fill(id);
+    this.#project(id);
+    this.#keep();
     this.dialog.scrollTop = 0;
-    this.tl = gsap.timeline().fromTo([this.zoom, this.name, this.kind], { opacity: 0, x: 60 * way }, { opacity: 1, x: 0, duration: 0.5, ease: 'assenta', stagger: 0.05, clearProps: 'all' });
-    this.#point(run, [this.about, this.tech, this.note, this.links]);
+    this.bus.emit('show:open', { id });
+    this.#tell();
+    if (this.motion.calm) return;
+    this.tl?.kill();
+    this.tl = this.motion.gsap.timeline().fromTo([this.zoom, this.name, this.kind], { x: 60 * way, opacity: 0.35 }, { x: 0, opacity: 1, duration: 0.5, ease: 'assenta', stagger: 0.04, clearProps: 'all' });
+    this.#enter(way, 0.06);
   }
+  /** Se o botão com foco apagou ou sumiu, o foco vai para o que leva adiante. */
+  #keep() { if (document.activeElement === document.body || document.activeElement?.disabled || !this.dialog.contains(document.activeElement)) this.next.focus({ preventScroll: true }); }
 
   toggleZoom() {
     const on = this.dialog.classList.toggle('is-zoomed');
+    this.zoom.setAttribute('aria-pressed', String(on));
     this.zoom.setAttribute('aria-label', on ? 'Reduzir a imagem' : 'Ampliar a imagem');
-    if (on) { this.img.sizes = '100vw'; this.audio.play('abrir'); } else this.audio.play('fechar');
+    this.#look(this.list[this.at].focus);
+    this.audio.play(on ? 'abrir' : 'fechar');
+    this.status.textContent = on ? 'Imagem ampliada.' : 'Imagem no tamanho normal.';
+    if (on && this.img.getAttribute('src') !== this.big) {              // a versão grande só é baixada aqui
+      const { id, big } = this, full = new Image();
+      full.onload = () => { if (this.id === id) this.img.src = big; };
+      full.src = big;
+    }
     this.arthx.measure();
   }
 
   close() {
     if (!this.isOpen) return;
-    this.run = null;
     this.audio.play('fechar');
     this.dialog.close();
   }
   #closed() {
     this.run = null;
     this.tl?.kill();
+    clearTimeout(this.free);
     if (this.zoomed) this.toggleZoom();
-    this.motion.gsap?.set([this.panel, this.zoom, this.kind, this.name, this.about, this.tech, this.links], { clearProps: 'all' });
+    this.motion.gsap?.set([this.panel, this.zoom, this.name, this.kind, ...this.chapter.children], { clearProps: 'all' });
+    this.arthx.hush?.();
     this.arthx.actor.release();
     this.engine.clear('presentation');
     this.arthx.goHome();

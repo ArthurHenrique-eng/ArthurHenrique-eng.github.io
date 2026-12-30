@@ -124,6 +124,7 @@ export class ArthxController {
     this.flight?.kill();
     this.flight = null;
     this.hush();
+    this.waiting = null;
     this.perch = perch;
     if (instant || this.motion.calm) return this.settle(true);
 
@@ -164,6 +165,7 @@ export class ArthxController {
     this.actor.release();
     this.actor.lean(0);
     if (!quiet) { this.actor.kick(-0.13); this.audio.play('pouso'); this.bus.emit('arthx:land', { host: this.host }); }
+    if (this.waiting) { const speech = this.waiting; this.waiting = null; this.say(...speech); }
     this.#gaze();
     this.#power();
   }
@@ -205,7 +207,9 @@ export class ArthxController {
   #endGlance() { if (this.glancing) { clearTimeout(this.glancing); this.glancing = null; this.actor.release(); } }
 
   // --------------------------------------------------------------- fala
+  /** Fala agora. No ar, guarda a frase para o pouso. */
   say(text, seconds = 3.4) {
+    if (this.flight) { this.waiting = [text, seconds]; return; }
     const b = this.bubble;
     clearTimeout(this.talk);
     b.textContent = text;
