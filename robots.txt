@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://arthurhenrique-eng.github.io/sitemap.xml

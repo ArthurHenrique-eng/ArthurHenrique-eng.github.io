@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="pt-BR" data-accent="vermelho">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-nFxNCY2DjhFxwSnp7058dI5r3E4jS4ouDMY5+7bbuec='; style-src 'self' 'sha256-Ngvvth3plOsBTn7B8lkGqas66JJgMv74SWTaougjSJk='; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="color-scheme" content="dark" />
+    <style>@view-transition { navigation: auto; }</style>
+    <script>(function (d) {
+      d.classList.add('js');
+      try {
+        var s = JSON.parse(localStorage.getItem('arthx-ajustes') || '{}');
+        if (['vermelho', 'coral', 'amarelo', 'branco'].indexOf(s.accent) > -1) d.dataset.accent = s.accent;
+        if (s.motion === 'calmo' || s.motion === 'ligado') d.dataset.motion = s.motion;
+        var p = sessionStorage.getItem('arthx-caminho');
+        if (p === 'recrutador' || p === 'projeto') d.dataset.path = p;
+      } catch (e) {}
+      if (d.dataset.motion !== 'ligado' && matchMedia('(prefers-reduced-motion: reduce)').matches) d.dataset.motion = 'calmo';
+    })(document.documentElement);</script>
+    <title>Currículo de Arthur Barbosa</title>
+    <meta name="description" content="Currículo de Arthur Barbosa, desenvolvedor full stack em formação: projetos no ar, tecnologias, formação, certificados e contato. Uma página, para imprimir ou salvar em PDF." />
+    <meta property="og:type" content="profile" />
+    <meta property="og:site_name" content="Arthur Barbosa" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:title" content="Currículo de Arthur Barbosa" />
+    <meta property="og:description" content="Currículo de Arthur Barbosa, desenvolvedor full stack em formação: projetos no ar, tecnologias, formação, certificados e contato. Uma página, para imprimir ou salvar em PDF." />
+    <meta property="og:url" content="https://arthurhenrique-eng.github.io/curriculo.html" />
+    <meta property="og:image" content="https://arthurhenrique-eng.github.io/assets/img/og.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Arthur Barbosa, com o Arthx, uma bola vermelha de olhos grandes, entre o nome e o sobrenome" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Currículo de Arthur Barbosa" />
+    <meta name="twitter:description" content="Currículo de Arthur Barbosa, desenvolvedor full stack em formação: projetos no ar, tecnologias, formação, certificados e contato. Uma página, para imprimir ou salvar em PDF." />
+    <meta name="twitter:image" content="https://arthurhenrique-eng.github.io/assets/img/og.jpg" />
+    <meta name="twitter:image:alt" content="Arthur Barbosa, com o Arthx, uma bola vermelha de olhos grandes, entre o nome e o sobrenome" />
+    <link rel="canonical" href="https://arthurhenrique-eng.github.io/curriculo.html" />
+    <link rel="icon" href="assets/brand/ah.svg" type="image/svg+xml" />
+    <link rel="icon" href="assets/brand/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png" />
+    <link rel="manifest" href="site.webmanifest" />
+    <link rel="preload" href="assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="css/base.css?v=20261230-2" />
+    <link rel="stylesheet" href="css/folha.css?v=20261230-2" />
+    <script type="module" src="js/curriculo.js?v=20261230-2"></script>
+  </head>
+  <body data-page="curriculo">
+    <a class="skip" href="#conteudo">Pular para o conteúdo</a>
+    <nav class="bar" aria-label="Ações do currículo">
+      <a class="btn btn--quiet" href="index.html"><svg class="ic" aria-hidden="true"><use href="assets/icons/sprite.svg?v=20261230-2#i-left" /></svg>Voltar ao portfólio</a>
+      <div class="acts">
+        <a class="btn btn--main" href="assets/curriculo-arthur-barbosa.pdf" download="curriculo-arthur-barbosa.pdf"><svg class="ic" aria-hidden="true"><use href="assets/icons/sprite.svg?v=20261230-2#i-baixar" /></svg>Baixar em PDF</a>
+        <button class="btn btn--quiet" type="button" id="imprimir" hidden><svg class="ic" aria-hidden="true"><use href="assets/icons/sprite.svg?v=20261230-2#i-imprimir" /></svg>Imprimir</button>
+      </div>
+    </nav>
+    <main id="conteudo" class="sheet" tabindex="-1">
+      <header class="sheet__head">
+        <h1>Arthur Barbosa</h1>
+        <p class="sheet__role">Desenvolvedor full stack em formação</p>
+        <ul class="sheet__contact">
+          <li>Belo Horizonte, MG</li>
+          <li><a href="https://wa.me/5531989695319">(31) 98969-5319</a></li>
+          <li><a href="mailto:arthurhpb7@gmail.com">arthurhpb7@gmail.com</a></li>
+          <li><a href="https://www.linkedin.com/in/arthurhenrique-eng/">linkedin.com/in/arthurhenrique-eng</a></li>
+          <li><a href="https://github.com/ArthurHenrique-eng">github.com/ArthurHenrique-eng</a></li>
+          <li><a href="https://arthurhenrique-eng.github.io/">arthurhenrique-eng.github.io</a></li>
+        </ul>
+      </header>
+      <section>
+        <h2>Objetivo</h2>
+        <p>Estágio ou vaga de desenvolvedor júnior. Belo Horizonte, com aulas à noite no SENAC Minas.</p>
+        <p>Divido o problema, testo cada etapa e documento o que construí. Gosto de trabalhar em equipe, me adapto rápido e aprendo o que o projeto pedir. Busco minha primeira oportunidade em tecnologia para contribuir com o que já sei e evoluir com um time.</p>
+      </section>
+      <section>
+        <h2>Projetos no ar</h2>
+        <article><h3>Human3D <a href="https://human3d.pages.dev">human3d.pages.dev</a></h3><p>Atlas de anatomia humana em 3D, em português. A pessoa abre uma parte do corpo, gira, aproxima, isola estruturas e lê a ficha de estudo de cada uma.</p><p class="sheet__stack">React, TypeScript, Three.js, PHP, PostgreSQL. Código privado.</p></article>
+        <article><h3>ChurrasPlan <a href="https://churrasplan.vercel.app">churrasplan.vercel.app</a></h3><p>Calcula a quantidade por convidado, estima o custo, divide a conta e gera uma lista para marcar no mercado. O front-end está na Vercel, e a API em FastAPI, no Render, com MySQL.</p><p class="sheet__stack">Python, FastAPI, MySQL, JavaScript. Código aberto.</p></article>
+        <article><h3>ENEM TRI <a href="https://enemtri.onrender.com">enemtri.onrender.com</a></h3><p>Simulados com as provas oficiais do INEP de 2009 a 2025. Abre o caderno em PDF, marca no cartão-resposta digital, corrige pelo gabarito oficial e estima a nota pela TRI em cada área.</p><p class="sheet__stack">PHP. Código privado.</p></article>
+      </section>
+      <section>
+        <h2>Projeto em equipe</h2>
+        <article><h3>Talentix <a href="https://github.com/PROJETO-SENAC-MINAS/Talentix">github.com/PROJETO-SENAC-MINAS/Talentix</a></h3><p>Recrutamento com perfis, vagas, candidaturas e uma API organizada em módulos. Feito em equipe no curso técnico do SENAC Minas. No histórico do repositório, minhas entregas são a API em Python, o diagrama de classes, o login e o painel do candidato.</p><p class="sheet__stack">Python, FastAPI, MySQL, JavaScript. Código aberto.</p></article>
+      </section>
+      <section>
+        <h2>Outros projetos, com código aberto</h2>
+        <p>Lumora App (Python, Flask, SQLite, JavaScript), Biblioteca (Python, MySQL, HTML, JavaScript), Academia Fit (HTML, CSS, JavaScript), Gestão de Estoque (HTML, CSS, JavaScript) e Sistema Python (Python, Tkinter).</p>
+      </section>
+      <section>
+        <h2>Tecnologias</h2>
+        <dl>
+          <div><dt>Em produto no ar</dt><dd>Python, JavaScript, TypeScript, PHP, SQL, React, Three.js, FastAPI, MySQL e PostgreSQL</dd></div>
+          <div><dt>Em projetos com código aberto</dt><dd>HTML, CSS, Flask, Tkinter e SQLite</dd></div>
+          <div><dt>Em curso, ainda sem projeto</dt><dd>Java e Node.js</dd></div>
+          <div><dt>Em estudo</dt><dd>C#</dd></div>
+          <div><dt>Ferramentas</dt><dd>Git e GitHub, VS Code e Visual Studio 2022</dd></div>
+        </dl>
+      </section>
+      <section>
+        <h2>Formação</h2>
+        <article><h3>Técnico em Desenvolvimento de Sistemas <span>Até julho de 2027</span></h3><p>SENAC Minas, Contagem (MG), Noturno</p></article>
+        <article><h3>Ensino Fundamental e Médio <span>Concluído em dezembro de 2025</span></h3><p>Escola SESI Alvimar Carneiro de Rezende</p></article>
+      </section>
+      <section>
+        <h2>Experiência</h2>
+        <article><h3>Jovem Aprendiz <span>Desde novembro de 2026</span></h3><p>Faleiro</p></article>
+        <article><h3>Desenvolvedor freelance <span>Aberto a novos projetos</span></h3><p>Tecnologia. Sites e sistemas web sob medida, do banco de dados à interface.</p></article>
+      </section>
+      <section>
+        <h2>Certificados <span>14, com 926 horas informadas</span></h2>
+        <ul class="sheet__certs">
+          <li>Programador Web <span>IFRS, 200 h</span></li>
+          <li>Administrador de Banco de Dados <span>IFRS, 200 h</span></li>
+          <li>Programação Básica com Java I <span>IFRS, 40 h</span></li>
+          <li>Node.js: introdução a APIs modernas <span>IFRS, 40 h</span></li>
+          <li>Projeto de Sistemas Web <span>IFRS, 30 h</span></li>
+          <li>PHP para iniciantes <span>IFRS, 30 h</span></li>
+          <li>Backend com PHP: POO e MySQL <span>IFRS, 30 h</span></li>
+          <li>Introdução à Cibersegurança <span>Cisco Networking Academy, 6 h</span></li>
+          <li>Pacote Microsoft Office 2016 <span>Fundação Bradesco, 110 h</span></li>
+          <li>Python, básico e avançado <span>IFMG, 80 h</span></li>
+          <li>Programação Web, básico e avançado <span>IFMG, 80 h</span></li>
+          <li>Programador Java, básico <span>IFMG, 40 h</span></li>
+          <li>Web Designer <span>IFMG, 40 h</span></li>
+          <li>Segurança e Proteção Digital <span>Cisco Networking Academy</span></li>
+        </ul>
+      </section>
+      <section>
+        <h2>Idiomas</h2>
+        <p>Português nativo, inglês e espanhol intermediários.</p>
+      </section>
+    </main>
+  </body>
+</html>

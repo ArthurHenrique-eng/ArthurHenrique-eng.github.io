@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR" data-accent="vermelho">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-nFxNCY2DjhFxwSnp7058dI5r3E4jS4ouDMY5+7bbuec='; style-src 'self' 'sha256-Ngvvth3plOsBTn7B8lkGqas66JJgMv74SWTaougjSJk='; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="color-scheme" content="dark" />
+    <style>@view-transition { navigation: auto; }</style>
+    <script>(function (d) {
+      d.classList.add('js');
+      try {
+        var s = JSON.parse(localStorage.getItem('arthx-ajustes') || '{}');
+        if (['vermelho', 'coral', 'amarelo', 'branco'].indexOf(s.accent) > -1) d.dataset.accent = s.accent;
+        if (s.motion === 'calmo' || s.motion === 'ligado') d.dataset.motion = s.motion;
+        var p = sessionStorage.getItem('arthx-caminho');
+        if (p === 'recrutador' || p === 'projeto') d.dataset.path = p;
+      } catch (e) {}
+      if (d.dataset.motion !== 'ligado' && matchMedia('(prefers-reduced-motion: reduce)').matches) d.dataset.motion = 'calmo';
+    })(document.documentElement);</script>
+    <title>Página não encontrada, Arthur Barbosa</title>
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/assets/brand/ah.svg" type="image/svg+xml" />
+    <link rel="icon" href="/assets/brand/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preload" href="/assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/css/base.css?v=20261230-2" />
+    <link rel="stylesheet" href="/css/folha.css?v=20261230-2" />
+  </head>
+  <body data-page="erro">
+    <a class="skip" href="#conteudo">Pular para o conteúdo</a>
+    <main id="conteudo" class="lost" tabindex="-1">
+      <img src="/assets/arthx/arthx-humor.webp" width="800" height="800" alt="Arthx de boné de hélice, com cara de quem se perdeu" />
+      <h1>Esta página rolou para longe</h1>
+      <p>O endereço mudou ou nunca existiu. O Arthx procurou embaixo do pato e também não achou.</p>
+      <div class="acts">
+        <a class="btn btn--main" href="/">Ir para o início</a>
+        <a class="btn btn--quiet" href="/projetos.html">Ver os projetos</a>
+        <a class="btn btn--quiet" href="/index.html#contato">Falar com o Arthur</a>
+      </div>
+    </main>
+  </body>
+</html>
