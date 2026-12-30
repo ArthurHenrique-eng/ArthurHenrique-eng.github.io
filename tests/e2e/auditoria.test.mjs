@@ -290,6 +290,24 @@ test('16. a abertura nunca mostra um centro vazio nem um círculo vazio na cáps
   await context.close();
 });
 
+test('16. com a imagem dele ainda na rede, a abertura já mostra o Arthx, borrado, e troca pela nítida', async () => {
+  const p = await site.open('404.html', { ...DESKTOP, js: false }), context = await p.context().browser().newContext({ ...DESKTOP }), page = await context.newPage();
+  await p.context().close();
+  let arrive; const held = new Promise(r => { arrive = r; });
+  await page.addInitScript(() => sessionStorage.setItem('arthx-abertura', '1'));   // sem a entrada animada, ele fica parado no lugar
+  await page.route('**/vendor/three/**', r => r.abort()); await page.route('**/arthx-*.webp', async r => { await held; await r.continue(); });
+  await page.goto(`${site.base}index.html`, { waitUntil: 'commit' }); await page.waitForFunction(() => document.documentElement.dataset.ready === '1' && performance.getEntriesByName('first-contentful-paint').length);
+  const color = async () => {
+    const { x, y } = await page.evaluate(() => { const r = document.querySelector('.perch--hero').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height * 0.7 }; });
+    const shot = (await page.screenshot({ clip: { x, y, width: 2, height: 2 } })).toString('base64');
+    return page.evaluate(async data => { const i = new Image(); i.src = `data:image/png;base64,${data}`; await i.decode(); const c = new OffscreenCanvas(1, 1).getContext('2d'); c.drawImage(i, 0, 0); return [...c.getImageData(0, 0, 1, 1).data].slice(0, 3); }, shot);
+  };
+  const [r, g] = await color(); assert.ok(r > 120 && g < 90, `no centro havia rgb(${r}, ${g}, …)`);
+  arrive(); await page.waitForFunction(() => { const i = document.querySelector('#arthxInicial'); return i.complete && i.naturalWidth === 800 && getComputedStyle(i).backgroundImage === 'none'; });
+  const [r2, g2] = await color(); assert.ok(r2 > 120 && g2 < 90, `com a imagem, rgb(${r2}, ${g2}, …)`);
+  await context.close();
+});
+
 test('17. botão desligado parece desligado', async () => {
   const p = await site.open();
   await p.evaluate(() => site.tour.start()); await settled(p);

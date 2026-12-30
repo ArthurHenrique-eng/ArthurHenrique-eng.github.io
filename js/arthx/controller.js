@@ -24,7 +24,7 @@ export class ArthxController {
     this.island = bar?.closest('.island') ?? bar;
     const still = $('#arthxInicial'), seat = still?.parentElement;
     this.img = still ?? el('img', { src: 'assets/arthx/arthx-base.webp', width: 800, height: 800, alt: '' });
-    this.img.classList.remove('hero__still');
+    still?.decode().catch(() => {}).then(() => still.classList.remove('hero__still'));   // até a imagem chegar, fica a versão borrada
     this.hit = el('div', { class: 'stage__hit' });
     this.bubble = el('p', { class: 'say' });
     this.stage = el('div', { class: 'stage', 'aria-hidden': 'true' }, this.img, this.hit, this.bubble);
