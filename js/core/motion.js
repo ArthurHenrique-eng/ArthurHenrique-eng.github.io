@@ -53,6 +53,8 @@ export class MotionSystem {
       for (const list of lists) this.#steps(list, ST);
       const photo = $('.about__frame img');
       if (photo) gsap.fromTo(photo, { yPercent: 0 }, { yPercent: -10.7, ease: 'none', scrollTrigger: { trigger: '.about__frame', start: 'top bottom', end: 'bottom top', scrub: true } });
+      // Na página de projetos, a tela desliza alguns pixels em relação ao texto. O Arthx vai junto, porque senta nela.
+      for (const shot of $$('.tile__shot')) gsap.fromTo(shot, { y: 8 }, { y: -8, ease: 'none', scrollTrigger: { trigger: shot.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } });
       const trail = $('.trail');
       if (trail) gsap.fromTo(trail, { x: 0 }, { x: () => Math.min(0, trail.parentElement.clientWidth - trail.scrollWidth), ease: 'none', scrollTrigger: { trigger: trail, start: 'top bottom', end: 'bottom top', scrub: true, invalidateOnRefresh: true } });
       for (const n of $$('[data-count]')) {

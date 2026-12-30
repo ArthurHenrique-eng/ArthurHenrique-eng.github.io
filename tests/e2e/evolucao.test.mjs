@@ -457,6 +457,15 @@ test('a fala dele nunca cobre texto, botão ou a cápsula, no celular e no noteb
   }
 });
 
+test('na página de projetos a tela do produto desliza de leve com a rolagem, e fica parada no movimento reduzido', async () => {
+  const folga = async (p) => { const out = []; for (const at of [0.85, 0.15]) { await p.evaluate(at => { const e = document.querySelector('#enemtri .tile__shot').parentElement; scrollTo({ top: e.getBoundingClientRect().top + scrollY - innerHeight * at, behavior: 'instant' }); }, at); await p.waitForTimeout(250); out.push(await p.evaluate(() => document.querySelector('#enemtri .tile__text').getBoundingClientRect().top - document.querySelector('#enemtri .tile__shot').getBoundingClientRect().bottom)); } return out[1] - out[0]; };
+  const p = await site.open('projetos.html'), by = await folga(p);
+  assert.ok(by > 5 && by < 20, `${by.toFixed(1)} px`);
+  const calmo = await site.open('projetos.html', { ...DESKTOP, reducedMotion: 'reduce' });
+  assert.equal(Math.round(await folga(calmo)), 0);
+  await Promise.all([p, calmo].map(q => q.context().close()));
+});
+
 test('cada parte veste e fala do seu jeito: nenhum contexto fica sem fala', async () => {
   // A abertura fala pelo nome e pelo caminho; "projetos" é só o título, e quem fala é o primeiro cartão. Decisão: nos cartões
   // da página de projetos ele olha e não fala, porque seriam nove falas seguidas. O que ele diz de cada um está na apresentação.

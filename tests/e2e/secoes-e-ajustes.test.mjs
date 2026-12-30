@@ -234,6 +234,10 @@ test('o formulário confere os campos e só prepara o e-mail', async () => {
   const p = await site.open();
   await p.click('#formContato [type=submit]');
   assert.equal(await p.evaluate(() => document.activeElement.id), 'fNome');
+  assert.match(await p.innerText('#fStatus'), /^Faltam dois ajustes\./);
+  await p.fill('#fEmail', 'ana'); await p.click('#formContato [type=submit]');
+  assert.match(await p.innerText('#fStatus'), /^Faltam três ajustes\./, 'conta os campos de verdade');
+  await p.fill('#fEmail', '');
   await p.fill('#fNome', 'Ana <b>Souza</b>'); await p.fill('#fMensagem', 'Oi, Arthur! Tenho uma vaga de estágio.');
   await p.click('#formContato [type=submit]');
   const href = await p.getAttribute('#emailPronto', 'href');

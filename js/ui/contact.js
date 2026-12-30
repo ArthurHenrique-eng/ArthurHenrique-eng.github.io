@@ -100,7 +100,7 @@ export function initForm({ visit, onDone }) {
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const wrong = Object.keys(fields).filter((key) => !check(key));
-    if (wrong.length) { status.textContent = wrong.length > 1 ? 'Faltam dois ajustes. O primeiro está em foco.' : 'Falta um ajuste. O campo está em foco.'; fields[wrong[0]].focus(); return; }
+    if (wrong.length) { status.textContent = wrong.length > 1 ? `Faltam ${wrong.length === 2 ? 'dois' : 'três'} ajustes. O primeiro está em foco.` : 'Falta um ajuste. O campo está em foco.'; fields[wrong[0]].focus(); return; }
     const values = Object.fromEntries(Object.entries(fields).map(([k, input]) => [k, input.value])), byWhats = e.submitter?.value === 'whatsapp';
     const href = byWhats ? whatsto(values) : mailto({ ...values, intent: visit.intent });
     const copied = !fits(href) && await copyText(letter(values));
