@@ -1,6 +1,6 @@
 // Motion System: GSAP, ScrollTrigger e a mola do Arthx em um lugar só.
 // Tudo aqui é enfeite de algo que já está visível: sem GSAP, a página continua completa.
-import { $, $$ } from './dom.js';
+import { $, $$, el } from './dom.js';
 
 /** Resposta de uma mola amortecida, de 0 a 1. Mesmos números do corpo do Arthx. */
 export function springEase(stiffness, damping, seconds) {
@@ -74,14 +74,17 @@ export class MotionSystem {
   }
   stopScroll() { this.ctx?.revert(); this.ctx = null; }
 
-  /** Número da faixa de prova: sobe de zero ao valor, uma vez. A largura fica presa para o texto não dançar. */
+  /** Número da faixa de prova: sobe de zero ao valor, uma vez. O texto da página é sempre o valor certo;
+   *  o que sobe é um desenho por cima dele, que o leitor de tela não lê. */
   #count(node) {
-    const end = Number(node.dataset.count), state = { v: 0 };
-    node.style.minWidth = `${node.offsetWidth}px`;
+    const end = Number(node.dataset.count), state = { v: 0 }, drawn = el('i', { 'aria-hidden': 'true' }, '0');
+    const done = () => { drawn.remove(); node.classList.remove('is-counting'); };
+    node.append(drawn);
+    node.classList.add('is-counting');
     this.gsap.to(state, {
       v: end, duration: Math.min(1.1, 0.35 + end / 300), ease: 'power2.out',
-      onUpdate: () => { node.textContent = String(Math.round(state.v)); },
-      onComplete: () => { node.textContent = String(end); node.style.minWidth = ''; },
+      onUpdate: () => { drawn.textContent = String(Math.round(state.v)); },
+      onComplete: done, onInterrupt: done,
     });
   }
 

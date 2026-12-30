@@ -13,6 +13,8 @@ import { TERMS, TYPES } from '../../js/data/briefing.js';
 import { FAQ } from '../../js/data/respostas.js';
 
 const n = (value) => `<b data-count="${value}">${value}</b>`;
+/** Links com o mesmo texto dizem, no nome, de qual projeto falam. */
+const named = (p) => `aria-label="${p.link}: ${p.name}"`;
 
 const hero = (k) => `      <section class="hero" id="inicio" data-host="inicio" aria-labelledby="titulo">
         <div class="hero__stage">
@@ -144,7 +146,7 @@ const flow = (k) => `      <section class="sec ai" id="ia" data-host="ia" aria-l
           <section aria-labelledby="t-onde">
             <h3 id="t-onde">Onde isso aparece</h3>
             <ul class="where">
-              ${IN_PROJECTS.map((p) => `<li><h4>${p.name}</h4><p>${esc(p.text)}</p>${p.go ? k.go(p.go, p.link) : k.link(p.href, p.link)}</li>`).join('\n              ')}
+              ${IN_PROJECTS.map((p) => `<li><h4>${p.name}</h4><p>${esc(p.text)}</p>${p.go ? k.go(p.go, p.link, { attrs: named(p) }) : k.link(p.href, p.link, { attrs: named(p) })}</li>`).join('\n              ')}
             </ul>
           </section>
         </div>

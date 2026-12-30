@@ -17,8 +17,8 @@ export const actions = (k, one, small = '') => {
   const cls = (main) => `btn ${main ? 'btn--main' : 'btn--quiet'}${small}`;
   const list = [];
   if (one.live) list.push(k.link(one.live.url, esc(one.live.action), { cls: cls(true) }));
-  if (one.code) list.push(k.link(one.code, 'Ver o código', { cls: cls(!one.live) }));
-  list.push(`<button class="${cls(!list.length)}" type="button" data-present="${one.id}" hidden>Ver com o Arthx</button>`);
+  if (one.code) list.push(k.link(one.code, 'Ver o código', { cls: cls(!one.live), attrs: `aria-label="Ver o código: ${esc(one.name)}"` }));
+  list.push(`<button class="${cls(!list.length)}" type="button" data-present="${one.id}" aria-label="Ver com o Arthx: ${esc(one.name)}" hidden>Ver com o Arthx</button>`);
   return `<div class="acts">\n              ${list.join('\n              ')}\n            </div>`;
 };
 

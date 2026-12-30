@@ -42,6 +42,24 @@ test('os dois caminhos da abertura mudam as chamadas e a mensagem, e não escond
   await p.context().close();
 });
 
+test('os números que sobem são só desenho: quem ouve a página recebe sempre o valor certo', async () => {
+  const p = await site.open();
+  const seen = await p.evaluate(() => new Promise(done => {
+    const nodes = [...document.querySelectorAll('[data-count]')], read = new Set(), shown = new Set(), end = performance.now() + 2600;
+    scrollTo({ top: document.querySelector('.proof').getBoundingClientRect().top + scrollY - 300, behavior: 'instant' });
+    requestAnimationFrame(function look() {
+      for (const n of nodes) {
+        const copy = n.cloneNode(true), drawn = copy.querySelector('[aria-hidden]');
+        if (drawn) { shown.add(drawn.textContent); drawn.remove(); }
+        if (copy.textContent !== n.dataset.count) read.add(`${copy.textContent} em vez de ${n.dataset.count}`);
+      }
+      performance.now() < end ? requestAnimationFrame(look) : done({ wrong: [...read], drawn: shown.size, left: document.querySelectorAll('[data-count] [aria-hidden]').length });
+    });
+  }));
+  assert.deepEqual(seen.wrong, []); assert.ok(seen.drawn > 5, `a contagem aparece (${seen.drawn} valores)`); assert.equal(seen.left, 0, 'e some quando termina');
+  await p.context().close();
+});
+
 test('a faixa de prova diz os números dos dados, e cada fato leva à sua prova', async () => {
   const p = await site.open(), text = await p.locator('.proof').innerText();
   for (const part of [`mais ${LIVE.length - 1} sistemas`, `${PROJECTS.length} projetos`, `${OPEN.length} com código aberto`, `${TOTAL.count} certificados`, `${TOTAL.hours} horas`]) assert.ok(text.includes(part), `${part} em "${text}"`);

@@ -298,6 +298,18 @@ main {
 .proof b {
   font-variant-numeric: tabular-nums;
 }
+.proof b.is-counting {
+  position: relative;
+  color: transparent;
+}
+.proof b.is-counting i {
+  position: absolute;
+  inset: 0;
+  color: var(--text);
+  font-style: normal;
+  line-height: normal;
+  text-align: right;
+}
 .proof a {
   text-decoration: underline;
   text-decoration-color: var(--accent);
