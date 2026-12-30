@@ -52,19 +52,27 @@ export class Navigation {
     const target = d.hash && d.hash !== 'inicio' ? this.#target(d.hash) : null;
     const url = target ? `#${d.hash}` : location.pathname + location.search;
     if (location.hash !== (target ? `#${d.hash}` : '')) history.pushState(null, '', url);
-    this.#travel(d, () => this.scrollTo(target), focus ? () => target ?? $('main') : null);
+    this.#travel(d, target, focus ? target ?? $('main') : null);
     return true;
   }
 
   /** Rola, espera parar e só então entrega o foco e avisa que chegou. */
-  #travel(dest, move, landing) {
-    const turn = ++this.#turn, since = performance.now();
+  async #travel(dest, target, landing) {
+    const turn = ++this.#turn, since = performance.now(), mine = () => turn === this.#turn && this.#touched <= since;
     this.bus.emit('nav:start', { dest, here: true });
-    move().then(() => {
-      if (turn !== this.#turn) return;                            // outra navegação começou no meio do caminho
-      if (landing && this.#touched <= since) this.focus(landing());   // quem já mexeu em outra coisa fica onde está
-      this.bus.emit('nav:end', { dest });
-    });
+    await this.scrollTo(target);
+    // Uma parte da página pode mudar de altura durante a viagem: confere a chegada e completa o caminho.
+    for (let i = 0; i < 3 && mine() && this.#short(target); i++) await this.scrollTo(target);
+    if (turn !== this.#turn) return;                              // outra navegação começou no meio do caminho
+    if (landing && mine()) this.focus(landing);                   // quem já mexeu em outra coisa fica onde está
+    this.bus.emit('nav:end', { dest });
+  }
+
+  /** Parou antes (ou depois) do lugar? No fim da página não há mais para onde rolar. */
+  #short(target) {
+    const top = target ? target.getBoundingClientRect().top - (parseFloat(getComputedStyle(target).scrollMarginTop) || 0) : -scrollY;
+    if (Math.abs(top) < 3) return false;
+    return top < 0 ? scrollY > 1 : scrollY < document.documentElement.scrollHeight - innerHeight - 2;
   }
 
   /** Voltar e avançar: o navegador devolve a posição e o foco vai para o título do que ficou na tela. */

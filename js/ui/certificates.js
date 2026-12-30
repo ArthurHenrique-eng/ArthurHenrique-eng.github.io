@@ -40,7 +40,7 @@ export function initCertificates({ audio, onClose, onFilter }) {
       img.removeAttribute('src');
       $(`[data-certificate="${last?.id}"]`)?.classList.remove('is-open');
       audio.play('fechar');
-      if (last) onClose?.(last);
+      if (last) onClose?.($(`[data-certificate="${last.id}"]`));
     },
   });
   const show = (state) => { dialog.dataset.state = state; waiting.hidden = state !== 'wait'; full.hidden = state !== 'ok'; fail.hidden = state !== 'fail'; };

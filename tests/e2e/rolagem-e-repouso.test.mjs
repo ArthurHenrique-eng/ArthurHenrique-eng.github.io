@@ -66,12 +66,20 @@ test('descer e subir a página: ele passa por todas as seções, em ordem, sem e
   };
   await p.mouse.move(1420, 500);
   await roll(130);
-  const down = await p.evaluate(() => window.path.splice(0)), order = ['sobre', 'human3d', 'churrasplan', 'enemtri', 'talentix', 'tecnologias', 'formacao', 'experiencia', 'contato'];
+  const down = await p.evaluate(() => window.path.splice(0)), order = ['sobre', 'human3d', 'churrasplan', 'enemtri', 'talentix', 'ia', 'tecnologias', 'formacao', 'experiencia', 'briefing', 'contato'];
   assert.deepEqual(down, order);
   await roll(-130);
   assert.deepEqual(await p.evaluate(() => window.path), [...order.slice(0, -1).reverse(), 'inicio']);
-  assert.equal(await p.evaluate(() => site.engine.state.context), 'inicio');
+  await p.waitForFunction(() => site.engine.state.context === 'inicio');   // uma fantasia espontânea pode estar terminando
   assert.deepEqual(p.problems, []);
+  await p.context().close();
+});
+
+test('no título Projetos ele já espera no primeiro cartão, em vez de ficar para trás', async () => {
+  const p = await site.open();
+  await p.evaluate(() => scrollTo({ top: document.getElementById('projetos').getBoundingClientRect().top + scrollY - innerHeight * 0.4, behavior: 'instant' }));
+  await p.waitForFunction(() => site.nav.section === 'projetos');
+  await p.waitForFunction(() => site.arthx.host === 'human3d' && !site.arthx.flight && site.engine.state.context === 'human3d');
   await p.context().close();
 });
 

@@ -34,7 +34,7 @@ export function frame(boxes) {
 const SRC = 'assets/img/optimized/human3d-esqueleto.webp';
 
 export function mount(root, { audio, arthx, animation }) {
-  const image = () => el('img', { src: SRC, width: 677, height: 1751, alt: '', decoding: 'async', draggable: false });
+  const image = () => el('img', { src: SRC, width: 677, height: 1751, alt: '', loading: 'lazy', decoding: 'async', draggable: false });
   const lit = el('div', { class: 'bones__lit', hidden: true }, image());
   const hits = ZONES.map((z) => z.boxes.map((b) => {
     const spot = el('button', { class: 'bones__spot', type: 'button', tabIndex: -1, 'aria-hidden': 'true', 'data-zone': z.id, on: { click: () => pick(z.id) } });

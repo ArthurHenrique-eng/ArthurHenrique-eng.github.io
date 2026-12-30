@@ -78,7 +78,7 @@ const soon = (fn) => setTimeout(fn, 0);
 
 // ------------------------------------------------------- página e Arthx
 /** Partes sem lugar próprio para ele: o Arthx fica na vizinha. */
-const HOST = { certificados: 'formacao', duvidas: 'contato', resumo: 'sobre' };
+const HOST = { resumo: 'sobre', projetos: 'human3d', certificados: 'formacao', duvidas: 'contato' };
 let section = null, started = false, travelling = false, trip = 0;
 const spot = () => HOST[section] ?? section;
 const lookFor = (id) => (id === 'inicio' && visit.path ? paths[visit.path] : id === 'briefing' ? order.look : null) ?? null;
@@ -168,7 +168,8 @@ function perform(run, from) {
 }
 
 // ------------------------------------------------------------- conteúdo
-const layout = () => { window.ScrollTrigger?.refresh(); nav.read(); };
+// A altura da página mudou. O `true` espera a rolagem parar: medir no meio dela cancelaria a viagem até uma seção.
+const layout = () => { window.ScrollTrigger?.refresh(true); nav.read(); };
 [certs, techs, filter, order, assistant, cases] = await Promise.all([
   load('certificados', () => import('./ui/certificates.js'), (m) => m.initCertificates({ audio, onFilter: layout, onClose: (row) => { if (row && story.look(row, { seconds: 1.1, now: true })) arthx.actor.gesture('nod'); } })),
   load('tecnologias', () => import('./ui/tech.js'), (m) => m.initTech({ audio, motion, onProject: (id, from) => show.open(id, from), onCourse: (id, from) => certs.open(id, from), onPick: (id, chip, panel) => { story.react(chip, panel); if (spot() === 'tecnologias') arthx.say(lines.TECH[id]); } })),

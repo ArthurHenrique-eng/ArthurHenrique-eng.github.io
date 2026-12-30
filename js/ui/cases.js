@@ -54,6 +54,9 @@ export function initCases({ audio, motion, arthx, animation, onError, onLayout }
   if (window.IntersectionObserver) {
     const seen = new IntersectionObserver((entries) => { for (const e of entries) if (e.isIntersecting) { seen.unobserve(e.target); show(e.target); } }, { rootMargin: `${AHEAD * 100}% 0px` });
     for (const v of views) seen.observe(v);
+    // Com a página parada, monta as que faltam: quem desce depois não vê cartão mudar de tamanho.
+    const idle = window.requestIdleCallback ?? ((run) => setTimeout(run, 1200));
+    idle(() => { for (const v of views) { seen.unobserve(v); show(v); } }, { timeout: 5000 });
   } else for (const v of views) show(v);
   return { live, fit, show: (id) => show($(`[data-project="${id}"] .view`)) };
 }
