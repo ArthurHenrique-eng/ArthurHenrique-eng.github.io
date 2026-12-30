@@ -1,6 +1,9 @@
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { DESKTOP, PHONE, lab } from './apoio.mjs';
+import { CERTIFICATES, LINKEDIN_LIST, SCHOOL_NAMES, certificate } from '../../js/data/certificados.js';
+import { TECHS, coursesWith, projectsWith } from '../../js/data/tecnologias.js';
+import { KINDS, LANGS, pickProjects } from '../../js/ui/projects.js';
 
 let site;
 before(async () => { site = await lab(); });
@@ -25,9 +28,9 @@ test('o som começa desligado, só liga com um clique e obedece ao volume', asyn
 
 /** Onde a cor de destaque precisa aparecer, com a propriedade e o papel da cor. */
 const PAINTED = {
-  'index.html': [['.hero .btn--main', 'backgroundColor', '--accent'], ['.card__kind', 'color', '--accent-text'], ['.tech__word[aria-pressed=true] .tech__mark', 'backgroundColor', '--accent'], ['.tech__word[aria-pressed=true]', 'backgroundColor', '--accent-soft'], ['.tech__word[aria-pressed=true] .tech__logo', 'color', '--accent-text'], ['.school--now .school__state', 'color', '--accent-text'], ['.cert__icon', 'color', '--accent-text'], ['.cert__go', 'color', '--accent-text'], ['.form .btn--main', 'backgroundColor', '--accent']],
-  'projetos.html': [['.filter [aria-pressed=true]', 'backgroundColor', '--accent'], ['.tile .card__kind', 'color', '--accent-text'], ['.island__links [aria-current]', 'backgroundColor', '--accent-soft']],
-  'experiencias.html': [['.job .btn--main', 'backgroundColor', '--accent']],
+  'index.html': [['.hero .btn--main::before', 'backgroundColor', '--accent'], ['.paths__ball', 'backgroundColor', '--accent'], ['.card__kind', 'color', '--accent-text'], ['.tech__one input:checked + .tech__face', 'backgroundColor', '--accent-soft'], ['.tech__one input:checked + .tech__face .ic', 'color', '--accent-text'], ['.school--now .school__state', 'color', '--accent-text'], ['.cert__icon', 'color', '--accent-text'], ['.cert__go', 'color', '--accent-text'], ['.form .btn--main::before', 'backgroundColor', '--accent'], ['.island__where', 'color', '--accent-text']],
+  'projetos.html': [['#filtro .choice input:checked + span', 'backgroundColor', '--accent'], ['.tile .card__kind', 'color', '--accent-text'], ['.island__links [aria-current]', 'backgroundColor', '--accent-soft']],
+  'experiencias.html': [['.job .btn--main::before', 'backgroundColor', '--accent']],
 };
 test('as quatro cores: valem nas três páginas, sobrevivem a recarregar e pintam o que é interativo', async () => {
   const p = await site.open(), seen = new Set();
@@ -35,7 +38,8 @@ test('as quatro cores: valem nas três páginas, sobrevivem a recarregar e pinta
     await p.waitForTimeout(350);                                 // as cores mudam com uma transição curta
     const r = await p.evaluate(list => {
       const probe = document.body.appendChild(document.createElement('i')), real = v => { probe.style.color = `var(${v})`; return getComputedStyle(probe).color; };
-      const wrong = list.filter(([q, prop, v]) => getComputedStyle(document.querySelector(q))[prop] !== real(v)).map(([q, prop]) => `${q} ${prop}`), accent = real('--accent');
+      const look = q => { const [node, part] = q.split('::'); return getComputedStyle(document.querySelector(node), part && `::${part}`); };
+      const wrong = list.filter(([q, prop, v]) => look(q)[prop] !== real(v)).map(([q, prop]) => `${q} ${prop}`), accent = real('--accent');
       probe.remove();
       return { wrong, accent, name: document.documentElement.dataset.accent };
     }, PAINTED[url]);
@@ -90,65 +94,113 @@ test('o ajuste de movimento chega aos figurinos já carregados', async () => {
   await p.context().close();
 });
 
-test('escolher uma tecnologia mostra os projetos e cursos dela', async () => {
-  const p = await site.open();
-  assert.equal((await p.textContent('.tech .needs-js')).trim(), 'Selecione uma tecnologia para ver os projetos e cursos relacionados.');
-  assert.deepEqual(await p.$$eval('.tech__name', n => n.map(x => x.textContent)), ['Python', 'JavaScript', 'SQL', 'PHP', 'HTML', 'CSS', 'Java', 'Node.js']);
-  for (const w of await p.$$('.tech__word')) {
-    await w.click();
-    assert.ok(await w.$eval('.tech__logo', n => n.getBoundingClientRect().width >= 30 && n.querySelector('use').getBBox().width > 0), 'logotipo desenhado');
-    assert.deepEqual([await w.getAttribute('aria-pressed'), await p.locator('.tech__word[aria-pressed=true]').count()], ['true', 1]);
-    const name = (await w.$eval('.tech__name', n => n.textContent)).trim(), title = await p.textContent('#provas h3');
-    assert.ok(title.startsWith(`${name}: `) && /\d/.test(title), title);
-    assert.ok(await p.$$eval('#provas li', n => n.length) > 0, name);
+test('escolher uma tecnologia mostra onde ela aparece, em qualquer uma das 18', async () => {
+  const p = await site.open(), names = await p.$$eval('.tech__one b', n => n.map(x => x.textContent));
+  assert.deepEqual(names, TECHS.map(t => t.name));
+  assert.equal(await p.locator('.tech__one input[type=radio]').count(), 18, 'escolha única: botões de opção de verdade');
+  for (const t of TECHS) {
+    const one = p.locator(`.tech__one:has(input[value="${t.id}"])`);
+    await one.click();
+    assert.ok(await one.locator('.ic').evaluate(n => n.getBoundingClientRect().width >= 22 && n.querySelector('use').getBBox().width > 0), `${t.name}: logotipo desenhado`);
+    const r = await p.evaluate(() => ({ on: [...document.querySelectorAll('.tech__one input:checked')].map(i => i.value), title: document.querySelector('#provas h3').textContent, items: document.querySelectorAll('#provas .tech__part li').length, gap: document.querySelector('#provas .tech__gap')?.textContent ?? '', text: document.querySelector('#provas').innerText }));
+    assert.deepEqual([r.on, r.title], [[t.id], t.name]);
+    assert.ok(r.items > 0 || r.gap.length > 20, `${t.name}: sem prova e sem explicação`);
+    if (!projectsWith(t).length) assert.ok(r.gap.length > 20, `${t.name}: sem projeto, diz o próximo passo`);
+    const hours = coursesWith(t).reduce((n, c) => n + c.hours, 0);
+    if (hours) assert.match(r.text, new RegExp(`som[a|e]\\w* ${hours} h|${hours} h`), `${t.name}: a conta dos cursos confere`);
   }
-  await p.click('.tech__word[data-lang=python]'); await p.click('#provas button:has-text("ChurrasPlan")');
+  await p.locator('.tech__one:has(input[value=python])').click(); await p.click('#provas button:has-text("ChurrasPlan")');
   await p.waitForFunction(() => document.querySelector('.show').open);
-  await p.context().close();
-});
-
-test('todos os certificados abrem, e o LinkedIn só depois da imagem', async () => {
-  const p = await site.open();
-  const n = await p.locator('[data-certificate]').count();
-  assert.equal(n, 14);
-  for (let i = 0; i < n; i++) {
-    const b = p.locator('[data-certificate]').nth(i);
-    await b.click();
-    await p.waitForFunction(() => document.querySelector('.cert-modal__foot a').getAttribute('aria-disabled') === 'false');
-    assert.match(await p.getAttribute('.cert-modal__foot a', 'href'), /^https:\/\/www\.linkedin\.com\//);
-    assert.ok(await p.evaluate(() => { const i = document.querySelector('.cert-modal__img img'); return i.naturalWidth > 300 && i.getBoundingClientRect().width > 200 && document.querySelectorAll('.cert__open.is-open').length === 1; }), 'imagem inteira e linha marcada');
-    assert.equal(await p.getAttribute('.cert-modal__img', 'href'), await b.getAttribute('href'));
-    assert.ok(await p.evaluate(() => { const r = document.querySelector('#certificado').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }), 'cabe na tela');
-    await p.keyboard.press('Escape');
-  }
   assert.deepEqual(p.problems, []);
   await p.context().close();
 });
 
-test('certificado que não carrega avisa, mantém o LinkedIn fechado e tenta de novo', async () => {
+test('todos os certificados abrem, com o LinkedIn livre desde o começo e o nome certo no botão', async () => {
   const p = await site.open();
-  const link = () => p.evaluate(() => { const a = document.querySelector('.cert-modal__foot a'); return [a.getAttribute('aria-disabled'), a.hasAttribute('href')]; });
+  const n = await p.locator('[data-certificate]').count(), labels = [];
+  assert.equal(n, 14);
+  for (let i = 0; i < n; i++) {
+    const b = p.locator('[data-certificate]').nth(i), one = certificate(await b.getAttribute('data-certificate'));
+    await b.click();
+    // Decisão: o link não espera mais a imagem. Quem só quer conferir no LinkedIn não depende dela.
+    assert.equal(await p.getAttribute('.cert-modal__foot a', 'aria-disabled'), null);
+    assert.equal(await p.getAttribute('.cert-modal__foot a', 'href'), one.linkedin ?? LINKEDIN_LIST);
+    labels.push((await p.textContent('.cert-modal__foot a')).trim());
+    await p.waitForFunction(() => document.querySelector('#certificado').dataset.state === 'ok');
+    assert.ok(await p.evaluate(() => { const i = document.querySelector('.cert-modal__img img'); return i.naturalWidth > 300 && i.getBoundingClientRect().width > 200 && document.querySelectorAll('.cert__open.is-open').length === 1; }), 'imagem inteira e linha marcada');
+    assert.equal(await p.getAttribute('.cert-modal__img', 'href'), await b.getAttribute('href'));
+    const text = await p.evaluate(() => document.querySelector('#certificado').innerText);
+    for (const part of [one.name, ...(one.hours ? [`${one.hours} h`] : [])]) assert.ok(text.includes(part), `${one.name}: falta ${part}`);
+    assert.ok(text.includes(one.by) || text.includes(SCHOOL_NAMES[one.by]), `${one.name}: falta a instituição`);
+    assert.ok(await p.evaluate(() => { const r = document.querySelector('#certificado').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }), 'cabe na tela');
+    await p.keyboard.press('Escape');
+  }
+  assert.equal(labels.filter(l => l === 'Ver a credencial no LinkedIn').length, CERTIFICATES.filter(c => c.linkedin).length);
+  assert.equal(labels.filter(l => l === 'Ver a lista no LinkedIn').length, CERTIFICATES.filter(c => !c.linkedin).length);
+  assert.deepEqual(p.problems, []);
+  await p.context().close();
+});
+
+test('certificado que não carrega avisa, deixa o LinkedIn livre e tenta de novo', async () => {
+  const p = await site.open();
   await p.route('**/certificados/**', r => r.abort());
   await p.click('.cert__open >> nth=2');
   await p.waitForSelector('.cert-modal__fail', { state: 'visible' });
-  assert.match(await p.textContent('.cert-modal__fail'), /Não foi possível carregar/);
-  assert.deepEqual(await link(), ['true', false]);
+  assert.match(await p.textContent('.cert-modal__fail'), /A imagem não carregou/);
+  assert.match(await p.getAttribute('.cert-modal__foot a', 'href'), /^https:\/\/www\.linkedin\.com\//);
   await p.unroute('**/certificados/**');
   await p.click('.cert-modal__fail button');
   await p.waitForSelector('.cert-modal__img', { state: 'visible' });
-  assert.deepEqual(await link(), ['false', true]);
   await p.keyboard.press('Escape');
   await p.waitForFunction(() => !document.querySelector('.cert__open.is-open') && document.activeElement.matches('.cert__open'));   // a linha apaga e recebe o foco de volta
   await p.context().close();
 });
 
-test('o filtro de projetos conta certo e não esconde o Arthx', async () => {
+test('certificado que demora diz que está carregando, em voz alta, e desiste depois do prazo', async () => {
+  const p = await site.open();
+  await p.clock.install();
+  await p.route('**/certificados/**', () => {});                    // a resposta nunca vem
+  await p.click('.cert__open >> nth=1');
+  assert.equal(await p.getAttribute('#certificado', 'data-state'), 'wait');
+  assert.ok(await p.evaluate(() => [...document.querySelectorAll('#certificado [role=status], #certificado [aria-live]')].some(n => /carregando/i.test(n.textContent))), 'a espera é anunciada');
+  await p.clock.runFor(12_500);
+  assert.equal(await p.getAttribute('#certificado', 'data-state'), 'fail');
+  assert.ok(await p.isVisible('.cert-modal__fail button:has-text("Tentar de novo")'));
+  await p.context().close();
+});
+
+test('busca, filtros e ordem dos projetos: a conta, a cápsula e o Arthx acompanham', async () => {
   const p = await site.open('projetos.html');
-  for (const b of await p.$$('[data-filter]')) {
-    await b.click();
-    const r = await p.evaluate(() => { const lang = document.querySelector('[data-filter][aria-pressed=true]').dataset.filter, on = [...document.querySelectorAll('.tile:not([hidden])')]; return { n: on.length, right: on.every(t => !lang || t.dataset.langs.split(' ').includes(lang)), status: document.querySelector('#filtroStatus').textContent, seen: document.querySelector('.stage').getClientRects().length > 0 }; });
-    assert.ok(r.n > 0 && r.right && r.seen && r.status.includes(`${r.n} projeto`), JSON.stringify(r));
+  const read = () => p.evaluate(() => { const on = [...document.querySelectorAll('.tile:not([hidden])')]; return { ids: on.map(t => t.id), status: document.querySelector('#filtroStatus').textContent, where: document.querySelector('#ilhaOnde').textContent, seen: document.querySelector('.stage').getClientRects().length > 0 }; });
+  let tried = 0;
+  const [byLang, byKind] = [0, 1].map(i => p.locator('#filtro fieldset').nth(i));
+  for (const lang of ['', ...LANGS.map(l => l.id)]) for (const kind of ['', ...KINDS.map(k => k.id)]) {
+    await byLang.locator(`label:has(input[value="${lang}"])`).click(); await byKind.locator(`label:has(input[value="${kind}"])`).click();
+    const want = pickProjects({ lang, kind }).map(x => x.id), r = await read();
+    assert.deepEqual([...r.ids].sort(), [...want].sort(), `${lang || 'todas'} e ${kind || 'todos'}`);
+    if (want.length) assert.ok(r.seen && r.status.startsWith(`${want.length} `), JSON.stringify(r));
+    else assert.ok(await p.isVisible('#vazio'), 'sem resultado, a página diz e oferece limpar');
+    tried++;
   }
+  assert.ok(tried >= 30, `só ${tried} combinações`);
+  await p.click('#filtro button:has-text("Limpar filtros")');
+  assert.equal((await read()).ids.length, 9);
+  await p.fill('#filtro input[type=search]', 'churrasco');
+  await p.waitForFunction(() => document.querySelectorAll('.tile:not([hidden])').length === 1);
+  assert.deepEqual((await read()).ids, ['churrasplan']);
+  await p.context().close();
+});
+
+test('filtrar relê onde a pessoa está: nada de cápsula presa num cartão escondido', async () => {
+  const p = await site.open('projetos.html');
+  await p.evaluate(() => document.getElementById('biblioteca').scrollIntoView({ behavior: 'instant', block: 'center' }));
+  await p.waitForFunction(() => /Biblioteca/.test(document.querySelector('#ilhaOnde').textContent) && site.arthx.host === 'biblioteca');
+  await p.locator('#filtro fieldset').nth(1).locator('label:has-text("Em equipe")').click({ force: true });
+  await p.waitForFunction(() => { const tile = [...document.querySelectorAll('.tile:not([hidden])')].map(t => t.querySelector('h2').textContent); return tile.length > 0 && !/Biblioteca/.test(document.querySelector('#ilhaOnde').textContent) && site.engine.state.context !== 'biblioteca' && !site.arthx.flight && site.arthx.stage.getClientRects().length > 0; });
+  await p.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+  await p.waitForTimeout(600);
+  const r = await p.evaluate(() => { const id = site.nav.section, el = document.getElementById(id) ?? document.querySelector(`[data-host="${id}"]`); return { id, seen: el.getClientRects().length > 0 }; });
+  assert.ok(r.seen, `no fim da página, a última parte visível, não uma escondida: ${r.id}`);
   await p.context().close();
 });
 
@@ -160,7 +212,7 @@ test('o Arthx e os acessórios não cobrem botões nem títulos', async () => {
     const covered = await lista.evaluate(() => {
       const perch = document.querySelector('.perch--page').getBoundingClientRect(), ball = perch.width * 0.486;
       const left = perch.right - ball * 2.14, top = document.querySelector('.seat').getBoundingClientRect().top - ball * 1.42;
-      const filter = [...document.querySelectorAll('.filter button')].filter(b => { const r = b.getBoundingClientRect(); return r.right > left && r.bottom > top; });
+      const filter = [...document.querySelectorAll('#filtro :is(.choice span, .find, select, button), #filtroStatus')].filter(b => { const r = b.getBoundingClientRect(); return r.width && r.right > left && r.bottom > top; });
       const tiles = [...document.querySelectorAll('.tile')], last = tiles.map(t => t.querySelector('.acts').getBoundingClientRect().bottom);
       const rows = tiles.filter(t => {
         const y = t.getBoundingClientRect().top, d = t.querySelector('.perch--tile').getBoundingClientRect().width * 0.486;
@@ -182,6 +234,10 @@ test('o formulário confere os campos e só prepara o e-mail', async () => {
   const p = await site.open();
   await p.click('#formContato [type=submit]');
   assert.equal(await p.evaluate(() => document.activeElement.id), 'fNome');
+  assert.match(await p.innerText('#fStatus'), /^Faltam dois ajustes\./);
+  await p.fill('#fEmail', 'ana'); await p.click('#formContato [type=submit]');
+  assert.match(await p.innerText('#fStatus'), /^Faltam três ajustes\./, 'conta os campos de verdade');
+  await p.fill('#fEmail', '');
   await p.fill('#fNome', 'Ana <b>Souza</b>'); await p.fill('#fMensagem', 'Oi, Arthur! Tenho uma vaga de estágio.');
   await p.click('#formContato [type=submit]');
   const href = await p.getAttribute('#emailPronto', 'href');
@@ -191,10 +247,16 @@ test('o formulário confere os campos e só prepara o e-mail', async () => {
 
 test('copiar avisa quem usa e quem ouve a página', async () => {
   const p = await site.open('index.html', { ...DESKTOP, permissions: ['clipboard-read', 'clipboard-write'] });
-  await p.click('[data-copy]');
+  const button = '#contato [data-copy=email]';
+  await p.click(button);
+  await p.waitForFunction(() => /copiado/i.test(document.querySelector('#aviso').textContent));
   assert.equal(await p.evaluate(() => navigator.clipboard.readText()), 'arthurhpb7@gmail.com');
-  assert.match(await p.textContent('#aviso'), /copiado/);
   assert.equal(await p.getAttribute('#aviso', 'role'), 'status');
+  assert.ok(await p.evaluate(q => { const b = document.querySelector(q); return b.classList.contains('is-ok') && /copiado/i.test(b.textContent); }, button), 'confirma no próprio botão');
+  // Copiar de novo volta a avisar quem ouve a página: o texto sai e entra outra vez.
+  await p.evaluate(() => { window.said = []; new MutationObserver(() => window.said.push(document.querySelector('#aviso').textContent)).observe(document.querySelector('#aviso'), { childList: true, characterData: true, subtree: true }); });
+  await p.click(button);
+  await p.waitForFunction(() => window.said.some(t => t === '') && /copiado/i.test(window.said.at(-1)));
   await p.context().close();
 });
 

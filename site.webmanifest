@@ -1,0 +1,44 @@
+{
+  "name": "Arthur Barbosa, desenvolvedor full stack",
+  "short_name": "Arthur Barbosa",
+  "description": "Portfólio de Arthur Barbosa, apresentado pelo Arthx.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "browser",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": [
+    {
+      "src": "assets/brand/ah.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "assets/brand/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/brand/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/brand/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Todos os projetos",
+      "url": "./projetos.html"
+    },
+    {
+      "name": "Currículo",
+      "url": "./curriculo.html"
+    }
+  ]
+}

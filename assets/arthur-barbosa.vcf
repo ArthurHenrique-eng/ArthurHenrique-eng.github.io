@@ -1,0 +1,13 @@
+BEGIN:VCARD
+VERSION:3.0
+N:Barbosa;Arthur;;;
+FN:Arthur Barbosa
+TITLE:Desenvolvedor full stack em formação
+TEL;TYPE=CELL:+5531989695319
+EMAIL;TYPE=INTERNET:arthurhpb7@gmail.com
+URL:https://arthurhenrique-eng.github.io/
+URL:https://www.linkedin.com/in/arthurhenrique-eng/
+URL:https://github.com/ArthurHenrique-eng
+ADR;TYPE=HOME:;;;Belo Horizonte;MG;;Brasil
+NOTE:Aberto a estágio\, vaga júnior e projeto freelance.
+END:VCARD

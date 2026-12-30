@@ -8,22 +8,22 @@ const FAST = 1500;
 /** Pausa mínima entre duas olhadas e quanto dura cada uma, em segundos. */
 const REST = 0.7, LOOK = 1.3;
 /** O que merece uma olhada quando chega à altura da leitura. */
-const BEATS = '.hero__foot, .about__frame, .about__text, .card__name, .card__body, .academic__text, .tech__words, .tech__proof, .school, .cert__open, .work__offer, .steps li, .channels, .form, .faq summary, .job';
+const BEATS = '.hero__foot, .proof, .about__frame, .about__text, .pitch__rows, .card__name, .card__body, .case, .more__name, .flow__stage, .prompt, .trace, .locks li, .tech__pick, .tech__proof, .school, .cert__open, .work__offer, .steps li, .order__card, .channels, .form, .faq summary, .job, .line__stop';
 /** Partes sem lugar próprio para ele: em vez de pular, faz um gesto. */
-const MOVES = { certificados: 'concordar', duvidas: 'inclinar' };
+const MOVES = { certificados: 'concordar' };
 const MOVE_REST = 25;
 
 export class ScrollStory {
   /**
    * @param {object} o
-   * @param {() => void} o.follow   leva o Arthx (lugar e roupa) à seção atual
+   * @param {() => Promise<boolean>} o.follow   leva o Arthx (lugar e roupa) à seção atual; false se foi interrompido
    * @param {() => boolean} o.free  verdadeiro quando nenhuma janela, menu ou navegação está no comando
    */
   constructor({ bus, motion, arthx, animation, engine, follow, free }) {
     Object.assign(this, { motion, arthx, animation, engine, follow, free });
     this.speed = 0;
     this.pending = false;
-    this.looked = 0;
+    this.looked = -REST;
     this.moved = new Map();
     this.end = () => { this.speed = 0; this.settle(); };
     bus.on('arthx:land', () => this.settle());
@@ -60,7 +60,8 @@ export class ScrollStory {
   settle() {
     if (!this.pending || !this.free() || this.arthx.flight || (this.speed > FAST && !this.motion.calm)) return;
     this.pending = false;
-    this.follow();
+    // Uma janela pode abrir enquanto a roupa baixa: aí o pedido fica guardado para quando ela fechar.
+    this.follow().then((arrived) => { if (!arrived && !this.free()) this.pending = true; });
   }
 
   look(target, { seconds = LOOK, now = false } = {}) {

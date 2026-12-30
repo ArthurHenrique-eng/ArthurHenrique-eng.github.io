@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-29T07:50:00+00:00",
+  "generatedAt": "2026-12-30T07:30:00+00:00",
   "title": "Design System: Arthur Barbosa",
   "extensions": {
     "colorMeta": {
@@ -8,101 +8,117 @@
         "canonical": "#000000",
         "role": "Fundo da página"
       },
+      "trough": {
+        "canonical": "#0b0b0c",
+        "role": "Fundo de trilhos e campos"
+      },
+      "well": {
+        "canonical": "#0c0c0e",
+        "role": "Fundo das demonstrações"
+      },
+      "island": {
+        "canonical": "#0d0d0f",
+        "role": "Cápsula da ilha"
+      },
       "surface": {
         "canonical": "#161619",
         "role": "Cartões e painéis"
       },
+      "surface-1": {
+        "canonical": "#1a1a1e",
+        "role": "Segundo cartão da pilha"
+      },
       "surface-2": {
         "canonical": "#1f1f23",
-        "role": "Botões do menu radial e cartão do ENEM TRI"
+        "role": "Botões do menu radial e cartões internos da pilha"
       },
       "surface-3": {
         "canonical": "#2a2a30",
-        "role": "Botão secundário e hover"
-      },
-      "surface-hover": {
-        "canonical": "#3a3a42",
-        "role": "surface-hover"
-      },
-      "card-churrasplan": {
-        "canonical": "#1a1a1e",
-        "role": "card-churrasplan"
-      },
-      "island": {
-        "canonical": "#0d0d0f",
-        "role": "island"
-      },
-      "field": {
-        "canonical": "#0b0b0c",
-        "role": "field"
+        "role": "Botão secundário e item sob o mouse"
       },
       "line": {
         "canonical": "#2d2d33",
-        "role": "line"
+        "role": "Divisória"
       },
-      "island-line": {
+      "rim": {
         "canonical": "#34343b",
-        "role": "island-line"
+        "role": "Contorno da ilha"
       },
-      "chip-line": {
-        "canonical": "#3b3b43",
-        "role": "chip-line"
+      "seam": {
+        "canonical": "#45454f",
+        "role": "Contorno de opção e trilho do interruptor"
       },
       "control": {
         "canonical": "#797983",
-        "role": "control"
+        "role": "Borda de campo, com contraste de não-texto"
       },
-      "switch-off": {
-        "canonical": "#55555f",
-        "role": "switch-off"
+      "dim": {
+        "canonical": "#92929c",
+        "role": "Texto de opção apagada"
       },
-      "text": {
-        "canonical": "#f2f2f4",
-        "role": "text"
-      },
-      "island-link": {
-        "canonical": "#d5d5db",
-        "role": "island-link"
+      "faint": {
+        "canonical": "#9a9aa4",
+        "role": "Texto de exemplo nos campos"
       },
       "muted": {
         "canonical": "#b0b0b8",
         "role": "Texto de apoio"
       },
-      "placeholder": {
-        "canonical": "#9a9aa4",
-        "role": "placeholder"
+      "soft": {
+        "canonical": "#d5d5db",
+        "role": "Links da ilha"
       },
-      "word-off": {
-        "canonical": "#86868f",
-        "role": "word-off"
+      "text": {
+        "canonical": "#f2f2f4",
+        "role": "Texto e títulos"
+      },
+      "paper": {
+        "canonical": "#fbfcfe",
+        "role": "Fundo da tela do Human3D"
       },
       "white": {
         "canonical": "#ffffff",
-        "role": "white"
+        "role": "Texto sobre o vermelho"
       },
       "red": {
         "canonical": "#e1141f",
-        "role": "Arthx e ação principal"
+        "role": "Arthx e cor de destaque de fábrica"
       },
       "red-hover": {
-        "canonical": "#cc0f1a",
-        "role": "red-hover"
+        "canonical": "#c70f19",
+        "role": "Botão principal com o mouse"
       },
       "red-text": {
-        "canonical": "#ff6a6e",
-        "role": "Texto de destaque"
-      },
-      "point": {
-        "canonical": "#ffc83d",
-        "role": "Fala, apontamento e foco"
+        "canonical": "#ff5a60",
+        "role": "Vermelho como texto, ícone ou linha"
       },
       "coral": {
-        "canonical": "#ff7f6e",
-        "role": "coral"
+        "canonical": "#ff8a65",
+        "role": "Cor de destaque coral"
+      },
+      "coral-hover": {
+        "canonical": "#ffa081",
+        "role": "Coral com o mouse"
       },
       "coral-text": {
-        "canonical": "#ff9a8c",
-        "role": "coral-text"
+        "canonical": "#ffa585",
+        "role": "Coral como texto"
+      },
+      "yellow": {
+        "canonical": "#ffc83d",
+        "role": "Cor de destaque amarela"
+      },
+      "yellow-hover": {
+        "canonical": "#ffd66e",
+        "role": "Amarelo com o mouse"
+      },
+      "silver": {
+        "canonical": "#f2f2f4",
+        "role": "Cor de destaque branca"
+      },
+      "voice": {
+        "canonical": "#ffc83d",
+        "role": "Voz do Arthx: balão de fala e sinal da visita"
       }
     },
     "typographyMeta": {
@@ -152,8 +168,8 @@
     "shadows": [
       {
         "name": "ilha",
-        "value": "0 0 0 1px #34343b, 0 18px 40px -12px rgb(0 0 0 / 0.9)",
-        "purpose": "A ilha flutua sobre conteúdo claro e escuro."
+        "value": "0 0 0 1px #34343b, 0 10px 24px -14px rgb(0 0 0 / 0.9)",
+        "purpose": "A ilha flutua sobre conteúdo claro e escuro. É a única sombra do site."
       }
     ],
     "motion": [
@@ -185,7 +201,7 @@
     "brandAssets": [
       {
         "path": "assets/brand/ah.svg",
-        "purpose": "Favicon"
+        "purpose": "Ícone do site: AH com a bola vermelha do Arthx"
       },
       {
         "path": "assets/brand/marca-dagua.svg",
@@ -206,13 +222,13 @@
       "name": "Dynamic Island",
       "kind": "navigation",
       "refersTo": "island",
-      "description": "Cápsula fixa com quatro estados."
+      "description": "Cápsula fixa com quatro estados. O painel tem só ajustes e poucos atalhos."
     },
     {
       "name": "Menu radial",
       "kind": "navigation",
       "refersTo": "radial-item",
-      "description": "19 links em volta do Arthx."
+      "description": "21 links em volta do Arthx: quatro principais perto dele e os outros no anel."
     },
     {
       "name": "Botão principal",
@@ -230,13 +246,31 @@
       "name": "Cartão de projeto",
       "kind": "card",
       "refersTo": "card",
-      "description": "Painel que gruda e é coberto pelo próximo."
+      "description": "Painel que gruda e é coberto pelo próximo, com demonstração e captura."
+    },
+    {
+      "name": "Demonstração",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "O projeto feito em pequeno, com o aviso do que é simplificado."
+    },
+    {
+      "name": "Busca",
+      "kind": "dialog",
+      "refersTo": "card",
+      "description": "Seções, projetos, tecnologias, certificados e ações, por Ctrl ou Cmd + K."
+    },
+    {
+      "name": "Montador de briefing",
+      "kind": "form",
+      "refersTo": "card",
+      "description": "Cinco passos, prévia editável e quatro saídas."
     },
     {
       "name": "Fala do Arthx",
       "kind": "tooltip",
       "refersTo": "speech",
-      "description": "Uma frase curta, uma vez por seção."
+      "description": "Uma frase curta, uma vez por seção, ao lado dele e nunca sobre texto."
     }
   ],
   "narrative": {
@@ -245,8 +279,9 @@
     "keyCharacteristics": [
       "Preto de verdade",
       "Archivo larga nos títulos",
-      "Vermelho para agir, amarelo para apontar",
-      "Profundidade por sobreposição"
+      "Vermelho para agir, amarelo para falar",
+      "Profundidade por sobreposição",
+      "Projeto demonstrado, não só mostrado"
     ],
     "rules": [
       {
@@ -258,15 +293,23 @@
         "name": "Vermelho é dele",
         "body": "A cor de destaque muda; o Arthx, não.",
         "section": "colors"
+      },
+      {
+        "name": "Uma cena por seção",
+        "body": "Cada parte tem um momento próprio, e só um. Se tudo chama atenção, nada chama.",
+        "section": "overview"
       }
     ],
     "dos": [
       "Usar a mola do Arthx em movimentos novos",
-      "Mostrar a tela real do projeto"
+      "Mostrar a tela real do projeto",
+      "Dizer o que é ilustrativo na própria demonstração"
     ],
     "donts": [
       "Mudar o corpo, o rosto ou o vermelho do Arthx",
-      "Tocar som sem a pessoa ligar"
+      "Tocar som sem a pessoa ligar",
+      "Pintar superfície grande com o amarelo da voz",
+      "Esconder conteúdo por causa do caminho do visitante"
     ]
   }
 }

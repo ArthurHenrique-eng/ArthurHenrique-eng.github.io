@@ -3,20 +3,23 @@ name: Arthur Barbosa
 description: Portfólio escuro conduzido pelo Arthx, uma bola vermelha elástica que encosta em tudo e se veste para cada projeto.
 colors:
   bg: "#000000"
+  trough: "#0b0b0c"
+  well: "#0c0c0e"
+  island: "#0d0d0f"
   surface: "#161619"
+  surface-1: "#1a1a1e"
   surface-2: "#1f1f23"
   surface-3: "#2a2a30"
-  card-churrasplan: "#1a1a1e"
-  island: "#0d0d0f"
-  field: "#0b0b0c"
   line: "#2d2d33"
-  island-line: "#34343b"
+  rim: "#34343b"
+  seam: "#45454f"
   control: "#797983"
-  switch-off: "#55555f"
-  text: "#f2f2f4"
-  island-link: "#d5d5db"
+  dim: "#92929c"
+  faint: "#9a9aa4"
   muted: "#b0b0b8"
-  placeholder: "#9a9aa4"
+  soft: "#d5d5db"
+  text: "#f2f2f4"
+  paper: "#fbfcfe"
   white: "#ffffff"
   red: "#e1141f"
   red-hover: "#c70f19"
@@ -110,7 +113,8 @@ rounded:
   fala: "20px"
   tela: "clamp(14px, 1.6vw, 24px)"
   ilha: "28px"
-  cartao: "clamp(28px, 3.4vw, 52px)"
+  cartao: "clamp(28px, 2.6vw, 44px)"
+  janela: "clamp(28px, 3.4vw, 52px)"
   pilula: "999px"
   bola: "50%"
 spacing:
@@ -159,28 +163,31 @@ components:
 
 ## Overview
 
-**Estrela-guia: um material elástico só.** O Arthx é uma bola de vinil vermelha, e tudo na página responde como ele: estica, amassa e assenta com a mesma mola. Ele encosta nas coisas. Afasta o nome do Arthur na abertura, senta nas fotos e nos painéis, pula de um projeto para o outro e troca de roupa em cada um.
+**Estrela-guia: um material elástico só.** O Arthx é uma bola de vinil vermelha, e tudo na página responde como ele: estica, amassa e assenta com a mesma mola. Ele encosta nas coisas. Afasta o nome do Arthur na abertura, senta nas fotos e nos nomes dos projetos, pula de um para o outro e troca de roupa em cada um.
 
-O palco é preto de verdade. Nada disputa com o personagem, com as telas dos projetos e com os títulos largos. O modo do site é Experience: a pessoa passeia pelo trabalho e sai por um canal de contato.
+O palco é preto de verdade. Nada disputa com o personagem, com as demonstrações e com os títulos largos. O modo do site é Experience: a pessoa passeia pelo trabalho e sai por um canal de contato.
+
+**O recrutador vem primeiro.** Em dez segundos, sem descobrir nada, dá para ler o nome, o que o Arthur faz, os projetos e como falar com ele. A brincadeira fica em volta desse caminho, nunca na frente dele.
 
 Referências: a linguagem de movimento de Eros Ribeiro (um personagem que conduz a página) e a clareza da interface do Human3D. Nenhum código, imagem ou elemento desses sites foi copiado.
 
 ## Colors
 
-- **Preto `bg`** é o fundo. As superfícies sobem em três degraus de cinza (`surface`, `surface-2`, `surface-3`), sem sombra e sem degradê.
+- **Preto `bg`** é o fundo. As superfícies sobem em degraus de cinza (`surface`, `surface-1`, `surface-2`, `surface-3`), sem sombra e sem degradê. `well` e `trough` são o fundo de campos e demonstrações, mais fundos que o cartão.
 - **Vermelho `red`** é o Arthx e a cor de destaque de fábrica.
-- **Cor de destaque (`--accent`)**: a pessoa escolhe entre vermelho, coral, amarelo e branco na ilha. A escolha fica salva no navegador e vale para as três páginas. **O Arthx continua vermelho em todas.**
-- **Voz (`--voice`)** é o amarelo do balão de fala do Arthx e da visita guiada. Ele não muda com a cor de destaque e nunca marca estado.
+- **Cor de destaque (`--accent`)**: a pessoa escolhe entre vermelho, coral, amarelo e branco na ilha ou na busca. A escolha fica salva no navegador e vale para todas as páginas. **O Arthx continua vermelho em todas**, e comenta a escolha.
+- **Voz (`--voice`)** é o amarelo do balão de fala do Arthx e do sinal de fala da visita. Ele não muda com a cor de destaque, nunca marca estado e nunca pinta uma superfície grande.
+- **Áreas do mapa (`--area-*`)** aparecem só nos arcos do menu radial, sempre em quatro cores diferentes entre si, seja qual for a cor de destaque.
 
-A cor de destaque tem quatro valores por cor e três derivados. Nenhum componente escreve a cor direto: todos leem estas variáveis.
+Nenhum componente escreve cor direto: todos leem as variáveis de `css/base.css`.
 
 | Variável | Uso |
 | --- | --- |
-| `--accent` | Preenchimento: botão principal, item escolhido, progresso da ilha |
+| `--accent` | Preenchimento: botão principal, item escolhido, progresso da leitura |
 | `--accent-ink` | Texto e ícone em cima de `--accent` |
 | `--accent-text` | A cor como texto, ícone ou linha: tipo do projeto, seção atual, ícones de formação e certificados |
 | `--accent-hover` | Botão principal com o mouse |
-| `--accent-soft` | Fundo tingido: tecnologia escolhida, linha com o mouse, botão cinza com o mouse |
+| `--accent-soft` | Fundo tingido: opção escolhida, linha com o mouse, botão cinza com o mouse |
 | `--accent-line` | Contorno do que está escolhido ou apontado |
 | `--focus` | Anel de foco do teclado |
 
@@ -201,43 +208,53 @@ O texto apagado tem 9,75 sobre o preto, e a borda dos campos, 4,88. Um teste ref
 
 Só a **Archivo** variável, hospedada no site. O eixo de largura (62 a 125) é parte do conceito: título é largo (112 a 118) e pesado, leitura é normal, e um título que entra na tela se alarga uma vez.
 
-- Os tamanhos são variáveis `--t-*` em `css/base.css`. Não crie tamanho solto.
+- Os tamanhos são variáveis `--t-*` em `css/base.css`. Não crie tamanho solto. O menor é 13 px.
 - Título de seção não leva rótulo em cima. O tipo do projeto vem **abaixo** do nome.
 - Texto corrido entre 46 e 62 caracteres por linha.
+- Quando um trecho responde ao mouse, o que muda é cor e deslocamento. Largura da letra e espaço interno não animam em listas.
 
 ## Layout
 
-- Margem `gutter` e conteúdo com 66% da janela, entre 1200 e 1520 px. No ultrawide a página fica centralizada.
-- **O site é desenhado para o zoom de 100%.** Os tamanhos usam `clamp()` com mínimo e máximo, conferidos de 390 a 2560 px. Não use `zoom` nem `transform: scale()` na página para corrigir tamanho.
-- A primeira tela é o nome em uma linha, com o Arthx entre as palavras. O tamanho da letra é calculado da largura da janela, até 1760 px, e o do Arthx, do tamanho da letra. No celular o nome vira duas linhas, com ele no meio.
-- Os cartões da pilha têm todos a mesma altura.
-- Projetos principais formam uma pilha: cada cartão gruda sob a ilha e o próximo cobre o anterior. No celular e em telas baixas, a pilha vira uma lista comum.
-- O Human3D abre a pilha com um cartão próprio (`card--lead`): a tela do corpo em 3D é vertical e ocupa um lado inteiro. Os outros seguem o cartão comum.
-- O Talentix fica fora da pilha, inclinado, com o rótulo "Projeto acadêmico integrador".
-- **Poleiro** (`.perch`) é o lugar onde o Arthx pousa. `--d` é o diâmetro do corpo, e o palco mede `--d / 0.486`. A base do corpo fica a 78,7% da altura do palco, então sentar em uma borda é `translateY(-77.5%)`. Ele pousa em algo que existe (o cartão de contato, a borda do título), e o acessório precisa caber dentro da margem.
+- Margem `gutter` e conteúdo `--wide`: 66% da janela, com mínimo de 1200 e máximo de 1520 px. **Decisão (30/12/2026):** em notebook, de 1280 a 1440 px, o mínimo vale e o conteúdo ocupa de 83 a 91% da tela. Os 66% só aparecem de 1820 px para cima. Com menos que isso as demonstrações e as duas colunas não cabem com texto legível.
+- **O site é desenhado para o zoom de 100%.** Os tamanhos usam `clamp()` com mínimo e máximo, conferidos de 320 a 2560 px. Não use `zoom` nem `transform: scale()` na página para corrigir tamanho.
+- A primeira tela é o nome em uma linha, com o Arthx entre as palavras. Embaixo ficam a descrição curta, os dois caminhos ("Sou recrutador" e "Quero um projeto"), as duas ações e a disponibilidade. No celular o nome vira duas linhas, com ele no meio.
+- **Projetos principais** formam uma pilha de quatro cartões, com o Talentix entre eles: cada cartão gruda sob a ilha e o próximo cobre o anterior. No celular e em telas baixas, a pilha vira uma lista comum. Todos têm a mesma reserva de espaço para o Arthx, sentado no nome.
+- Em cada cartão, a **demonstração** ocupa o lado da tela e um botão troca por ela a captura do sistema, inteira e com legenda. A troca não muda a altura do cartão.
+- **Poleiro** (`.perch`) é o lugar onde o Arthx pousa. `--d` é o diâmetro do corpo, e o palco mede `--d / 0.486`. A base do corpo fica a 78,7% da altura do palco, então sentar em uma borda é `translateY(-77.5%)`. Ele pousa em algo que existe, e o acessório precisa caber dentro da margem.
+- O balão fala ao lado dele, nunca por cima de texto, de botão ou da cápsula. Um teste mede isso em todas as partes, no computador e no celular.
 - Quebras: 900 px (cartões em uma coluna), 760 px (ilha compacta), 520 px. Celular deitado mantém duas colunas.
 
 ## Elevation & Depth
 
-A profundidade vem de sobreposição e de cor, não de sombra. Só a ilha tem sombra, porque flutua sobre conteúdo claro. Diálogos escurecem a página entre 86% e 96%; o menu radial é o mais escuro, porque os botões ficam soltos sobre a página.
+A profundidade vem de sobreposição e de cor, não de sombra. Só a ilha tem sombra (`--shadow-island`), porque flutua sobre conteúdo claro. As camadas têm nome e ordem (`--z-*`): no voo, o Arthx passa na frente da cápsula. O menu radial escurece a página por inteiro, porque os botões ficam soltos sobre ela.
+
+O fundo tem três camadas discretas: preto, a marca-d'água de símbolos e a mesma marca-d'água um pouco mais clara em volta do ponteiro. No toque e com movimento reduzido, só as duas primeiras.
 
 ## Shapes
 
-Tudo nasce da bola e da cápsula: pílulas nos controles, 28 px na ilha, até 52 px nos cartões. Sem cantos vivos e sem faixa lateral colorida.
+Tudo nasce da bola e da cápsula: pílulas nos controles, 28 px na ilha, até 44 px nos cartões e 52 px nas janelas. Os raios são variáveis `--r-*`. Sem cantos vivos e sem faixa lateral colorida.
 
 ## Components
 
-- **Dynamic Island**: cápsula única no topo de todas as páginas. Quatro estados: normal, contexto (diz a seção), navegando (diz o destino) e aberta (menu e ajustes). Muda de tamanho com GSAP. Ela diz onde a pessoa está, mas nunca troca os atalhos: um botão que muda de destino sob o mouse vira clique errado. O mini Arthx olha em volta, pisca e fica feliz com o mouse ou o toque. O anel em volta dele usa a cor de destaque.
-- **Menu radial**: sistema separado, em `<dialog>`. São 19 links de verdade em volta do Arthx, em quatro grupos: Arthur, Projetos, Percurso e Canais. Cada um tem um disco com ícone e o nome do lado de fora, sempre à mesma distância do disco. O raio é o maior em que nada se sobrepõe. Se o círculo não couber, o menu vira um painel com os mesmos grupos.
-- **Estados do menu**: onde a pessoa está fica com fundo tingido e contorno; o apontado fica cheio, acende o arco do grupo e recebe a linha pontilhada do Arthx; os outros apagam um pouco. Link externo tem a seta.
-- **Tecnologias**: oito botões com logotipo, nome e quantos projetos e cursos existem. O escolhido tem fundo tingido, contorno e marca de confirmação, para não depender só da cor.
-- **Formação**: linha do tempo com aro aberto para o que está em andamento e cheio para o concluído. Dado que o Arthur não informou não aparece.
-- **Certificados**: cada linha é um link para a imagem, que funciona sem JavaScript. Na janela, "Abrir no LinkedIn" só libera quando a imagem carrega; se falhar, há mensagem e "Tentar de novo".
-- **Apresentação de projeto**: a tela sai do cartão e vai ao centro, o texto entra em partes, e o Arthx olha para cada parte enquanto o contorno, na cor de destaque, passa uma vez.
-- **Visita guiada**: seis paradas, sempre no ritmo da pessoa.
-- **Marca-d'água**: um SVG repetido, com símbolos de código e pequenos Arthx, a 5% de opacidade.
-- **Botões**: vermelho para a ação principal de cada bloco, cinza para as outras. Com o mouse, eles amassam.
-- **Som**: começa desligado em toda visita. Sons curtos, criados no navegador.
+- **Dynamic Island**: cápsula única no topo de todas as páginas. Quatro estados: normal, contexto (diz a seção), navegando (diz o destino) e aberta. Ela diz onde a pessoa está, mas nunca troca os atalhos: um botão que muda de destino sob o mouse vira clique errado. O **painel é enxuto**: cor, som, animações, visita, provador e poucos atalhos. O mapa completo fica no menu radial. O volume só aparece no celular quando o som está ligado. A linha embaixo da cápsula é o progresso da leitura.
+- **Menu radial**: `<dialog>` com o Arthx no centro, olhando para o destino apontado e reagindo a ele. Quatro destinos principais (Projetos, Human3D, Sobre mim e Contato) ficam grandes perto dele; os outros, menores, no anel. São os 19 destinos de antes, mais "IA no meu fluxo" e "Montar briefing". No teclado, os principais vêm primeiro. Se o círculo não couber (celular e tablet em pé), vira um painel com os mesmos grupos.
+- **Estados do menu**: onde a pessoa está fica com fundo tingido e contorno; o apontado fica cheio e recebe a linha do Arthx; os outros apagam um pouco. A dica do destino aparece em texto e faz parte do nome de cada link.
+- **Caminhos do visitante**: um interruptor de dois lados. O caminho muda a ordem e a ênfase das chamadas, as falas do Arthx e a mensagem de contato. Nunca esconde conteúdo.
+- **Faixa de prova**: um parágrafo, com fatos clicáveis. Não são cartões de métrica. O número que sobe é desenho; o texto lido é sempre o valor certo.
+- **Demonstrações**: Human3D (esqueleto e ficha), ChurrasPlan (conta com as regras do sistema), ENEM TRI (questão própria e régua) e Talentix (perfil × vaga, com dados fictícios identificados). Cada uma diz o que é simplificado.
+- **IA no meu fluxo**: dez etapas em linha, com o que o Arthur faz, o que a IA faz e a trava. Embaixo, a anatomia de um prompt real, a auditoria com evidência e a separação entre fato, hipótese e decisão.
+- **Tecnologias**: lista de escolha única (botões de rádio, com marca visível) e, ao lado, a prova de cada uma: onde foi usada e qual o próximo passo. As horas são dos cursos, e o texto diz isso.
+- **Formação e percurso**: linha do tempo com aro aberto para o que está em andamento e cheio para o concluído. Dado que o Arthur não informou não aparece.
+- **Certificados**: cada linha é um link para a imagem, que funciona sem JavaScript. Na janela, o botão do LinkedIn fica livre desde o início e diz se abre a credencial ou a lista. A imagem tem espera visível, limite de 12 segundos e "Tentar de novo".
+- **Apresentação "Ver com o Arthx"**: capítulos por projeto, no ritmo da pessoa. O primeiro Tab revela tudo, a troca de projeto mantém o foco, e o fim depende do caminho de quem visita.
+- **Visita guiada**: da abertura ao contato, com "Parada n de N", Anterior e Próximo. O foco fica na barra, e navegar por fora encerra a visita com aviso.
+- **Busca (Ctrl ou Cmd + K)**: seções, projetos, tecnologias, certificados e ações na mesma lista.
+- **Montador de briefing**: cinco passos, prévia que dá para editar e quatro saídas (WhatsApp, e-mail, copiar e baixar). Sem preço automático.
+- **Arthx Assistente**: respostas prontas, tiradas dos dados do site, com link para a prova. A página diz que não é um modelo de linguagem.
+- **Provador**: os oito figurinos com nome e descrição. Ao sair, ele volta à roupa da parte.
+- **Estados vazios, de espera, de erro e de sucesso** usam o Arthx pequeno, uma frase útil e a próxima ação.
+- **Botões**: cor de destaque para a ação principal de cada bloco, cinza para as outras. Com o mouse, eles amassam. Desabilitado perde o preenchimento.
+- **Som**: começa desligado em toda visita, mesmo para quem ligou antes; só o volume fica guardado. Sons curtos, criados no navegador. Se o navegador recusar, uma frase explica.
 
 ### Movimento
 
@@ -245,12 +262,19 @@ Tudo nasce da bola e da cápsula: pílulas nos controles, 28 px na ilha, até 52
 | --- | --- |
 | `--spring` / `arthx` | Rigidez 190, amortecimento 13: corpo do Arthx, botões, títulos, menu radial |
 | `--settle` / `assenta` | Mola sem balanço: painéis, ilha, telas dos projetos |
+| `--d-toque`, `--d-cor`, `--d-assenta`, `--d-mola` | Durações: 80, 200, 500 e 600 ms |
 
-**Rolagem.** O Arthx pousa em cada seção enquanto a pessoa lê, veste a roupa dela e olha para o que importa. Acima de 1500 px por segundo ele espera a rolagem acalmar e pula uma vez só. Menu aberto, apresentação, certificado e navegação por link sempre ganham da rolagem.
+**Rolagem.** O Arthx pousa em cada seção enquanto a pessoa lê, já vestido, e olha para o que importa. A roupa da próxima parte é baixada a uma tela de distância, menos para quem pediu economia de dados. Acima de 1500 px por segundo ele espera a rolagem acalmar e pula uma vez só. Menu aberto, apresentação, certificado e navegação por link sempre ganham da rolagem.
 
-**Repouso.** Parado, ele só respira e pisca, sem tremer. O olhar ignora movimentos pequenos do mouse, e os gestos espontâneos têm de 10 a 24 segundos entre um e outro.
+**Voo.** Ele nunca passa atrás da cápsula nem some. Quando o poleiro sobe para trás dela, ele encolhe por cima e entra.
 
-O único momento que toca sozinho é a abertura, uma vez por sessão. O resto responde à rolagem ou à pessoa. Com movimento reduzido, pedido pelo sistema ou pelo botão Animações, os elementos trocam de lugar na hora e nenhum gesto acontece sozinho.
+**Repouso.** Parado, ele só respira e pisca, sem tremer. O olhar ignora movimentos pequenos do mouse, e os gestos espontâneos têm de 10 a 24 segundos entre um e outro. Depois de um tempo sem uso ele cochila onde estiver, com a roupa da parte, e acorda no primeiro movimento.
+
+**Falas.** Uma por parte, uma vez por visita. Na página de projetos ele fala só na chegada, para não repetir nove vezes. Mudam com o caminho, a tecnologia e a cor escolhida.
+
+**Uma cena por seção.** Cada parte tem um momento próprio, e só um. O único que toca sozinho é a abertura, uma vez por sessão. O resto responde à rolagem ou à pessoa. Comemoração só ao concluir o briefing, copiar o contato e achar uma surpresa.
+
+**Movimento reduzido.** Pedido pelo sistema ou pelo botão Animações, vale também no CSS puro. Os elementos trocam de lugar na hora, nenhum gesto acontece sozinho e nada de 3D é baixado até a pessoa ligar. A escolha da pessoa vale mais que a do sistema na próxima visita.
 
 ## Do's and Don'ts
 
@@ -258,14 +282,16 @@ O único momento que toca sozinho é a abertura, uma vez por sessão. O resto re
 
 - Dar ao Arthx um lugar físico: ele encosta em algo ou voa até algo.
 - Usar a mola do Arthx em qualquer movimento novo.
-- Mostrar a tela real do projeto. Do Human3D, só a tela do corpo em 3D.
+- Mostrar a tela real do projeto, inteira. Do Human3D, só a tela do corpo em 3D.
 - Oferecer o mesmo caminho pela ilha e por links comuns. O personagem nunca é a única navegação.
+- Dizer, na própria demonstração, o que é ilustrativo.
 
 ### Don't:
 
 - Mudar o corpo, o rosto ou o vermelho do Arthx, nem quando a cor de destaque muda.
-- Usar o amarelo da voz para marcar foco, seleção ou estado.
+- Usar o amarelo da voz para marcar foco, seleção ou estado, ou para pintar uma superfície grande.
 - Criar modo claro, degradê decorativo, vidro fosco ou brilho neon.
-- Usar rótulos em maiúsculas, numeração de enfeite ou emoji como ícone.
+- Usar rótulos em maiúsculas, numeração de enfeite, cartão dentro de cartão ou emoji como ícone.
 - Tocar som sem a pessoa ligar.
+- Criar atalho de uma letra só: ele briga com o leitor de tela.
 - Escrever dado profissional que o Arthur não informou.

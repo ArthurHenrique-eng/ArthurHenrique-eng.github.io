@@ -1,0 +1,492 @@
+// As novidades de 30/12/2026, usadas como o visitante usa: caminhos, demonstrações, provador, fluxo com IA,
+// assistente, resumo, currículo, briefing, busca, filtros e compartilhar.
+import test, { after, before } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { DESKTOP, PHONE, lab, settled } from './apoio.mjs';
+import { PATHS } from '../../js/data/caminhos.js';
+import { CERTIFICATES, TOTAL } from '../../js/data/certificados.js';
+import { FLOW } from '../../js/data/ia.js';
+import { OUTFITS, RARE } from '../../js/data/figurinos.js';
+import { LIVE, OPEN, PROJECTS } from '../../js/data/projetos.js';
+import { pitchText, vcard } from '../../js/data/resumo.js';
+import { CONTEXTS } from '../../js/arthx/personality-engine.js';
+import { SECTIONS, lineFor } from '../../js/data/falas.js';
+import { estimate } from '../../js/demos/churrasco.js';
+import { ranking } from '../../js/demos/talentix.js';
+
+let site;
+before(async () => { site = await lab(); });
+after(() => site.close());
+
+const jump = (p, id) => p.evaluate(i => document.getElementById(i).scrollIntoView({ behavior: 'instant' }), id);
+const copied = async (p) => { await p.context().grantPermissions(['clipboard-read', 'clipboard-write']); return () => p.evaluate(() => navigator.clipboard.readText()); };
+const PLAIN = ['curriculo.html', '404.html'];                    // páginas sem o Arthx
+const messageOf = (href) => new URL(href).searchParams.get('text') ?? new URLSearchParams(href.split('?')[1]).get('body');
+
+test('os dois caminhos da abertura mudam as chamadas e a mensagem, e não escondem nada', async () => {
+  const p = await site.open(), parts = () => p.locator('main section[id]:visible').count(), before = await parts();
+  const calls = () => p.locator('#chamadas a:visible').allTextContents().then(l => l.map(t => t.trim()));
+  assert.deepEqual(await calls(), ['Ver projetos', 'Falar comigo']);
+  for (const id of ['recrutador', 'projeto']) {
+    await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+    await p.click(`[data-choose=${id}]`); await settled(p);
+    assert.deepEqual([await p.evaluate(() => document.documentElement.dataset.path), await p.evaluate(() => site.visit.path)], [id, id]);
+    assert.deepEqual(await calls(), PATHS[id].acts.map(a => a.label));
+    assert.equal(await parts(), before, 'nenhuma parte some');
+  }
+  assert.equal(await p.evaluate(() => site.visit.intent), 'freelance', 'quem quer um projeto já escreve sobre projeto');
+  // A escolha vale nas outras páginas desta visita.
+  await p.goto(`${site.base}projetos.html`); await p.waitForFunction(() => document.documentElement.dataset.ready === '1');
+  assert.equal(await p.evaluate(() => document.documentElement.dataset.path), 'projeto');
+  await p.context().close();
+});
+
+test('os números que sobem são só desenho: quem ouve a página recebe sempre o valor certo', async () => {
+  const p = await site.open();
+  const seen = await p.evaluate(() => new Promise(done => {
+    const nodes = [...document.querySelectorAll('[data-count]')], read = new Set(), shown = new Set(), end = performance.now() + 2600;
+    scrollTo({ top: document.querySelector('.proof').getBoundingClientRect().top + scrollY - 300, behavior: 'instant' });
+    requestAnimationFrame(function look() {
+      for (const n of nodes) {
+        const copy = n.cloneNode(true), drawn = copy.querySelector('[aria-hidden]');
+        if (drawn) { shown.add(drawn.textContent); drawn.remove(); }
+        if (copy.textContent !== n.dataset.count) read.add(`${copy.textContent} em vez de ${n.dataset.count}`);
+      }
+      performance.now() < end ? requestAnimationFrame(look) : done({ wrong: [...read], drawn: shown.size, left: document.querySelectorAll('[data-count] [aria-hidden]').length });
+    });
+  }));
+  assert.deepEqual(seen.wrong, []); assert.ok(seen.drawn > 5, `a contagem aparece (${seen.drawn} valores)`); assert.equal(seen.left, 0, 'e some quando termina');
+  await p.context().close();
+});
+
+test('a faixa de prova diz os números dos dados, e cada fato leva à sua prova', async () => {
+  const p = await site.open(), text = await p.locator('.proof').innerText();
+  for (const part of [`mais ${LIVE.length - 1} sistemas`, `${PROJECTS.length} projetos`, `${OPEN.length} com código aberto`, `${TOTAL.count} certificados`, `${TOTAL.hours} horas`]) assert.ok(text.includes(part), `${part} em "${text}"`);
+  for (const [name, title] of [['Human3D', 'Human3D'], [`${TOTAL.count} certificados`, 'Certificados'], ['curso técnico', 'Formação']]) {
+    await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+    await p.locator('.proof a', { hasText: name }).click(); await settled(p); await p.waitForTimeout(250);
+    assert.match(await p.evaluate(() => document.activeElement.textContent), new RegExp(title));
+  }
+  await p.context().close();
+});
+
+// ------------------------------------------------------- demonstrações
+test('Human3D: a ficha começa preenchida, acompanha a parte escolhida e isola', async () => {
+  const p = await site.open(); await jump(p, 'human3d'); await settled(p);
+  const box = p.locator('#human3d + .card .bones'), sheet = () => box.locator('.bones__sheet').innerText();
+  const first = await sheet(); assert.ok(first.trim().length > 40, 'nunca vazia');
+  const seen = new Set();
+  for (const label of await box.locator('.bones__pick').all()) { await label.click(); seen.add(await sheet()); }
+  assert.equal(seen.size, await box.locator('.bones__pick').count(), 'uma ficha para cada parte');
+  await box.locator('.bones__acts button').first().click();
+  assert.equal(await box.evaluate(n => n.hasAttribute('data-alone')), true);
+  // A captura do sistema continua a um clique.
+  const card = p.locator('#human3d + .card');
+  await card.locator('.view__switch').click(); assert.equal(await card.locator('.view').getAttribute('data-show'), 'tela');
+  assert.ok(await card.locator('.view__screen img').isVisible());
+  await card.locator('.view__switch').click(); assert.equal(await card.locator('.view').getAttribute('data-show'), 'demo');
+  await p.context().close();
+});
+
+test('trocar a demonstração pela tela não move o cartão nem o botão, e a captura aparece inteira', async () => {
+  for (const [width, height] of [[1366, 768], [390, 844]]) {
+    const p = await site.open('index.html', { viewport: { width, height }, hasTouch: width < 900, isMobile: width < 900 });
+    for (const id of ['human3d', 'churrasplan', 'enemtri', 'talentix']) {
+      await jump(p, id); await settled(p);
+      const swap = p.locator(`#${id} + .card .view__switch`); await swap.waitFor(); await swap.scrollIntoViewIfNeeded(); await settled(p);
+      const at = () => p.evaluate((id) => { const c = document.querySelector(`#${id} + .card`), s = c.querySelector('.view__switch').getBoundingClientRect(); return { height: c.offsetHeight, top: Math.round(c.getBoundingClientRect().top), button: Math.round(s.top) }; }, id);
+      for (const turn of ['tela', 'demo']) {
+        const before = await at(); await swap.evaluate(b => b.click()); await p.waitForTimeout(350); const after = await at();
+        assert.ok(Math.abs(after.button - before.button) <= 2, `${width}, ${id}, ${turn}: o botão saiu do lugar, de ${before.button} para ${after.button}`);
+        if (width > 900) assert.deepEqual(after, before, `${width}, ${id}, ${turn}`);
+        if (turn === 'tela' && width > 900) {
+          const cut = await p.evaluate((id) => { const i = document.querySelector(`#${id} + .card .view__screen img`), r = i.getBoundingClientRect(); return (r.width / r.height) / (i.naturalWidth / i.naturalHeight); }, id);
+          assert.ok(cut >= 0.995, `${id}: a captura perde ${Math.round((1 - cut) * 100)}% da largura`);
+        }
+      }
+    }
+    await p.context().close();
+  }
+});
+
+test('ChurrasPlan: a conta da página é a do sistema, com limite, cerveja e aviso', async () => {
+  const p = await site.open(); await jump(p, 'churrasplan'); await settled(p);
+  const box = p.locator('.grill'), kg = n => n.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const amounts = () => box.locator('.grill__list li:visible').evaluateAll(l => Object.fromEntries(l.map(n => [n.dataset.item, n.querySelector('b').textContent.replace(/\s/g, ' ').trim()])));
+  const check = async (state) => { const e = estimate(state); await p.waitForFunction(t => document.querySelector('.grill [data-item=meat] b').textContent.includes(t), kg(e.meat)); await p.waitForTimeout(500); const a = await amounts(); for (const key of ['meat', 'drink', 'coal', 'ice', ...(state.beer ? ['beer'] : [])]) assert.ok(a[key].includes(kg(e[key])), `${key}: ${a[key]} e a conta dá ${kg(e[key])}`); assert.equal('beer' in a, !!state.beer); };
+  await check({ adults: 12, kids: 2 });
+  await box.locator('.stepper').first().locator('button').last().click(); await check({ adults: 13, kids: 2 });
+  await box.locator('#churras-adults').fill('40'); await box.locator('.choice label', { hasText: 'Comem bem' }).click(); await box.locator('.grill__beer').click();
+  await check({ adults: 40, kids: 2, pace: 'alto', beer: true });
+  await box.locator('#churras-adults').fill('99999'); await box.locator('#churras-adults').blur();
+  assert.equal(await box.locator('#churras-adults').inputValue(), '200', 'o número absurdo vira o limite');
+  await p.context().close();
+});
+
+test('ENEM TRI: responder corrige na hora, explica, e a régua muda com o padrão de acertos', async () => {
+  const p = await site.open(); await jump(p, 'enemtri'); await settled(p);
+  const box = p.locator('.exam');
+  assert.match(await box.locator('.exam__tag').innerText(), /exemplo/i, 'identificada como demonstração');
+  await box.locator('.exam__option').nth(1).click();
+  assert.equal(await box.locator('.exam__option[data-wrong]').count(), 1); assert.equal(await box.locator('.exam__option[data-right]').count(), 0, 'errou: explica, sem entregar a resposta');
+  const why = await box.locator('.exam__why').innerText(); assert.ok(why.length > 40);
+  await box.locator('.exam__option', { hasText: '64 cm' }).click();
+  assert.equal(await box.locator('.exam__option[data-right]').count(), 1); assert.notEqual(await box.locator('.exam__why').innerText(), why);
+  await box.locator('button', { hasText: 'Ver como a TRI estima' }).click();
+  const pin = () => box.locator('.exam__pin:not(.exam__pin--ghost)').evaluate(n => parseFloat(n.style.getPropertyValue('--at')));
+  const strip = box.locator('.exam__strip > button'), seen = new Set([await pin()]);
+  for (const b of await strip.all()) { await b.click(); await p.waitForTimeout(40); seen.add(await pin()); }
+  assert.ok(seen.size >= 4, `a régua se mexe: ${[...seen]}`);
+  assert.doesNotMatch(await box.innerText(), /nota oficial de|sua nota é/i, 'nenhuma nota oficial inventada');
+  await p.context().close();
+});
+
+test('Talentix: marcar habilidade muda a porcentagem e a ordem, com tudo dito fictício', async () => {
+  const p = await site.open(); await jump(p, 'talentix'); await settled(p);
+  const box = p.locator('.match'), rows = () => box.locator('.match__jobs > li').evaluateAll(l => l.map(n => [n.dataset.job, n.querySelector('.match__head b').textContent]));
+  const want = (skills) => ranking(skills).map(j => [j.id, `${j.percent}%`]);
+  assert.deepEqual(await rows(), want(['web', 'js', 'sql']));
+  await box.locator('.match__skills label', { hasText: 'Python' }).click(); await box.locator('.match__skills label', { hasText: 'Git' }).click();
+  assert.deepEqual(await rows(), want(['python', 'web', 'js', 'sql', 'git']));
+  await box.locator('.match__head').first().click(); assert.equal(await box.locator('.match__head').first().getAttribute('aria-expanded'), 'true');
+  await box.locator('.match__body:visible button').click();
+  assert.match(await box.locator('.match__body:visible').innerText(), /enviad|candidat/i);
+  assert.match(await box.innerText(), /fict/i);
+  assert.match(await p.locator('#talentix + .card').innerText(), /equipe/i, 'o cartão diz que é de equipe');
+  await p.context().close();
+});
+
+test('uma demonstração que não abre deixa a captura no lugar', async () => {
+  const p = await site.open('404.html', { ...DESKTOP, js: false }), context = await p.context().browser().newContext({ ...DESKTOP }), page = await context.newPage();
+  await p.context().close();
+  await page.route('**/vendor/three/**', r => r.abort()); await page.route('**/js/demos/churrasco.js*', r => r.fulfill({ contentType: 'text/javascript', body: 'throw new Error("falha proposital")' }));
+  await page.addInitScript(() => sessionStorage.setItem('arthx-abertura', '1'));
+  await page.goto(`${site.base}index.html`); await page.waitForFunction(() => document.documentElement.dataset.ready === '1');
+  await jump(page, 'churrasplan'); await page.waitForTimeout(1500);
+  const card = page.locator('#churrasplan + .card');
+  assert.ok(await card.locator('.view__screen img').isVisible()); assert.equal(await card.locator('.view__switch:visible').count(), 0, 'sem botão para algo que não existe');
+  await jump(page, 'enemtri'); await page.waitForSelector('.exam__option');
+  await context.close();
+});
+
+// -------------------------------------------------- Arthx e fluxo com IA
+test('provador: oito personalidades com nome e descrição; sair devolve a roupa da parte', async () => {
+  const p = await site.open('index.html', { ...DESKTOP, gl: true }); await jump(p, 'formacao');
+  await p.waitForFunction(() => document.querySelector('.stage.is-3d') && site.wardrobe.current === 'student', null, { timeout: 45_000 }); await settled(p);
+  await p.click('#ilhaMenu'); await p.click('#provadorAbrir'); await p.waitForFunction(() => document.querySelector('#provador').open);
+  assert.equal(await p.locator('.dress__one').count(), 8);
+  const said = new Set();
+  for (const one of OUTFITS) {
+    await p.locator('.dress__one', { hasText: one.name }).first().click();
+    await p.waitForFunction(o => site.wardrobe.current === o, one.outfit, { timeout: 15_000 });
+    said.add(await p.locator('.dress__said').innerText());
+  }
+  assert.equal(said.size, 8, 'cada uma com o seu texto');
+  await p.keyboard.press('Escape'); await p.waitForFunction(() => !document.querySelector('#provador').open && site.wardrobe.current === 'student');
+  assert.equal(await p.evaluate(() => document.activeElement.id), 'ilhaMenu');
+  await p.context().close();
+});
+
+test('clicar no Arthx abre o mapa; cutucar ali dentro varia, conta e guarda surpresas', async () => {
+  const p = await site.open(); await p.evaluate(() => document.querySelector('.stage__hit').click());
+  await p.waitForFunction(() => document.querySelector('#radial').open); await p.waitForTimeout(900);
+  const said = [];
+  for (let i = 0; i < 10; i++) { await p.click('.radial__poke'); await p.waitForTimeout(120); said.push((await p.locator('.radial__say').innerText()).replace(/\s+/g, ' ')); }
+  assert.ok(new Set(said).size >= 8, `reações variadas: ${said.join(' | ')}`);
+  assert.equal(await p.evaluate(() => site.engine.state.outfit), RARE[10].outfit, 'na décima vem a primeira surpresa');
+  assert.equal(await p.locator('#radial p.sr[role=status]').evaluate(n => n.textContent.length > 0), true, 'e quem ouve a página também sabe');
+  await p.keyboard.press('Escape'); await p.waitForFunction(() => !document.querySelector('dialog[open]'));
+  await p.context().close();
+});
+
+test('IA no meu fluxo: dez etapas por clique e por seta, cada uma com quem faz o quê e a trava', async () => {
+  const p = await site.open(); await jump(p, 'ia'); await settled(p);
+  const tabs = p.locator('.flow__stop'); assert.equal(await tabs.count(), FLOW.length); assert.equal(FLOW.length, 10);
+  await tabs.first().focus();
+  const seen = new Set();
+  for (let i = 0; i < FLOW.length; i++) {
+    assert.equal(await p.evaluate(() => document.activeElement.getAttribute('aria-selected')), 'true');
+    const text = await p.locator('.flow__stage').innerText(); seen.add(text);
+    assert.equal(await p.locator('.flow__stage dt').count(), 3, 'eu, a IA e a trava');
+    await p.keyboard.press('ArrowRight');
+  }
+  assert.equal(seen.size, 10);
+  await p.locator('.prompt__quote').nth(2).click();
+  assert.equal(await p.locator('.prompt__quote').nth(2).getAttribute('aria-selected'), 'true');
+  assert.ok((await p.locator('.prompt__why').innerText()).length > 30);
+  assert.match(await p.locator('#ia').innerText(), /Não treino modelos/);
+  await p.context().close();
+});
+
+test('quem vai perguntar ao Arthx encontra ele ali: em cima do título, com fala, e ele reage à resposta', async () => {
+  for (const view of [DESKTOP, PHONE]) {
+    const p = await site.open('index.html', view); await p.evaluate(() => site.nav.go('duvidas')); await settled(p);
+    await p.waitForFunction(() => site.arthx.host === 'duvidas' && !site.arthx.flight && document.querySelector('.say.is-on'), null, { timeout: 15_000 });
+    const at = await p.evaluate(() => {
+      const box = (e) => { const r = e.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right }; };
+      const hit = document.querySelector('#duvidas .stage__hit') ?? document.querySelector('.stage__hit');
+      return { body: box(hit), title: box(document.querySelector('#duvidas .title')), bar: box(document.querySelector('.island__bar')), view: innerHeight, outfit: site.wardrobe.current };
+    });
+    assert.ok(at.body.top > at.bar.bottom - 2 && at.body.bottom < at.view, `à vista: ${JSON.stringify(at)}`);
+    assert.ok(Math.abs(at.body.bottom - at.title.top) < 26, `sentado no título: ${Math.round(at.body.bottom)} e ${Math.round(at.title.top)}`);
+    assert.equal(at.outfit, 'contact');
+    await p.evaluate(() => { window.moves = []; const play = site.animation.play.bind(site.animation); site.animation.play = (name, ...rest) => { window.moves.push(name); return play(name, ...rest); }; });
+    await p.locator('.ask__chip').first().click();
+    assert.ok((await p.evaluate(() => window.moves)).includes('concordar'), 'ele confirma a resposta');
+    await p.context().close();
+  }
+});
+
+test('assistente: responde com link para a parte certa e admite quando não sabe', async () => {
+  const p = await site.open(); await jump(p, 'duvidas'); await settled(p);
+  assert.match(await p.locator('.ask__note').innerText(), /não|local/i, 'diz o que é');
+  await p.fill('#perguntaCampo', 'quais projetos estão no ar?'); await p.keyboard.press('Enter');
+  const last = p.locator('.ask__turn').last();
+  for (const one of LIVE) assert.match(await last.innerText(), new RegExp(one.name));
+  await p.fill('#perguntaCampo', 'qual a comida favorita dele?'); await p.keyboard.press('Enter');
+  assert.match(await last.innerText(), /não invento/i);
+  assert.match(messageOf(await last.locator('a[href*="wa.me"]').getAttribute('href')), /comida favorita/);
+  await p.locator('.ask__chip').first().click(); assert.ok(await p.locator('.ask__turn').count() >= 3);
+  assert.equal(await p.locator('.ask__log').getAttribute('role'), 'log');
+  await p.context().close();
+});
+
+// ------------------------------------------------------- quem contrata
+test('resumo de 30 segundos: um clique copia o texto inteiro e confirma no botão', async () => {
+  const p = await site.open(), read = await copied(p); await jump(p, 'resumo');
+  const b = p.locator('#resumo [data-copy]').first(), name = await b.innerText(); await b.click();
+  assert.equal(await read(), pitchText());
+  assert.notEqual(await b.innerText(), name, 'o próprio botão confirma');
+  await p.waitForFunction(() => document.querySelector('#aviso').textContent.trim().length > 0);
+  await p.context().close();
+});
+
+test('currículo: abre, imprime em uma página limpa, traz os dados do site e o PDF pronto', async () => {
+  const p = await site.open('curriculo.html', { ...DESKTOP, plain: true });
+  const text = await p.locator('main').innerText();
+  for (const part of ['Human3D', 'ChurrasPlan', 'ENEM TRI', 'SENAC', String(TOTAL.hours)]) assert.ok(text.includes(part), part);
+  await p.evaluate(() => { window.print = () => { window.printed = true; }; }); await p.click('#imprimir'); assert.equal(await p.evaluate(() => window.printed), true);
+  await p.emulateMedia({ media: 'print' });
+  const look = await p.evaluate(() => ({ back: getComputedStyle(document.body).backgroundColor, ink: getComputedStyle(document.querySelector('main')).color, bar: getComputedStyle(document.querySelector('.bar')).display }));
+  assert.deepEqual([look.back, look.bar], ['rgb(255, 255, 255)', 'none']); assert.notEqual(look.ink, 'rgb(255, 255, 255)');
+  const pdf = await p.request.get(`${site.base}assets/curriculo-arthur-barbosa.pdf`); assert.equal(pdf.status(), 200); assert.equal((await pdf.body()).subarray(0, 5).toString(), '%PDF-');
+  await p.context().close();
+});
+
+test('cartão de contato: o arquivo baixado é o mesmo dos dados', async () => {
+  const p = await site.open(); await jump(p, 'contato');
+  const link = p.locator('a[download][href$=".vcf"]').first(), [file] = await Promise.all([p.waitForEvent('download'), link.click()]);
+  assert.equal((await readFile(await file.path(), 'utf8')).replace(/\r\n/g, '\n').trim(), vcard().replace(/\r\n/g, '\n').trim());
+  await p.context().close();
+});
+
+test('o seletor de intenção troca a mensagem do WhatsApp e do e-mail', async () => {
+  const p = await site.open(); await jump(p, 'contato'); await settled(p); const seen = new Set();
+  for (const name of ['Estágio', 'Vaga júnior', 'Freelance']) {
+    await p.locator('#intencao label', { hasText: name }).click();
+    const links = await p.evaluate(() => ['whatsapp', 'email'].map(c => document.querySelector(`#contato [data-channel=${c}]`).href));
+    assert.match(links[0], /^https:\/\/wa\.me\/\d+\?text=/); assert.match(links[1], /^mailto:.+subject=.+body=/);
+    assert.equal(messageOf(links[0]), messageOf(links[1]), 'a mesma conversa nos dois canais'); seen.add(messageOf(links[0]));
+  }
+  assert.equal(seen.size, 3);
+  await p.context().close();
+});
+
+test('nenhum botão de WhatsApp ou e-mail do site abre a conversa vazia', async () => {
+  for (const url of ['index.html', 'projetos.html', 'experiencias.html', 'curriculo.html', '404.html']) {
+    const p = await site.open(url, { ...DESKTOP, plain: PLAIN.includes(url) }), links = await p.evaluate(() => [...document.querySelectorAll('a[href*="wa.me"], a[href^="mailto:"]')].map(a => a.href));
+    for (const l of links) assert.ok((messageOf(l) ?? '').length > 20, `${url}: ${l}`);
+    await p.context().close();
+  }
+});
+
+test('briefing: cinco passos só com o teclado, erro gentil, voltar sem perder e texto pronto nos quatro canais', async () => {
+  const p = await site.open(), read = await copied(p); await jump(p, 'briefing'); await settled(p);
+  const card = p.locator('#montador'), next = card.locator('.acts .btn--main').last(), title = () => card.locator('h3').innerText();
+  const first = await title();
+  await next.focus(); await p.keyboard.press('Enter');
+  assert.ok((await card.locator('#briefErro').innerText()).length > 10, 'diz o que falta'); assert.equal(await title(), first, 'e não avança');
+  await card.locator('.types input').first().focus(); await p.keyboard.press('Space'); await p.keyboard.press('ArrowDown'); await p.keyboard.press('ArrowDown');
+  const type = await card.locator('.types input:checked').getAttribute('value');
+  await next.focus(); await p.keyboard.press('Enter');
+  await card.locator('textarea').first().fill('Organizar os pedidos da loja'); await card.locator('.order__fields label', { hasText: 'Meus clientes' }).click();
+  await next.click(); await card.locator('.order__fields label', { hasText: 'Login' }).first().click();
+  // Voltar dois passos e seguir: as respostas continuam lá.
+  await card.locator('.order__steps button').first().click(); assert.equal(await card.locator('.types input:checked').getAttribute('value'), type);
+  await next.click(); assert.equal(await card.locator('textarea').first().inputValue(), 'Organizar os pedidos da loja');
+  await next.click(); assert.ok(await card.locator('.order__fields label', { hasText: 'Login' }).first().locator('input').isChecked());
+  await next.click(); await next.click();                                            // prazo e investimento são opcionais
+  await next.click(); assert.ok((await card.locator('#briefErro').innerText()).length > 10);
+  await card.locator('.order__fields input:not([type=radio])').first().fill('Ana Teste'); await card.locator('.order__fields input:not([type=radio])').nth(1).fill('31 99999-0000');
+  await next.click(); await p.waitForSelector('#briefTexto');
+  const text = await p.inputValue('#briefTexto'), subject = await p.inputValue('#briefAssunto');
+  for (const part of ['Organizar os pedidos da loja', 'Login', 'Ana Teste', '31 99999-0000', 'combinados por escrito']) assert.ok(text.includes(part), `${part} no texto`);
+  assert.ok(subject.length > 10);
+  // A prévia é editável, e a edição vai junto.
+  await p.fill('#briefTexto', `${text}\nLinha a mais.`);
+  const send = card.locator('.order__send'), whats = await send.locator('a', { hasText: 'WhatsApp' }).getAttribute('href'), mail = await send.locator('a', { hasText: 'e-mail' }).getAttribute('href');
+  assert.ok(messageOf(whats).includes('Linha a mais.')); assert.ok(messageOf(mail).replace(/\r/g, '').includes('Linha a mais.')); assert.ok(decodeURIComponent(mail).includes(subject));
+  await send.locator('button', { hasText: 'Copiar' }).click(); assert.ok((await read()).includes('Linha a mais.'));
+  const [file] = await Promise.all([p.waitForEvent('download'), send.locator('button', { hasText: 'Baixar' }).first().click()]);
+  assert.match(file.suggestedFilename(), /\.(md|txt)$/); assert.ok((await readFile(await file.path(), 'utf8')).includes('Linha a mais.'));
+  // Dado pessoal não fica guardado no navegador.
+  assert.equal(await p.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }).includes('Ana Teste')), false);
+  await p.context().close();
+});
+
+// ------------------------------------------------------ busca e atalhos
+test('busca geral: Ctrl+K em qualquer página, acha por nome, sem acento, e faz a ação', async () => {
+  const p = await site.open('projetos.html'); await p.focus('.island__name');
+  await p.keyboard.press('Control+k'); await p.waitForFunction(() => document.querySelector('#busca').open);
+  assert.equal(await p.evaluate(() => document.activeElement.id), 'buscaCampo');
+  await p.keyboard.type('formacao'); await p.waitForTimeout(120);
+  assert.match(await p.locator('#buscaLista [aria-selected=true]').innerText(), /Formação/);
+  await p.keyboard.press('Escape'); assert.equal(await p.evaluate(() => document.activeElement.className), 'island__name', 'o foco volta a quem chamou');
+  await p.keyboard.press('Control+k'); await p.keyboard.type('fastapi'); await p.keyboard.press('Enter');
+  await p.waitForURL('**/index.html*'); await p.waitForFunction(() => document.documentElement.dataset.ready === '1' && document.querySelector('#provas h3')?.textContent === 'FastAPI');
+  await p.keyboard.press('Control+k'); await p.keyboard.type('cor amarelo'); await p.keyboard.press('Enter');
+  await p.waitForFunction(() => document.documentElement.dataset.accent === 'amarelo');
+  await p.keyboard.press('Control+k'); await p.keyboard.type('zzzz'); await p.waitForTimeout(120);
+  assert.match(await p.locator('#busca').innerText(), /Perguntar ao Arthx/, 'sem resultado ainda há saída');
+  await p.context().close();
+});
+
+test('atalhos: a ajuda abre pelo painel e nenhum atalho dispara enquanto a pessoa digita', async () => {
+  const p = await site.open(); await jump(p, 'contato'); await settled(p);
+  await p.click('#fMensagem'); await p.keyboard.type('Olá? / quero falar de um projeto k?');
+  assert.equal(await p.evaluate(() => document.querySelector('dialog[open]')), null);
+  assert.equal(await p.inputValue('#fMensagem'), 'Olá? / quero falar de um projeto k?');
+  await p.click('#ilhaMenu'); await p.click('#atalhosAbrir'); await p.waitForFunction(() => document.querySelector('#atalhos').open);
+  assert.ok(await p.locator('#atalhos kbd').count() >= 4);
+  await p.keyboard.press('Escape'); await p.waitForFunction(() => !document.querySelector('#atalhos').open);
+  await p.context().close();
+});
+
+test('compartilhar: seção e projeto com mensagem pronta e link certo', async () => {
+  const p = await site.open(), read = await copied(p); await jump(p, 'churrasplan'); await settled(p);
+  await p.evaluate(() => { delete Navigator.prototype.share; });
+  await p.locator('#churrasplan + .card .linkto').first().click(); await p.waitForFunction(() => document.querySelector('#compartilhar').open);
+  const links = await p.locator('.share__list a').evaluateAll(l => l.map(a => decodeURIComponent(a.href)));
+  assert.ok(links.some(l => l.includes('wa.me') || l.includes('whatsapp'))); assert.ok(links.some(l => l.includes('linkedin.com'))); assert.ok(links.some(l => l.startsWith('mailto:')));
+  for (const l of links) assert.ok(l.includes(`${site.base}#churrasplan`), l);                 // no ar, o endereço é o do site publicado
+  await p.locator('#compartilhar button', { hasText: 'Copiar' }).click(); assert.match(await read(), /#churrasplan$/);
+  await p.context().close();
+});
+
+test('certificados: filtrar por instituição, mês e tecnologia bate com os dados e tem estado vazio', async () => {
+  const p = await site.open(); await jump(p, 'certificados'); await settled(p);
+  const selects = p.locator('#certFiltro select'), shown = () => p.locator('#certLista [data-certificate]:visible').count();
+  assert.equal(await shown(), 14);
+  const by = CERTIFICATES[0].by; await selects.nth(0).selectOption(by); assert.equal(await shown(), CERTIFICATES.filter(c => c.by === by).length);
+  const none = await selects.nth(2).locator('option').evaluateAll(l => l.map(o => o.value).filter(Boolean)).then(langs => langs.find(l => !CERTIFICATES.some(c => c.by === by && c.langs.includes(l))));
+  if (none) { await selects.nth(2).selectOption(none); assert.equal(await shown(), 0); assert.ok(await p.locator('#certVazio').isVisible()); await p.locator('#certVazio button').click(); }
+  else for (const i of [0]) await selects.nth(i).selectOption('');
+  assert.equal(await shown(), 14);
+  assert.match(await p.locator('#certStatus').innerText(), /14/);
+  await p.context().close();
+});
+
+test('no celular, escolher uma tecnologia leva à ficha, com o Arthx nela, e dá para voltar à lista', async () => {
+  const p = await site.open('index.html', PHONE); await p.evaluate(() => site.nav.go('tecnologias')); await settled(p); await p.waitForTimeout(300);
+  const seen = q => p.evaluate(s => { const r = document.querySelector(s).getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight * 0.7; }, q);
+  assert.ok(await seen('.stage'), 'ele recebe a pessoa no título');
+  await p.locator('.tech__one', { hasText: 'FastAPI' }).tap(); await p.waitForTimeout(500); await settled(p); await p.waitForTimeout(300);
+  assert.ok(await seen('#provas'), 'a ficha está na tela'); assert.equal(await p.textContent('#provas h3'), 'FastAPI');
+  assert.match(await p.evaluate(() => site.arthx.perch.className), /perch--tech$/);
+  await p.locator('.tech__again').tap(); await p.waitForTimeout(400); await settled(p); assert.ok(await seen('#tecEscolha'));
+  await p.context().close();
+});
+
+test('celular: alvos de 44 px e texto de 13 px em todas as páginas e janelas', async () => {
+  const scan = () => {
+    const out = [], shown = n => n.getClientRects().length && getComputedStyle(n).visibility !== 'hidden' && Number(getComputedStyle(n).opacity) > 0, root = document.querySelector('dialog[open]') ?? document;
+    for (const n of root.querySelectorAll('a, button, summary, select, input:not([type=radio]):not([type=checkbox]):not([type=hidden]), textarea, label:has(input[type=radio], input[type=checkbox])')) {
+      if (!shown(n) || n.closest('.sr, .skip') || n.matches('.sr, .skip')) continue;
+      const r = n.getBoundingClientRect(), inline = getComputedStyle(n).display === 'inline';   // link no meio de uma frase é a exceção da WCAG 2.5.8
+      if (!inline && r.height < 43.5) out.push(`alvo ${Math.round(r.width)}x${Math.round(r.height)}: ${(n.textContent.trim() || n.getAttribute('aria-label') || n.id).slice(0, 40)}`);
+    }
+    const walk = document.createTreeWalker(root === document ? document.body : root, NodeFilter.SHOW_TEXT);
+    while (walk.nextNode()) { const t = walk.currentNode, e = t.parentElement; if (!t.data.trim() || !e || e.closest('script, style, .sr, svg, [aria-hidden=true]') || !shown(e)) continue; const s = parseFloat(getComputedStyle(e).fontSize); if (s < 12.99) out.push(`texto ${s}px: ${t.data.trim().slice(0, 40)}`); }
+    return [...new Set(out)];
+  };
+  for (const url of ['index.html', 'projetos.html', 'experiencias.html', 'curriculo.html', '404.html']) {
+    const p = await site.open(url, { ...PHONE, plain: PLAIN.includes(url) }); await p.waitForTimeout(400); assert.deepEqual(await p.evaluate(scan), [], url);
+    if (url === 'index.html') {
+      for (const [name, open] of Object.entries({ painel: () => site.island.open?.(), mapa: () => site.radial.open(), busca: () => site.palette.open(), provador: () => site.dressing.open(), apresentacao: () => site.show.open('human3d'), certificado: () => site.certs.open('impressionador') })) {
+        await p.evaluate(open); await p.waitForTimeout(900); assert.deepEqual(await p.evaluate(scan), [], name);
+        await p.keyboard.press('Escape'); await p.waitForFunction(() => !document.querySelector('dialog[open]')); await p.waitForTimeout(300);
+      }
+    }
+    await p.context().close();
+  }
+});
+
+test('página não encontrada: funciona de um endereço fundo e devolve a pessoa ao site', async () => {
+  const p = await site.open('404.html', { ...DESKTOP, plain: true }); assert.match(await p.locator('h1').innerText(), /\S/);
+  const links = await p.locator('main a').evaluateAll(l => l.map(a => a.getAttribute('href'))); assert.ok(links.length >= 2);
+  for (const l of links) assert.match(l, /^(\/|https:|mailto:)/, `${l} vale em qualquer endereço`);
+  await p.context().close();
+});
+
+test('a fala dele nunca cobre texto, botão ou a cápsula, no celular e no notebook', async () => {
+  for (const [width, height] of [[390, 844], [1366, 768]]) {
+    const p = await site.open('index.html', { viewport: { width, height }, hasTouch: width < 900, isMobile: width < 900 });
+    for (const id of Object.keys(SECTIONS).filter(id => !['inicio', 'todos-projetos', 'todas-experiencias'].includes(id))) {
+      await p.evaluate((id) => site.nav.go(id, { focus: false }), id);
+      await p.waitForFunction((id) => site.arthx.host === id && !site.arthx.flight, id);
+      for (const line of new Set([null, 'recrutador', 'projeto'].map(path => lineFor(id, path)))) {
+        const covered = await p.evaluate(async (line) => {
+          site.arthx.hush(); site.arthx.say(line, 60); await new Promise(r => setTimeout(r, 700));
+          const a = document.querySelector('.stage .say').getBoundingClientRect(), hits = [];
+          const cross = (b) => { const l = Math.max(a.left, b.left), r = Math.min(a.right, b.right), t = Math.max(a.top, b.top), m = Math.min(a.bottom, b.bottom); return r - l > 2 && m - t > 2 && [(l + r) / 2, (t + m) / 2]; };
+          // Só conta o que está à vista: no baralho, o cartão da frente esconde o texto dos de trás.
+          const seen = (e, b) => { const at = cross(b); if (!at) return false; const top = document.elementsFromPoint(...at).find(n => !n.closest('.stage')); return top && (e.contains(top) || (top.contains(e) && getComputedStyle(e).pointerEvents === 'none')); };
+          const skip = (e) => e.closest('.stage, dialog, script, style, .sr, [aria-hidden="true"]') || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+          const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+          while (walk.nextNode()) { const n = walk.currentNode, e = n.parentElement; if (!n.data.trim() || skip(e)) continue; const r = document.createRange(); r.selectNodeContents(n); if ([...r.getClientRects()].some(b => seen(e, b))) hits.push(n.data.trim().slice(0, 50)); }
+          for (const e of document.querySelectorAll('a, button, input, select, textarea')) if (!skip(e) && seen(e, e.getBoundingClientRect())) hits.push(e.textContent.trim().slice(0, 50) || e.id);
+          if (cross(document.querySelector('.island__bar').getBoundingClientRect())) hits.push('a cápsula');
+          if (a.left < 0 || a.right > innerWidth + 0.5) hits.push('a borda da tela');
+          return hits;
+        }, line);
+        assert.deepEqual(covered, [], `${width}: ${id}, "${line}"`);
+      }
+    }
+    await p.context().close();
+  }
+});
+
+test('na página de projetos a tela do produto desliza de leve com a rolagem, e fica parada no movimento reduzido', async () => {
+  const folga = async (p) => { const out = []; for (const at of [0.85, 0.15]) { await p.evaluate(at => { const e = document.querySelector('#enemtri .tile__shot').parentElement; scrollTo({ top: e.getBoundingClientRect().top + scrollY - innerHeight * at, behavior: 'instant' }); }, at); await p.waitForTimeout(250); out.push(await p.evaluate(() => document.querySelector('#enemtri .tile__text').getBoundingClientRect().top - document.querySelector('#enemtri .tile__shot').getBoundingClientRect().bottom)); } return out[1] - out[0]; };
+  const p = await site.open('projetos.html'), by = await folga(p);
+  assert.ok(by > 5 && by < 20, `${by.toFixed(1)} px`);
+  const calmo = await site.open('projetos.html', { ...DESKTOP, reducedMotion: 'reduce' });
+  assert.equal(Math.round(await folga(calmo)), 0);
+  await Promise.all([p, calmo].map(q => q.context().close()));
+});
+
+test('fluxo com IA no celular: a etapa escolhida vem para a tela, com o Arthx junto', async () => {
+  const p = await site.open('index.html', PHONE);
+  await p.evaluate(() => document.querySelector('.flow__stage').scrollIntoView({ block: 'end', behavior: 'instant' }));
+  await p.waitForFunction(() => site.arthx.host === 'ia' && !site.arthx.flight);
+  const next = p.locator('.flow__stage .btn', { hasText: 'Próxima etapa' });
+  for (let i = 1; i < FLOW.length; i++) {
+    await next.click();
+    await p.waitForFunction((i) => { const r = document.querySelectorAll('.flow__stop')[i].getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; }, i, { timeout: 2500 });
+  }
+  await p.waitForFunction(() => { const r = document.querySelector('.stage').getBoundingClientRect(), mid = r.left + r.width / 2; return !site.arthx.flight && mid > 30 && mid < innerWidth - 30; });
+  await p.locator('.flow__stop').last().focus(); await p.keyboard.press('Home');
+  await p.waitForFunction(() => { const r = document.querySelector('.flow__stop').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; });
+  await p.context().close();
+});
+
+test('cada parte veste e fala do seu jeito: nenhum contexto fica sem fala', async () => {
+  // A abertura fala pelo nome e pelo caminho; "projetos" é só o título, e quem fala é o primeiro cartão. Decisão: nos cartões
+  // da página de projetos ele olha e não fala, porque seriam nove falas seguidas. O que ele diz de cada um está na apresentação.
+  const quiet = ['inatividade', 'surpresa', 'inicio', 'projetos', 'lumora', 'biblioteca', 'academia-fit', 'estoque', 'python'];
+  for (const id of Object.keys(CONTEXTS)) assert.equal(Boolean(lineFor(id, null)), !quiet.includes(id), id);
+  const p = await site.open('projetos.html'); await p.waitForFunction(() => document.querySelector('.stage .say.is-on'));
+  assert.equal(await p.locator('.stage .say').innerText(), lineFor('todos-projetos'));
+  await p.context().close();
+});

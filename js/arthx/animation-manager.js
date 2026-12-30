@@ -37,6 +37,7 @@ export class AnimationManager {
       oculos: blowAndReveal('glasses_funny', 'animado'),
       'olhos-codigo': blowAndReveal('eyes_code', 'concentrado'),
       // reações, chamadas pela interface
+      negar: () => { actor.gesture('shake'); actor.kick(-0.05); return () => {}; },
       feliz: () => { actor.setExpression('feliz'); actor.gesture('hop'); this.audio?.play('feliz'); this.#after(1.4, back); return back; },
       susto: () => { actor.setExpression('surpreso'); actor.kick(-0.12); this.#after(0.8, back); return back; },
     }[id];

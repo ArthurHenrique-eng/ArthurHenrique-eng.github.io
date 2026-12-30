@@ -1,0 +1,309 @@
+/* Currículo e página não encontrada. Na tela, escuro como o resto do site; no papel, preto no branco. */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  width: min(100% - 2 * var(--gutter), 62rem);
+  margin: 0 auto;
+  padding: max(20px, env(safe-area-inset-top)) 0;
+}
+.sheet {
+  width: min(100% - 2 * var(--gutter), 62rem);
+  margin: 0 auto;
+  padding: clamp(28px, 4vw, 64px) 0 clamp(64px, 8vw, 128px);
+}
+.sheet:focus,
+.lost:focus {
+  outline: none;
+}
+.sheet h1 {
+  font-size: clamp(2.75rem, 6.4vw, 5.5rem);
+  font-weight: 800;
+  font-stretch: 112%;
+  line-height: 0.94;
+  letter-spacing: -0.04em;
+}
+.sheet__role {
+  margin-top: 14px;
+  color: var(--accent-text);
+  font-size: var(--t-frase);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.sheet__contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 26px;
+  margin-top: 16px;
+  color: var(--muted);
+}
+.sheet__contact :is(li, a) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.sheet a {
+  color: var(--text);
+  text-decoration-color: var(--accent);
+  text-underline-offset: 0.22em;
+  overflow-wrap: anywhere;
+}
+.sheet > section {
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 1fr);
+  column-gap: clamp(24px, 4vw, 56px);   /* sem folga entre linhas: o título ocupa nove, e cada uma somaria a sua */
+  margin-top: clamp(24px, 2.6vw, 38px);
+  padding-top: clamp(20px, 2.2vw, 32px);
+  border-top: 1px solid var(--line);
+}
+.sheet > section > * {
+  grid-column: 2;
+  min-width: 0;
+}
+.sheet > section > * + * + * {
+  margin-top: 12px;
+}
+.sheet h2 {
+  grid-column: 1;
+  grid-row: 1 / span 9;
+  font-size: var(--t-item);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+.sheet h2 span {
+  display: block;
+  color: var(--muted);
+  font-size: var(--t-apoio);
+  font-weight: 450;
+  letter-spacing: 0;
+}
+.sheet h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 20px;
+  font-size: var(--t-destaque);
+  font-weight: 700;
+}
+.sheet h3 :is(a, span) {
+  color: var(--muted);
+  font-size: var(--t-apoio);
+  font-weight: 500;
+}
+.sheet p {
+  max-width: 68ch;
+  color: var(--soft);
+  text-wrap: pretty;
+}
+.sheet .sheet__role {
+  color: var(--accent-text);
+}
+.sheet .sheet__stack {
+  color: var(--muted);
+}
+.sheet > section > article + article {
+  margin-top: 22px;
+}
+.sheet dl {
+  display: grid;
+  gap: 9px;
+}
+.sheet dl > div {
+  display: grid;
+  grid-template-columns: 14rem minmax(0, 1fr);
+  gap: 0 20px;
+}
+.sheet dt {
+  font-weight: 650;
+}
+.sheet dd {
+  color: var(--soft);
+}
+.sheet__certs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 32px;
+}
+.sheet__certs span {
+  display: block;
+  color: var(--muted);
+  font-size: var(--t-apoio);
+}
+/* No toque, o endereço de cada projeto também vira um alvo de 44 px. */
+@media screen and (pointer: coarse) {
+  .sheet h3 a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+@media (max-width: 760px) {
+  .sheet > section,
+  .sheet dl > div,
+  .sheet__certs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sheet > section > *,
+  .sheet h2 {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .sheet > section > h2 + * {
+    margin-top: 12px;
+  }
+}
+
+/* No papel: uma folha A4, sem fundo, sem botão, com cada endereço escrito por extenso. */
+@page {
+  size: A4;
+  margin: 9mm 14mm;
+}
+@media print {
+  :root {
+    --bg: #fff;
+    --text: #000;
+    --soft: #111;
+    --muted: #333;
+    --line: #bbb;
+    --accent: #000;
+    --accent-text: #000;
+    color-scheme: light;
+    font-size: 8.7pt;
+  }
+  html,
+  body {
+    background: #fff;
+    color: #000;
+  }
+  .bar,
+  .skip {
+    display: none;
+  }
+  .sheet {
+    width: 100%;
+    padding: 0;
+    line-height: 1.3;
+  }
+  .sheet__head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: end;
+  }
+  .sheet h1,
+  .sheet__role {
+    grid-column: 1;
+  }
+  .sheet h1 {
+    font-size: 23pt;
+  }
+  .sheet__role {
+    margin-top: 5pt;
+    font-size: 12pt;
+  }
+  .sheet__contact {
+    display: grid;
+    grid-area: 1 / 2 / span 2;
+    grid-template-columns: auto auto;
+    justify-content: end;
+    gap: 1.5pt 16pt;
+    margin: 0;
+  }
+  .sheet__contact :is(li, a) {
+    min-height: 0;
+  }
+  .sheet a {
+    text-decoration: none;
+  }
+  .sheet > section {
+    grid-template-columns: 27mm minmax(0, 1fr);
+    column-gap: 5mm;
+    margin-top: 5pt;
+    padding-top: 5pt;
+  }
+  .sheet > section > *,
+  .sheet > section > h2 + * {
+    grid-column: 2;
+    margin-top: 0;
+  }
+  .sheet > section > * + * + * {
+    margin-top: 2.5pt;
+  }
+  .sheet h2 {
+    grid-column: 1;
+    grid-row: 1 / span 9;
+    font-size: 9.8pt;
+  }
+  .sheet h3 {
+    font-size: 9.8pt;
+  }
+  .sheet h2 span,
+  .sheet h3 :is(a, span),
+  .sheet__certs span {
+    font-size: 8.2pt;
+  }
+  .sheet p {
+    max-width: none;
+  }
+  .sheet article {
+    break-inside: avoid;
+  }
+  .sheet > section > article + article {
+    margin-top: 4.5pt;
+  }
+  .sheet dl {
+    gap: 1.5pt;
+  }
+  .sheet dl > div {
+    grid-template-columns: 49mm minmax(0, 1fr);
+  }
+  .sheet__certs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5pt 6mm;
+  }
+  .sheet__certs span {
+    display: inline;
+  }
+  .sheet__certs span::before {
+    content: "(";
+  }
+  .sheet__certs span::after {
+    content: ")";
+  }
+}
+
+/* Página não encontrada: ele de boné de hélice, e três saídas. */
+.lost {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 18px;
+  min-height: 100svh;
+  padding: 24px var(--gutter);
+  text-align: center;
+}
+.lost img {
+  width: min(58vw, 20rem);
+  height: auto;
+  margin-bottom: -12px;
+}
+.lost h1 {
+  max-width: 16ch;
+  font-size: var(--t-titulo);
+  font-weight: 800;
+  font-stretch: 108%;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.lost p {
+  max-width: 44ch;
+  color: var(--muted);
+  font-size: var(--t-lead);
+}
+.lost .acts {
+  justify-content: center;
+}

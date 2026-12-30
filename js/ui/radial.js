@@ -1,91 +1,113 @@
-// Menu radial: o Arthx no centro e as opções em órbita, separadas em quatro áreas.
-// É um sistema separado da ilha. Cada opção é um link de verdade. Quando o círculo
-// não cabe, as mesmas opções viram um painel de ícones.
-import { $, $$, el, icon, modal, svg } from '../core/dom.js';
-import { AREAS, hrefFor, radialDestinations } from '../core/navigation.js';
-import { arc, ring } from './ring.js';
+// Menu radial: o mapa do site. O Arthx fica no centro, os quatro destinos principais em volta dele e os
+// outros em órbita, separados por área. Cada opção é um link de verdade. Quando o círculo não cabe na tela,
+// as mesmas opções viram um painel agrupado.
+import { $, el, icon, modal, svg } from '../core/dom.js';
+import { AREAS, hrefFor, radialDestinations } from '../data/destinos.js';
+import { arc, orbit } from './orbit.js';
 
-const TAU = Math.PI * 2, ASK = 'Para onde vamos?';
-const ROOM = 270;                                                 // raio a partir do qual cabem os nomes das áreas
+const ASK = 'Para onde vamos?';
+/** Os principais em volta do Arthx: alto à esquerda, alto à direita, baixo à direita, baixo à esquerda. */
+const CORNERS = ['sobre', 'projetos', 'human3d', 'contato'];
 
 export class RadialMenu {
-  constructor({ bus, motion, audio, nav, engine, arthx, animation }) {
-    Object.assign(this, { bus, motion, audio, nav, engine, arthx, animation });
-    this.options = radialDestinations();
+  /** `poke` cuida das cutucadas; `onFitting` abre o provador de figurinos. */
+  constructor({ bus, motion, audio, nav, engine, arthx, animation, poke, onFitting }) {
+    Object.assign(this, { bus, motion, audio, nav, engine, arthx, animation, poke });
+    const all = radialDestinations();
+    this.mains = CORNERS.map((id) => all.find((d) => d.id === id));
+    this.outer = AREAS.flatMap(([area]) => all.filter((d) => d.area === area && !d.main));
+    this.sizes = AREAS.map(([area]) => this.outer.filter((d) => d.area === area).length);
+    this.options = [...this.mains, ...this.outer];
     this.aimed = null;
-    this.lead = (this.options.filter(d => d.area === AREAS[0][0]).length - 1) / 2;   // a primeira área fica centrada no topo
-    this.items = this.options.map(d => el('a', { class: 'radial__item', href: hrefFor(d), 'data-id': d.id, target: d.kind === 'link' ? '_blank' : null, rel: d.kind === 'link' ? 'noopener noreferrer' : null },
-      el('span', { class: 'radial__disc' }, icon(d.icon)), el('span', { class: 'radial__label' }, d.label, d.kind === 'link' ? icon('out') : null)));
-    this.labels = this.items.map(i => $('.radial__label', i));
-    this.groups = AREAS.map(([id, name]) => el('div', { class: 'radial__group', role: 'group', 'aria-label': name, 'data-area': id },
-      el('p', { class: 'radial__cat', 'aria-hidden': 'true' }, name), this.items.filter((_, i) => this.options[i].area === id)));
-    this.cats = this.groups.map(g => $('.radial__cat', g));
-    this.ring = el('nav', { class: 'radial__ring', 'aria-label': 'Opções do Arthx' }, this.groups);
-    this.arcs = AREAS.map(([id]) => svg('path', { class: 'radial__arc', 'data-area': id, pathLength: 1 }));
-    this.hand = svg('line', { class: 'radial__hand', pathLength: 1 });
-    this.orbit = svg('svg', { class: 'radial__orbit', 'aria-hidden': 'true' }, ...this.arcs, this.hand);
-    this.light = el('div', { class: 'radial__light', 'aria-hidden': 'true' });
+    this.items = this.options.map((d) => this.#link(d));
+    this.labels = this.items.map((i) => $('.radial__label', i));
+    this.core = el('button', { class: 'radial__poke', type: 'button', 'aria-label': 'Cutucar o Arthx', on: { click: () => this.#poke() } });
     this.perch = el('div', { class: 'perch radial__core', 'aria-hidden': 'true' });
     this.name = el('strong', {}, ASK);
     this.hint = el('span');
     this.say = el('p', { class: 'radial__say', 'aria-hidden': 'true' }, this.name, this.hint);
-    this.dialog = el('dialog', { class: 'radial', id: 'radial', 'aria-label': 'Arthx Assistente' },
-      el('button', { class: 'round radial__close', type: 'button', 'aria-label': 'Fechar', on: { click: () => this.close() } }, icon('close')),
-      this.light, this.orbit, this.perch, this.say, this.ring);
+    this.live = el('p', { class: 'sr', role: 'status' });
+    this.acts = el('div', { class: 'radial__acts' }, el('button', { class: 'btn btn--quiet btn--small', type: 'button', on: { click: (e) => { this.close({ leave: true }).then(() => onFitting(e)); } } }, icon('roupa'), 'Vestir o Arthx'));
+    this.groups = AREAS.map(([id, name]) => el('div', { class: 'radial__group', role: 'group', 'aria-label': name, 'data-area': id },
+      el('p', { class: 'radial__cat', 'aria-hidden': 'true' }, name), this.items.filter((_, i) => i >= CORNERS.length && this.options[i].area === id)));
+    this.first = el('div', { class: 'radial__mains', role: 'group', 'aria-label': 'Principais' }, this.items.slice(0, CORNERS.length));
+    this.map = el('nav', { class: 'radial__map', 'aria-label': 'Mapa do site' }, this.first, this.groups);
+    this.#drawing();
+    this.dialog = el('dialog', { class: 'radial', id: 'radial', 'aria-label': 'Arthx Assistente, mapa do site' },
+      this.orbit, this.perch, this.core, this.say, this.map, this.acts, this.live,
+      el('button', { class: 'round radial__close', type: 'button', 'aria-label': 'Fechar o mapa', on: { click: () => this.close() } }, icon('close')));
     document.body.append(this.dialog);
     this.modal = modal(this.dialog, { onClose: () => this.#closed() });
 
-    this.dialog.addEventListener('cancel', e => { e.preventDefault(); this.close(); });
-    this.dialog.addEventListener('click', e => { if (!e.target.closest('a, button')) this.close(); });
-    this.dialog.addEventListener('keydown', e => this.#keys(e));
-    for (const [i, item] of this.items.entries()) {
-      item.addEventListener('click', e => this.#choose(e, i));
-      item.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') this.#aim(i); });
+    this.dialog.addEventListener('cancel', (e) => { e.preventDefault(); this.close(); });
+    this.dialog.addEventListener('click', (e) => { if (!e.target.closest('a, button')) this.close(); });
+    this.dialog.addEventListener('keydown', (e) => this.#keys(e));
+    this.items.forEach((item, i) => {
+      item.addEventListener('click', (e) => this.#choose(e, i));
+      item.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') this.#aim(i); });
       item.addEventListener('focus', () => { if (item.matches(':focus-visible')) this.#aim(i); });
       item.addEventListener('pointerleave', () => { clearTimeout(this.away); this.away = setTimeout(() => this.#unaim(), 140); });
-    }
+    });
+    this.core.addEventListener('focus', () => this.#unaim());
     bus.on('section:change', ({ dest }) => { this.here = dest; });
     addEventListener('resize', () => { if (this.dialog.open) { this.layout(); this.arthx.measure(); } });
   }
 
   get isOpen() { return this.dialog.open && !this.closing; }
 
+  #link(d) {
+    const away = d.kind === 'link';
+    return el('a', { class: `radial__item${d.main ? ' radial__item--main' : ''}`, href: hrefFor(d), 'data-id': d.id, 'data-area': d.area, 'aria-label': `${d.label}. ${d.hint}`, target: away ? '_blank' : null, rel: away ? 'noopener noreferrer' : null },
+      el('span', { class: 'radial__disc' }, icon(d.icon)), el('span', { class: 'radial__label' }, d.label, away ? icon('out') : null));
+  }
+
+  /** Trilho da órbita, um arco colorido por área e o nome da área escrito em curva, por dentro. */
+  #drawing() {
+    this.track = svg('circle', { class: 'radial__track', cx: 0, cy: 0 });
+    this.arcs = AREAS.map(([id]) => svg('path', { class: 'radial__arc', 'data-area': id, pathLength: 1 }));
+    this.curves = AREAS.map(([id]) => svg('path', { id: `curva-${id}`, fill: 'none' }));
+    this.cats = AREAS.map(([id, name]) => { const t = svg('textPath', { href: `#curva-${id}`, startOffset: '50%' }); t.textContent = name; return svg('text', { class: 'radial__curve', 'data-area': id }, t); });
+    this.orbit = svg('svg', { class: 'radial__orbit', 'aria-hidden': 'true' }, svg('defs', {}, ...this.curves), this.track, ...this.arcs, ...this.cats);
+  }
+
   // ------------------------------------------------------------ desenho
   layout() {
-    const d = this.dialog, width = d.clientWidth, height = d.clientHeight, safe = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--island-top')) || 12;
+    const d = this.dialog, width = d.clientWidth, height = d.clientHeight, n = CORNERS.length;
     d.dataset.layout = 'anel';
-    const labels = this.labels.map(l => ({ w: l.offsetWidth, h: l.offsetHeight })), r = this.plan = ring(labels, { width, height, pad: Math.max(14, safe), lead: this.lead, max: Math.min(460, Math.max(380, height * 0.32)) });
-    if (!r.fits) {                                                // tela pequena: painel de ícones
+    const r = this.plan = orbit(this.labels.slice(n).map((l) => ({ w: l.offsetWidth, h: l.offsetHeight })), this.sizes, { width, height });
+    if (!r.fits) {                                                // tela pequena: painel agrupado
       d.dataset.layout = 'painel';
       d.removeAttribute('style');
-      for (const n of [...this.items, ...this.labels, ...this.cats]) n.removeAttribute('style');
+      for (const node of [...this.items, ...this.labels]) node.removeAttribute('style');
       return;
     }
-    d.style.setProperty('--core', `${Math.round(r.core)}px`);
-    d.style.setProperty('--disc', `${r.disc}px`);
+    for (const [k, v] of Object.entries({ '--core': r.core, '--disc': r.disc, '--main-w': r.main.w, '--main-h': r.main.h })) d.style.setProperty(k, `${v}px`);
+    d.style.setProperty('--below', `${Math.round(r.mains[2].y + r.main.h / 2)}px`);
+    d.style.setProperty('--inner', `${Math.round(r.radius - r.disc / 2)}px`);
     this.items.forEach((_, i) => this.#place(i, 1));
-    this.labels.forEach((l, i) => { l.style.transform = `translate(-50%, -50%) translate(${r.points[i].lx.toFixed(1)}px, ${r.points[i].ly.toFixed(1)}px)`; });
+    this.labels.slice(n).forEach((l, i) => { l.style.transform = `translate(-50%, -50%) translate(${r.points[i].lx.toFixed(1)}px, ${r.points[i].ly.toFixed(1)}px)`; });
     this.orbit.setAttribute('viewBox', `${-width / 2} ${-height / 2} ${width} ${height}`);
-    d.classList.toggle('has-cats', r.radius >= ROOM);
-    this.groups.forEach((g, k) => {
-      const own = this.options.flatMap((o, i) => (o.area === g.dataset.area ? [r.points[i].a] : [])), from = own[0], to = own.at(-1), mid = (from + to) / 2;
-      this.arcs[k].setAttribute('d', arc(r.radius, from - r.step * 0.34, to + r.step * 0.34));
-      const c = this.cats[k], u = Math.cos(mid), v = Math.sin(mid), inner = r.radius - r.disc / 2 - 14;
-      c.style.transform = `translate(-50%, -50%) translate(${(u * (inner - c.offsetWidth / 2)).toFixed(1)}px, ${(v * (inner - c.offsetHeight / 2)).toFixed(1)}px)`;
+    this.track.setAttribute('r', r.radius);
+    const wide = r.step * 0.36, inside = r.radius - r.disc / 2 - 13;
+    r.arcs.forEach(({ from, to }, k) => {
+      this.arcs[k].setAttribute('d', arc(r.radius, from - wide, to + wide));
+      const mid = (from + to) / 2, low = Math.sin(mid) > 0.3;     // na metade de baixo o texto corre ao contrário, para não ficar de ponta-cabeça
+      this.curves[k].setAttribute('d', arc(low ? inside : inside - 9, mid - 0.7, mid + 0.7, low));
     });
-    for (const [k, v] of Object.entries({ x1: r.core * 0.56, x2: r.radius - r.disc / 2 - 8, y1: 0, y2: 0 })) this.hand.setAttribute(k, v.toFixed(1));
   }
   /** k vai de 0, dentro do Arthx, a 1, no lugar. No caminho, o disco faz uma curva. */
   #place(i, k, scale = 1) {
-    const { points, radius } = this.plan, a = points[i].a - (1 - k) * 0.7;
-    this.items[i].style.transform = `translate(-50%, -50%) translate(${(Math.cos(a) * radius * k).toFixed(1)}px, ${(Math.sin(a) * radius * k).toFixed(1)}px) scale(${scale.toFixed(3)})`;
+    const { points, radius, mains } = this.plan, n = CORNERS.length, main = mains[i];
+    let x, y;
+    if (i < n) { x = main.x * k; y = main.y * k; } else { const a = points[i - n].a - (1 - k) * 0.7; x = Math.cos(a) * radius * k; y = Math.sin(a) * radius * k; }
+    this.items[i].style.transform = `translate(-50%, -50%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${scale.toFixed(3)})`;
   }
 
   // ------------------------------------------------------- abrir, fechar
   open(from) {
     if (this.dialog.open) return;
     this.closing = false;
-    for (const [i, item] of this.items.entries()) if (this.options[i].id === this.here) item.setAttribute('aria-current', 'location'); else item.removeAttribute('aria-current');
+    this.items.forEach((item, i) => { if (this.options[i].id === this.here) item.setAttribute('aria-current', 'location'); else item.removeAttribute('aria-current'); });
     this.modal.open(from);
     this.layout();
     this.arthx.hop(this.perch);
@@ -93,24 +115,22 @@ export class RadialMenu {
     this.bus.emit('radial:open');
     this.items[0].focus({ preventScroll: true });
     if (this.motion.calm) return;
-    const { gsap } = this.motion, happy = () => { if (this.isOpen && this.aimed === null) this.animation.play('feliz'); };
+    const { gsap } = this.motion, pace = this.seen ? 0.62 : 1;    // da segunda vez em diante, sem cerimônia
+    this.seen = true;
     this.tl?.kill();
-    this.tl = gsap.timeline({ onComplete: happy });
-    if (!this.plan.fits) {
-      this.tl.fromTo(this.groups, { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.5, ease: 'assenta', stagger: 0.05, clearProps: 'opacity,transform' }, 0.1);
-      return;
-    }
+    this.tl = gsap.timeline();
+    if (!this.plan.fits) { this.tl.fromTo(this.map, { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.5 * pace, ease: 'assenta', clearProps: 'opacity,transform' }, 0.08 * pace); return; }
+    const n = CORNERS.length;
     this.items.forEach((item, i) => {
-      const s = { k: 0.12, z: 0.3 }, at = 0.14 + i * 0.014;
+      // Os principais saem primeiro, juntos. A órbita vem atrás, cada vez mais rápida, como uma volta que ganha impulso.
+      const s = { k: 0.12, z: 0.3 }, at = (i < n ? 0.08 : 0.14 + 0.2 * (1 - (1 - (i - n) / this.outer.length) ** 2)) * pace;
       this.#place(i, s.k, s.z);
-      this.tl.fromTo(item, { opacity: 0 }, { opacity: 1, duration: 0.14, clearProps: 'opacity' }, at);
-      this.tl.to(s, { k: 1, duration: 0.62, ease: 'assenta' }, at);
-      this.tl.to(s, { z: 1, duration: 0.8, ease: 'arthx', onUpdate: () => this.#place(i, s.k, s.z) }, at + 0.06);
+      this.tl.fromTo(item, { opacity: 0 }, { opacity: 1, duration: 0.14 * pace, clearProps: 'opacity' }, at);
+      this.tl.to(s, { k: 1, duration: 0.6 * pace, ease: 'assenta' }, at);
+      this.tl.to(s, { z: 1, duration: 0.8 * pace, ease: 'arthx', onUpdate: () => this.#place(i, s.k, s.z) }, at + 0.05);
     });
-    this.tl.fromTo(this.labels, { opacity: 0 }, { opacity: 1, duration: 0.24, stagger: 0.014, clearProps: 'opacity' }, 0.4);
-    this.tl.fromTo(this.arcs, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.7, ease: 'power2.out', stagger: 0.07, clearProps: 'strokeDashoffset' }, 0.3);
-    this.tl.fromTo([this.cats, this.say], { opacity: 0 }, { opacity: 1, duration: 0.3, clearProps: 'opacity' }, 0.62);
-    this.tl.fromTo(this.light, { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.7, ease: 'power2.out', clearProps: 'opacity,transform' }, 0.1);
+    this.tl.fromTo([...this.arcs], { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.6 * pace, ease: 'power2.out', clearProps: 'strokeDashoffset' }, 0.24 * pace);
+    this.tl.fromTo([...this.labels.slice(n), ...this.cats, this.track, this.say, this.acts], { opacity: 0 }, { opacity: 1, duration: 0.26 * pace, clearProps: 'opacity' }, 0.4 * pace);
   }
 
   close({ leave = false } = {}) {
@@ -123,10 +143,10 @@ export class RadialMenu {
     if (this.motion.calm) { end(); return Promise.resolve(); }
     const { gsap } = this.motion;
     if (this.plan.fits) this.arthx.actor.kick(0.09);              // ele puxa as opções de volta
-    return new Promise(done => {
+    return new Promise((done) => {
       const s = { k: 1 };
-      gsap.to([this.light, this.orbit, this.say, ...this.labels, ...this.cats], { opacity: 0, duration: 0.12 });
-      if (!this.plan.fits) gsap.to(this.ring, { opacity: 0, y: 20, duration: 0.18, ease: 'power2.in' });
+      gsap.to([this.orbit, this.say, this.acts, ...this.labels.slice(CORNERS.length)], { opacity: 0, duration: 0.12 });
+      if (!this.plan.fits) gsap.to(this.map, { opacity: 0, y: 20, duration: 0.18, ease: 'power2.in' });
       gsap.to(s, {
         k: 0, duration: 0.24, ease: 'power2.in',
         onUpdate: () => { if (this.plan.fits) this.items.forEach((item, i) => { this.#place(i, 0.1 + s.k * 0.9, 0.3 + s.k * 0.7); item.style.opacity = String(Math.min(1, s.k * 1.6)); }); },
@@ -136,9 +156,9 @@ export class RadialMenu {
   }
   #closed() {
     this.closing = false;
-    this.motion.gsap?.set([this.light, this.orbit, this.say, this.ring, ...this.labels, ...this.cats, ...this.items, ...this.groups], { clearProps: 'opacity' });
-    if (!this.plan?.fits) this.ring.removeAttribute('style');
-    this.items.forEach(i => i.classList.remove('is-picked'));
+    this.motion.gsap?.set([this.orbit, this.track, this.say, this.acts, this.map, ...this.labels, ...this.cats, ...this.items], { clearProps: 'opacity' });
+    if (!this.plan?.fits) this.map.removeAttribute('style');
+    this.items.forEach((i) => i.classList.remove('is-picked'));
     this.engine.clear('manual');
     if (!this.leaving) this.arthx.goHome();
     this.leaving = false;
@@ -150,34 +170,22 @@ export class RadialMenu {
   #aim(i) {
     clearTimeout(this.away);
     if (this.closing || this.aimed === i) return;
-    const before = this.aimed, d = this.options[i], item = this.items[i];
+    const d = this.options[i], item = this.items[i];
     this.#clear();
     this.aimed = i;
     item.classList.add('is-aimed');
-    this.dialog.classList.add('is-aiming');
-    for (const n of [...this.groups, ...this.arcs]) n.classList.toggle('is-near', n.dataset.area === d.area);
-    this.name.textContent = d.label;
-    this.hint.textContent = d.hint;
+    for (const n of [...this.groups, ...this.arcs, ...this.cats]) n.classList.toggle('is-near', n.dataset.area === d.area);
+    this.#tell(d.label, d.hint);
     this.animation.cancel();
     this.arthx.lookAt($('.radial__disc', item));
     this.arthx.actor.setExpression('curioso');
-    if (this.plan.fits) { this.arthx.actor.lean(-Math.cos(this.plan.points[i].a) * 0.09); this.#start(this.plan.points[i].a); this.#point(this.plan.points[i].a, before === null); }
-    this.dwell = setTimeout(() => { if (this.isOpen) { this.engine.setContext(d.context, { priority: 'manual' }); this.arthx.actor.setExpression(this.engine.state.expression); } }, 380);
+    if (this.plan.fits) this.arthx.actor.lean(-Math.sign(item.getBoundingClientRect().left + item.offsetWidth / 2 - innerWidth / 2) * 0.08);
+    this.dwell = setTimeout(() => { if (this.isOpen) { this.engine.setContext(d.context, { priority: 'manual' }); this.arthx.actor.setExpression(this.engine.state.expression); } }, 320);
   }
-  /** Quando a opção fica embaixo, o ponteiro começa depois da legenda, para não riscar o texto. */
-  #start(a) {
-    const c = Math.abs(Math.cos(a)), s = Math.sin(a), top = this.say.offsetTop - this.dialog.clientHeight / 2, half = this.say.offsetWidth / 2 + 10;
-    const crosses = s > 0 && (c * top) / s < half, beyond = crosses ? Math.min((top + this.say.offsetHeight + 8) / s, half / Math.max(c, 0.001)) : 0;
-    this.hand.setAttribute('x1', Math.min(Math.max(this.plan.core * 0.56, beyond), this.plan.radius - this.plan.disc / 2 - 30).toFixed(1));
-  }
-  /** O ponteiro gira pelo caminho mais curto até a opção. */
-  #point(to, jump) {
-    const { gsap } = this.motion, deg = 180 / Math.PI;
-    if (jump || this.motion.calm || this.angle === undefined) this.angle = to;
-    const from = this.angle, turn = ((to - from + Math.PI) % TAU + TAU) % TAU - Math.PI, s = { a: from }, draw = () => { this.angle = s.a; this.hand.setAttribute('transform', `rotate(${(s.a * deg).toFixed(2)})`); };
-    this.spin?.kill();
-    if (!turn || this.motion.calm) { s.a = to; draw(); return; }
-    this.spin = gsap.to(s, { a: from + turn, duration: 0.42, ease: 'assenta', onUpdate: draw });
+  #tell(name, hint = '', voice = false) {
+    this.name.textContent = name;
+    this.hint.textContent = hint;
+    this.say.classList.toggle('is-voice', voice);
   }
   #clear() {
     clearTimeout(this.dwell);
@@ -186,13 +194,22 @@ export class RadialMenu {
     this.aimed = null;
   }
   #unaim() {
+    if (this.aimed === null) return;
     this.#clear();
-    this.dialog.classList.remove('is-aiming');
-    this.name.textContent = ASK;
-    this.hint.textContent = '';
+    this.#tell(ASK);
     this.arthx.actor.release();
     this.arthx.actor.lean(0);
     this.arthx.actor.setExpression(this.engine.state.expression);
+  }
+
+  /** Cutucada: a fala dele entra no lugar da dica, e o contador só aparece depois de algumas. */
+  #poke() {
+    this.#unaim();
+    const { say, count } = this.poke.hit();
+    this.#tell(say, count >= 3 ? `${count} cutucadas nesta visita` : '', true);
+    this.live.textContent = say;
+    clearTimeout(this.away);
+    this.away = setTimeout(() => { if (this.isOpen && this.aimed === null) this.#tell(ASK); }, 4200);
   }
 
   #keys(e) {

@@ -2,7 +2,7 @@
 <html lang="pt-BR" data-accent="vermelho">
   <head>
     <meta charset="UTF-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-U/UmRFCpuZoPvB+rgjVnmK06DSzeGaVztUClMOzJV7E=' 'sha256-pQLQKY7kJojT/Yc6v0zLA3IY3u4w+yMQukBtMW4Ehhc='; style-src 'self' 'sha256-Ngvvth3plOsBTn7B8lkGqas66JJgMv74SWTaougjSJk='; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-nFxNCY2DjhFxwSnp7058dI5r3E4jS4ouDMY5+7bbuec=' 'sha256-8HjvF/nQibqDPnnKhzySa8hc8UU5lje90a9pqY4LTkw='; style-src 'self' 'sha256-Ngvvth3plOsBTn7B8lkGqas66JJgMv74SWTaougjSJk='; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="theme-color" content="#000000" />
@@ -13,95 +13,126 @@
       try {
         var s = JSON.parse(localStorage.getItem('arthx-ajustes') || '{}');
         if (['vermelho', 'coral', 'amarelo', 'branco'].indexOf(s.accent) > -1) d.dataset.accent = s.accent;
-        if (s.motion === 'calmo') d.dataset.motion = 'calmo';
+        if (s.motion === 'calmo' || s.motion === 'ligado') d.dataset.motion = s.motion;
+        var p = sessionStorage.getItem('arthx-caminho');
+        if (p === 'recrutador' || p === 'projeto') d.dataset.path = p;
       } catch (e) {}
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) d.dataset.motion = 'calmo';
+      if (d.dataset.motion !== 'ligado' && matchMedia('(prefers-reduced-motion: reduce)').matches) d.dataset.motion = 'calmo';
     })(document.documentElement);</script>
     <script type="importmap">{
       "imports": {
         "three": "./vendor/three/three-arthx.min.js",
         "three/addons/loaders/GLTFLoader.js": "./vendor/three/three-arthx.min.js",
         "three/addons/libs/meshopt_decoder.module.js": "./vendor/three/three-arthx.min.js",
-        "./js/core/bus.js": "./js/core/bus.js?v=20261230-1",
-        "./js/core/dom.js": "./js/core/dom.js?v=20261230-1",
-        "./js/core/preferences.js": "./js/core/preferences.js?v=20261230-1",
-        "./js/core/motion.js": "./js/core/motion.js?v=20261230-1",
-        "./js/core/theme.js": "./js/core/theme.js?v=20261230-1",
-        "./js/core/audio.js": "./js/core/audio.js?v=20261230-1",
-        "./js/core/navigation.js": "./js/core/navigation.js?v=20261230-1",
-        "./js/ui/island.js": "./js/ui/island.js?v=20261230-1",
-        "./js/ui/ring.js": "./js/ui/ring.js?v=20261230-1",
-        "./js/ui/radial.js": "./js/ui/radial.js?v=20261230-1",
-        "./js/ui/presentation.js": "./js/ui/presentation.js?v=20261230-1",
-        "./js/ui/tour.js": "./js/ui/tour.js?v=20261230-1",
-        "./js/ui/sections.js": "./js/ui/sections.js?v=20261230-1",
-        "./js/arthx/personality-engine.js": "./js/arthx/personality-engine.js?v=20261230-1",
-        "./js/arthx/wardrobe-manager.js": "./js/arthx/wardrobe-manager.js?v=20261230-1",
-        "./js/arthx/animation-manager.js": "./js/arthx/animation-manager.js?v=20261230-1",
-        "./js/arthx/controller.js": "./js/arthx/controller.js?v=20261230-1",
-        "./js/arthx/scroll-story.js": "./js/arthx/scroll-story.js?v=20261230-1",
-        "./js/arthx/actor-image.js": "./js/arthx/actor-image.js?v=20261230-1",
-        "./js/arthx/actor-3d.js": "./js/arthx/actor-3d.js?v=20261230-1",
-        "./arthx-wardrobe/runtime/arthx-wardrobe.js": "./arthx-wardrobe/runtime/arthx-wardrobe.js?v=20261230-1",
-        "./arthx-wardrobe/runtime/studio.js": "./arthx-wardrobe/runtime/studio.js?v=20261230-1"
+        "./js/arthx/actor-3d.js": "./js/arthx/actor-3d.js?v=20261230-3",
+        "./js/arthx/actor-image.js": "./js/arthx/actor-image.js?v=20261230-3",
+        "./js/arthx/animation-manager.js": "./js/arthx/animation-manager.js?v=20261230-3",
+        "./js/arthx/controller.js": "./js/arthx/controller.js?v=20261230-3",
+        "./js/arthx/personality-engine.js": "./js/arthx/personality-engine.js?v=20261230-3",
+        "./js/arthx/poke.js": "./js/arthx/poke.js?v=20261230-3",
+        "./js/arthx/scroll-story.js": "./js/arthx/scroll-story.js?v=20261230-3",
+        "./js/arthx/wardrobe-manager.js": "./js/arthx/wardrobe-manager.js?v=20261230-3",
+        "./js/core/audio.js": "./js/core/audio.js?v=20261230-3",
+        "./js/core/boot.js": "./js/core/boot.js?v=20261230-3",
+        "./js/core/bus.js": "./js/core/bus.js?v=20261230-3",
+        "./js/core/dom.js": "./js/core/dom.js?v=20261230-3",
+        "./js/core/find.js": "./js/core/find.js?v=20261230-3",
+        "./js/core/motion.js": "./js/core/motion.js?v=20261230-3",
+        "./js/core/navigation.js": "./js/core/navigation.js?v=20261230-3",
+        "./js/core/preferences.js": "./js/core/preferences.js?v=20261230-3",
+        "./js/core/share.js": "./js/core/share.js?v=20261230-3",
+        "./js/core/theme.js": "./js/core/theme.js?v=20261230-3",
+        "./js/core/visit.js": "./js/core/visit.js?v=20261230-3",
+        "./js/data/briefing.js": "./js/data/briefing.js?v=20261230-3",
+        "./js/data/caminhos.js": "./js/data/caminhos.js?v=20261230-3",
+        "./js/data/certificados.js": "./js/data/certificados.js?v=20261230-3",
+        "./js/data/destinos.js": "./js/data/destinos.js?v=20261230-3",
+        "./js/data/falas.js": "./js/data/falas.js?v=20261230-3",
+        "./js/data/figurinos.js": "./js/data/figurinos.js?v=20261230-3",
+        "./js/data/ia.js": "./js/data/ia.js?v=20261230-3",
+        "./js/data/mensagens.js": "./js/data/mensagens.js?v=20261230-3",
+        "./js/data/pessoa.js": "./js/data/pessoa.js?v=20261230-3",
+        "./js/data/projetos.js": "./js/data/projetos.js?v=20261230-3",
+        "./js/data/respostas.js": "./js/data/respostas.js?v=20261230-3",
+        "./js/data/resumo.js": "./js/data/resumo.js?v=20261230-3",
+        "./js/data/tecnologias.js": "./js/data/tecnologias.js?v=20261230-3",
+        "./js/data/visita.js": "./js/data/visita.js?v=20261230-3",
+        "./js/demos/churrasco.js": "./js/demos/churrasco.js?v=20261230-3",
+        "./js/demos/human3d.js": "./js/demos/human3d.js?v=20261230-3",
+        "./js/demos/talentix.js": "./js/demos/talentix.js?v=20261230-3",
+        "./js/demos/tri.js": "./js/demos/tri.js?v=20261230-3",
+        "./js/ui/acts.js": "./js/ui/acts.js?v=20261230-3",
+        "./js/ui/ambient.js": "./js/ui/ambient.js?v=20261230-3",
+        "./js/ui/assistant.js": "./js/ui/assistant.js?v=20261230-3",
+        "./js/ui/cases.js": "./js/ui/cases.js?v=20261230-3",
+        "./js/ui/certificates.js": "./js/ui/certificates.js?v=20261230-3",
+        "./js/ui/contact.js": "./js/ui/contact.js?v=20261230-3",
+        "./js/ui/dressing.js": "./js/ui/dressing.js?v=20261230-3",
+        "./js/ui/fields.js": "./js/ui/fields.js?v=20261230-3",
+        "./js/ui/flow.js": "./js/ui/flow.js?v=20261230-3",
+        "./js/ui/hero.js": "./js/ui/hero.js?v=20261230-3",
+        "./js/ui/island.js": "./js/ui/island.js?v=20261230-3",
+        "./js/ui/orbit.js": "./js/ui/orbit.js?v=20261230-3",
+        "./js/ui/order.js": "./js/ui/order.js?v=20261230-3",
+        "./js/ui/palette.js": "./js/ui/palette.js?v=20261230-3",
+        "./js/ui/presentation.js": "./js/ui/presentation.js?v=20261230-3",
+        "./js/ui/projects.js": "./js/ui/projects.js?v=20261230-3",
+        "./js/ui/radial.js": "./js/ui/radial.js?v=20261230-3",
+        "./js/ui/tech.js": "./js/ui/tech.js?v=20261230-3",
+        "./js/ui/tour.js": "./js/ui/tour.js?v=20261230-3",
+        "./arthx-wardrobe/runtime/arthx-wardrobe.js": "./arthx-wardrobe/runtime/arthx-wardrobe.js?v=20261230-3",
+        "./arthx-wardrobe/runtime/studio.js": "./arthx-wardrobe/runtime/studio.js?v=20261230-3"
       }
     }</script>
-    <title>Experiência profissional de Arthur Barbosa</title>
-    <meta name="description" content="A experiência profissional completa de Arthur Barbosa: Jovem Aprendiz na Faleiro e desenvolvimento freelance de sites e sistemas web." />
+    <title>Percurso e experiência de Arthur Barbosa</title>
+    <meta name="description" content="Percurso de Arthur Barbosa: Jovem Aprendiz na Faleiro desde novembro de 2026, desenvolvedor freelance, curso técnico no SENAC Minas, certificados e projetos, em ordem de data. Em busca da primeira oportunidade em tecnologia." />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Arthur Barbosa" />
     <meta property="og:locale" content="pt_BR" />
-    <meta property="og:title" content="Experiência profissional de Arthur Barbosa" />
-    <meta property="og:description" content="O percurso profissional completo, dentro e fora da tecnologia." />
+    <meta property="og:title" content="Percurso e experiência de Arthur Barbosa" />
+    <meta property="og:description" content="Trabalho, estudo, certificados e projetos em uma linha só, em busca da primeira oportunidade em tecnologia." />
     <meta property="og:url" content="https://arthurhenrique-eng.github.io/experiencias.html" />
     <meta property="og:image" content="https://arthurhenrique-eng.github.io/assets/img/og.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Arthur Barbosa, com o Arthx, uma bola vermelha de olhos grandes, entre o nome e o sobrenome" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Percurso e experiência de Arthur Barbosa" />
+    <meta name="twitter:description" content="Trabalho, estudo, certificados e projetos em uma linha só, em busca da primeira oportunidade em tecnologia." />
+    <meta name="twitter:image" content="https://arthurhenrique-eng.github.io/assets/img/og.jpg" />
+    <meta name="twitter:image:alt" content="Arthur Barbosa, com o Arthx, uma bola vermelha de olhos grandes, entre o nome e o sobrenome" />
     <link rel="canonical" href="https://arthurhenrique-eng.github.io/experiencias.html" />
     <link rel="icon" href="assets/brand/ah.svg" type="image/svg+xml" />
     <link rel="icon" href="assets/brand/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png" />
+    <link rel="manifest" href="site.webmanifest" />
     <link rel="preload" href="assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="css/base.css?v=20261230-1" />
-    <link rel="stylesheet" href="css/sistemas.css?v=20261230-1" />
-    <link rel="stylesheet" href="css/paginas.css?v=20261230-1" />
+    <link rel="stylesheet" href="css/base.css?v=20261230-3" />
+    <link rel="stylesheet" href="css/sistemas.css?v=20261230-3" />
+    <link rel="stylesheet" href="css/paginas.css?v=20261230-3" />
+    <link rel="stylesheet" href="css/partes.css?v=20261230-3" />
     <script defer src="vendor/gsap/gsap.min.js"></script>
     <script defer src="vendor/gsap/ScrollTrigger.min.js"></script>
-    <script type="module" src="js/main.js?v=20261230-1"></script>
-    <link rel="modulepreload" href="js/core/bus.js?v=20261230-1" />
-    <link rel="modulepreload" href="js/core/dom.js?v=20261230-1" />
-    <link rel="modulepreload" href="js/core/preferences.js?v=20261230-1" />
-    <link rel="modulepreload" href="js/core/motion.js?v=20261230-1" />
-    <link rel="modulepreload" href="js/core/theme.js?v=20261230-1" />
-    <link rel="modulepreload" href="js/core/audio.js?v=20261230-1" />
-    <link rel="modulepreload" href="js/core/navigation.js?v=20261230-1" />
-    <link rel="modulepreload" href="js/ui/island.js?v=20261230-1" />
-    <link rel="modulepreload" href="js/ui/ring.js?v=20261230-1" />
-    <link rel="modulepreload" href="js/ui/radial.js?v=20261230-1" />
-    <link rel="modulepreload" href="js/ui/presentation.js?v=20261230-1" />
-    <link rel="modulepreload" href="js/ui/tour.js?v=20261230-1" />
-    <link rel="modulepreload" href="js/ui/sections.js?v=20261230-1" />
-    <link rel="modulepreload" href="js/arthx/personality-engine.js?v=20261230-1" />
-    <link rel="modulepreload" href="js/arthx/wardrobe-manager.js?v=20261230-1" />
-    <link rel="modulepreload" href="js/arthx/animation-manager.js?v=20261230-1" />
-    <link rel="modulepreload" href="js/arthx/controller.js?v=20261230-1" />
-    <link rel="modulepreload" href="js/arthx/scroll-story.js?v=20261230-1" />
-    <link rel="modulepreload" href="js/arthx/actor-image.js?v=20261230-1" />
+    <script type="module" src="js/main.js?v=20261230-3"></script>
   </head>
   <body data-page="experiencias">
     <a class="skip" href="#conteudo">Pular para o conteúdo</a>
     <div class="watermark" aria-hidden="true"></div>
     <header class="island" id="ilha" data-state="normal">
       <div class="island__bar">
-        <a class="island__name" href="index.html#inicio" data-go="inicio"><span class="island__who">Arthur Barbosa</span><span class="island__where" id="ilhaOnde"></span></a>
+        <div class="island__id">
+          <a class="island__name" href="index.html#inicio" data-go="inicio">Arthur Barbosa</a>
+          <span class="island__where" id="ilhaOnde"></span>
+        </div>
         <nav class="island__links" aria-label="Principal">
           <a href="index.html#projetos" data-go="projetos">Projetos</a>
           <a href="index.html#sobre" data-go="sobre">Sobre mim</a>
-          <a href="https://github.com/ArthurHenrique-eng" data-go="github" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://github.com/ArthurHenrique-eng" target="_blank" rel="noopener noreferrer" data-go="github">GitHub</a>
         </nav>
-        <button class="island__menu" id="ilhaMenu" type="button" aria-expanded="false" aria-controls="ilhaPainel" aria-label="Abrir o menu do site" hidden><svg class="ic" aria-hidden="true"><use href="assets/icons/sprite.svg?v=20261230-1#i-menu" /></svg></button>
-        <button class="island__arthx" id="ilhaArthx" type="button" aria-haspopup="dialog" aria-label="Arthx Assistente, abrir opções" hidden><span class="mini" data-mood="carente" aria-hidden="true"></span></button>
+        <button class="island__btn" id="ilhaBusca" type="button" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" aria-label="Buscar no site" hidden><svg class="ic" aria-hidden="true"><use href="assets/icons/sprite.svg?v=20261230-3#i-busca" /></svg></button>
+        <button class="island__btn" id="ilhaMenu" type="button" aria-expanded="false" aria-controls="ilhaPainel" aria-label="Abrir ajustes e atalhos" hidden><svg class="ic" aria-hidden="true"><use href="assets/icons/sprite.svg?v=20261230-3#i-menu" /></svg></button>
+        <button class="island__arthx" id="ilhaArthx" type="button" aria-haspopup="dialog" aria-label="Arthx Assistente, abrir o mapa do site" hidden><span class="mini" data-mood="carente" aria-hidden="true"></span></button>
       </div>
       <div class="island__panel" id="ilhaPainel" hidden></div>
       <p class="sr" id="ilhaAviso" role="status"></p>
@@ -110,34 +141,106 @@
       <section class="sec sec--page" data-host="todas-experiencias" aria-labelledby="t-exps">
         <header class="sec__head">
           <h1 class="title" id="t-exps">Experiência profissional</h1>
-          <p>O percurso completo, dentro e fora da tecnologia.</p>
+          <p>O que faço hoje, dentro e fora da tecnologia.</p>
         </header>
         <div class="seat">
-        <div class="perch perch--page" data-perch aria-hidden="true"></div>
-        <ol class="jobs">
-          <li class="job">
-            <h2>Jovem Aprendiz</h2>
-            <p class="job__where">Faleiro</p>
-            <p class="job__when">Desde novembro de 2026</p>
-          </li>
-          <li class="job">
-            <h2>Desenvolvedor freelance</h2>
-            <p class="job__where">Tecnologia</p>
-            <p class="job__when">Aberto a novos projetos</p>
-            <p class="job__about">Sites e sistemas web sob medida, do banco de dados à interface. Prazo e valor são combinados por escrito depois de uma conversa sobre o projeto.</p>
-            <div class="acts">
-              <a class="btn btn--main" href="https://wa.me/5531989695319?text=Ol%C3%A1%2C%20Arthur!%20Vi%20seu%20portf%C3%B3lio%20e%20quero%20um%20or%C3%A7amento." target="_blank" rel="noopener noreferrer">Pedir orçamento no WhatsApp <svg class="ic" aria-hidden="true"><use href="assets/icons/sprite.svg?v=20261230-1#i-out" /></svg></a>
-              <a class="btn btn--quiet" href="index.html#experiencia" data-go="experiencia">Ver como eu trabalho</a>
-            </div>
-          </li>
-        </ol>
+          <div class="perch perch--page" data-perch aria-hidden="true"></div>
+          <ol class="jobs">
+            <li class="job">
+              <h2>Jovem Aprendiz</h2>
+              <p class="job__where">Faleiro</p>
+              <p class="job__when">Desde novembro de 2026</p>
+            </li>
+            <li class="job">
+              <h2>Desenvolvedor freelance</h2>
+              <p class="job__where">Tecnologia</p>
+              <p class="job__when">Aberto a novos projetos</p>
+              <p class="job__about">Sites e sistemas web sob medida, do banco de dados à interface. Prazo e valor são combinados por escrito depois de uma conversa sobre o seu projeto.</p>
+              <div class="acts">
+                <a class="btn btn--main" href="index.html#briefing" data-go="briefing">Montar o briefing</a>
+                <a class="btn btn--quiet" href="index.html#experiencia" data-go="experiencia">Ver como eu trabalho</a>
+              </div>
+            </li>
+          </ol>
+        </div>
+        <div class="line" id="linha">
+          <header>
+            <h2 class="title title--mid">A linha do percurso</h2>
+            <p>Estudo, trabalho e projetos, do mais novo para o mais antigo. Só entra o que tem data confirmada.</p>
+          </header>
+          <ol class="line__stops">
+            <li class="line__stop is-now">
+              <span class="line__dot"><svg class="ic" aria-hidden="true"><use href="assets/icons/sprite.svg?v=20261230-3#i-alvo" /></svg></span>
+              <p class="line__when">Agora</p>
+              <h3>Primeira oportunidade em tecnologia</h3>
+              <p>Estágio ou vaga de desenvolvedor júnior. Projetos freelance seguem abertos.</p>
+              <a href="index.html#contato" data-go="contato">Falar comigo</a>
+            </li>
+            <li class="line__stop is-now">
+              <span class="line__dot"><svg class="ic" aria-hidden="true"><use href="assets/icons/sprite.svg?v=20261230-3#i-formacao" /></svg></span>
+              <p class="line__when">Em andamento, até julho de 2027</p>
+              <h3>Técnico em Desenvolvimento de Sistemas</h3>
+              <p class="line__where">SENAC Minas</p>
+              <p>Foco em desenvolvimento full stack: lógica, estruturas de dados, banco de dados e aplicações web.</p>
+              <a href="index.html#formacao" data-go="formacao">Ver a formação</a>
+            </li>
+            <li class="line__stop is-now">
+              <span class="line__dot"><svg class="ic" aria-hidden="true"><use href="assets/icons/sprite.svg?v=20261230-3#i-mundo" /></svg></span>
+              <p class="line__when">No ar hoje</p>
+              <h3>Human3D, ChurrasPlan e ENEM TRI</h3>
+              <p>Três sistemas publicados, para abrir e usar.</p>
+              <a href="index.html#projetos" data-go="projetos">Ver os projetos</a>
+            </li>
+            <li class="line__stop">
+              <span class="line__dot"><svg class="ic" aria-hidden="true"><use href="assets/icons/sprite.svg?v=20261230-3#i-trabalho" /></svg></span>
+              <p class="line__when">Desde novembro de 2026</p>
+              <h3>Jovem Aprendiz</h3>
+              <p class="line__where">Faleiro</p>
+            </li>
+            <li class="line__stop">
+              <span class="line__dot"><svg class="ic" aria-hidden="true"><use href="assets/icons/sprite.svg?v=20261230-3#i-certificado" /></svg></span>
+              <p class="line__when">Outubro de 2026</p>
+              <h3>8 certificados, 576 horas informadas</h3>
+              <p>Programador Web, Administrador de Banco de Dados e Programação Básica com Java I, entre outros.</p>
+              <a href="index.html#certificados" data-go="certificados">Ver os documentos</a>
+            </li>
+            <li class="line__stop">
+              <span class="line__dot"><svg class="ic" aria-hidden="true"><use href="assets/icons/sprite.svg?v=20261230-3#i-brasa" /></svg></span>
+              <p class="line__when">Setembro de 2026</p>
+              <h3>Primeira versão pública do ChurrasPlan</h3>
+              <p>Do primeiro commit ao site publicado, com API, banco e interface.</p>
+              <a href="https://github.com/ArthurHenrique-eng/ChurrasPlan" target="_blank" rel="noopener noreferrer">Ver o histórico</a>
+            </li>
+            <li class="line__stop">
+              <span class="line__dot"><svg class="ic" aria-hidden="true"><use href="assets/icons/sprite.svg?v=20261230-3#i-equipe" /></svg></span>
+              <p class="line__when">Agosto e setembro de 2026</p>
+              <h3>Talentix, projeto acadêmico integrador</h3>
+              <p class="line__where">SENAC Minas</p>
+              <p>API em Python, diagrama de classes, login e painel do candidato.</p>
+              <a href="https://github.com/PROJETO-SENAC-MINAS/Talentix/commits?author=ArthurHenrique-eng" target="_blank" rel="noopener noreferrer">Ver minhas entregas</a>
+            </li>
+            <li class="line__stop">
+              <span class="line__dot"><svg class="ic" aria-hidden="true"><use href="assets/icons/sprite.svg?v=20261230-3#i-certificado" /></svg></span>
+              <p class="line__when">Setembro de 2026</p>
+              <h3>6 certificados, 350 horas informadas</h3>
+              <p>Pacote Microsoft Office 2016, Python, básico e avançado e Programação Web, básico e avançado, entre outros.</p>
+              <a href="index.html#certificados" data-go="certificados">Ver os documentos</a>
+            </li>
+            <li class="line__stop">
+              <span class="line__dot"><svg class="ic" aria-hidden="true"><use href="assets/icons/sprite.svg?v=20261230-3#i-escola" /></svg></span>
+              <p class="line__when">Dezembro de 2025</p>
+              <h3>Ensino Fundamental e Médio</h3>
+              <p class="line__where">Escola SESI Alvimar Carneiro de Rezende</p>
+            </li>
+          </ol>
         </div>
         <div class="closing">
           <h2 class="title title--mid">Tem uma vaga ou um projeto?</h2>
           <p>Busco minha primeira oportunidade na área de tecnologia, como estagiário ou desenvolvedor júnior.</p>
           <div class="acts">
             <a class="btn btn--main" href="index.html#contato" data-go="contato">Falar comigo</a>
-            <a class="btn btn--quiet" href="https://www.linkedin.com/in/arthurhenrique-eng/" target="_blank" rel="noopener noreferrer">Ver o LinkedIn <svg class="ic" aria-hidden="true"><use href="assets/icons/sprite.svg?v=20261230-1#i-out" /></svg></a>
+            <a class="btn btn--quiet" href="curriculo.html" data-go="curriculo">Ver o currículo</a>
+            <a class="btn btn--quiet" href="https://www.linkedin.com/in/arthurhenrique-eng/" target="_blank" rel="noopener noreferrer">Ver o LinkedIn <svg class="ic" aria-hidden="true"><use href="assets/icons/sprite.svg?v=20261230-3#i-out" /></svg></a>
           </div>
         </div>
       </section>
@@ -145,8 +248,9 @@
     <footer class="foot">
       <p>© 2026 Arthur Henrique de Paula Barbosa. Belo Horizonte, MG.</p>
       <nav aria-label="Rodapé">
-        <a href="projetos.html">Todos os projetos</a>
-        <a href="experiencias.html">Todas as experiências</a>
+        <a href="projetos.html" data-go="todos-projetos">Todos os projetos</a>
+        <a href="#conteudo" data-go="todas-experiencias">Todas as experiências</a>
+        <a href="curriculo.html" data-go="curriculo">Currículo</a>
         <a href="https://github.com/ArthurHenrique-eng" target="_blank" rel="noopener noreferrer">GitHub</a>
         <a href="https://www.linkedin.com/in/arthurhenrique-eng/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
         <a href="https://www.instagram.com/a.henriquexx7/" target="_blank" rel="noopener noreferrer">Instagram</a>
@@ -154,5 +258,56 @@
       </nav>
     </footer>
     <p class="toast" id="aviso" role="status"></p>
+    <link rel="modulepreload" href="js/arthx/actor-image.js?v=20261230-3" fetchpriority="low" />
+    <link rel="modulepreload" href="js/arthx/animation-manager.js?v=20261230-3" fetchpriority="low" />
+    <link rel="modulepreload" href="js/arthx/controller.js?v=20261230-3" fetchpriority="low" />
+    <link rel="modulepreload" href="js/arthx/personality-engine.js?v=20261230-3" fetchpriority="low" />
+    <link rel="modulepreload" href="js/arthx/poke.js?v=20261230-3" fetchpriority="low" />
+    <link rel="modulepreload" href="js/arthx/scroll-story.js?v=20261230-3" fetchpriority="low" />
+    <link rel="modulepreload" href="js/arthx/wardrobe-manager.js?v=20261230-3" fetchpriority="low" />
+    <link rel="modulepreload" href="js/core/audio.js?v=20261230-3" fetchpriority="low" />
+    <link rel="modulepreload" href="js/core/boot.js?v=20261230-3" fetchpriority="low" />
+    <link rel="modulepreload" href="js/core/bus.js?v=20261230-3" fetchpriority="low" />
+    <link rel="modulepreload" href="js/core/dom.js?v=20261230-3" fetchpriority="low" />
+    <link rel="modulepreload" href="js/core/find.js?v=20261230-3" fetchpriority="low" />
+    <link rel="modulepreload" href="js/core/motion.js?v=20261230-3" fetchpriority="low" />
+    <link rel="modulepreload" href="js/core/navigation.js?v=20261230-3" fetchpriority="low" />
+    <link rel="modulepreload" href="js/core/preferences.js?v=20261230-3" fetchpriority="low" />
+    <link rel="modulepreload" href="js/core/share.js?v=20261230-3" fetchpriority="low" />
+    <link rel="modulepreload" href="js/core/theme.js?v=20261230-3" fetchpriority="low" />
+    <link rel="modulepreload" href="js/core/visit.js?v=20261230-3" fetchpriority="low" />
+    <link rel="modulepreload" href="js/data/briefing.js?v=20261230-3" fetchpriority="low" />
+    <link rel="modulepreload" href="js/data/caminhos.js?v=20261230-3" fetchpriority="low" />
+    <link rel="modulepreload" href="js/data/certificados.js?v=20261230-3" fetchpriority="low" />
+    <link rel="modulepreload" href="js/data/destinos.js?v=20261230-3" fetchpriority="low" />
+    <link rel="modulepreload" href="js/data/falas.js?v=20261230-3" fetchpriority="low" />
+    <link rel="modulepreload" href="js/data/figurinos.js?v=20261230-3" fetchpriority="low" />
+    <link rel="modulepreload" href="js/data/ia.js?v=20261230-3" fetchpriority="low" />
+    <link rel="modulepreload" href="js/data/mensagens.js?v=20261230-3" fetchpriority="low" />
+    <link rel="modulepreload" href="js/data/pessoa.js?v=20261230-3" fetchpriority="low" />
+    <link rel="modulepreload" href="js/data/projetos.js?v=20261230-3" fetchpriority="low" />
+    <link rel="modulepreload" href="js/data/respostas.js?v=20261230-3" fetchpriority="low" />
+    <link rel="modulepreload" href="js/data/resumo.js?v=20261230-3" fetchpriority="low" />
+    <link rel="modulepreload" href="js/data/tecnologias.js?v=20261230-3" fetchpriority="low" />
+    <link rel="modulepreload" href="js/data/visita.js?v=20261230-3" fetchpriority="low" />
+    <link rel="modulepreload" href="js/ui/acts.js?v=20261230-3" fetchpriority="low" />
+    <link rel="modulepreload" href="js/ui/ambient.js?v=20261230-3" fetchpriority="low" />
+    <link rel="modulepreload" href="js/ui/assistant.js?v=20261230-3" fetchpriority="low" />
+    <link rel="modulepreload" href="js/ui/cases.js?v=20261230-3" fetchpriority="low" />
+    <link rel="modulepreload" href="js/ui/certificates.js?v=20261230-3" fetchpriority="low" />
+    <link rel="modulepreload" href="js/ui/contact.js?v=20261230-3" fetchpriority="low" />
+    <link rel="modulepreload" href="js/ui/dressing.js?v=20261230-3" fetchpriority="low" />
+    <link rel="modulepreload" href="js/ui/fields.js?v=20261230-3" fetchpriority="low" />
+    <link rel="modulepreload" href="js/ui/flow.js?v=20261230-3" fetchpriority="low" />
+    <link rel="modulepreload" href="js/ui/hero.js?v=20261230-3" fetchpriority="low" />
+    <link rel="modulepreload" href="js/ui/island.js?v=20261230-3" fetchpriority="low" />
+    <link rel="modulepreload" href="js/ui/orbit.js?v=20261230-3" fetchpriority="low" />
+    <link rel="modulepreload" href="js/ui/order.js?v=20261230-3" fetchpriority="low" />
+    <link rel="modulepreload" href="js/ui/palette.js?v=20261230-3" fetchpriority="low" />
+    <link rel="modulepreload" href="js/ui/presentation.js?v=20261230-3" fetchpriority="low" />
+    <link rel="modulepreload" href="js/ui/projects.js?v=20261230-3" fetchpriority="low" />
+    <link rel="modulepreload" href="js/ui/radial.js?v=20261230-3" fetchpriority="low" />
+    <link rel="modulepreload" href="js/ui/tech.js?v=20261230-3" fetchpriority="low" />
+    <link rel="modulepreload" href="js/ui/tour.js?v=20261230-3" fetchpriority="low" />
   </body>
 </html>

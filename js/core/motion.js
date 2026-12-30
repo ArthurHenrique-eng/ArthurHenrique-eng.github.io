@@ -1,6 +1,6 @@
 // Motion System: GSAP, ScrollTrigger e a mola do Arthx em um lugar só.
 // Tudo aqui é enfeite de algo que já está visível: sem GSAP, a página continua completa.
-import { $, $$ } from './dom.js';
+import { $, $$, el } from './dom.js';
 
 /** Resposta de uma mola amortecida, de 0 a 1. Mesmos números do corpo do Arthx. */
 export function springEase(stiffness, damping, seconds) {
@@ -8,11 +8,17 @@ export function springEase(stiffness, damping, seconds) {
   return p => (p >= 1 ? 1 : 1 - Math.exp(-z * w * p * seconds) * (Math.cos(d * p * seconds) + (z * w / d) * Math.sin(d * p * seconds)));
 }
 
+/**
+ * Calmo é sem animação. O pedido do aparelho (movimento reduzido) vale até a pessoa ligar as animações
+ * no site: aí a escolha dela fica guardada como "ligado".
+ */
+export const isCalm = ({ gsap, choice, system }) => !gsap || choice === 'calmo' || (choice !== 'ligado' && system);
+
 export class MotionSystem {
   constructor({ bus, prefs }) {
     this.bus = bus;
     this.prefs = prefs;
-    this.gsap = window.gsap ?? null;
+    this.gsap = window.gsap && window.ScrollTrigger ? window.gsap : null;
     this.system = matchMedia('(prefers-reduced-motion: reduce)');
     this.system.addEventListener('change', () => this.#sync());
     if (this.gsap) {
@@ -23,17 +29,17 @@ export class MotionSystem {
     this.#sync();
   }
 
-  get calm() { return !this.gsap || this.system.matches || this.prefs.get('motion') === 'calmo'; }
-  setCalm(on) { this.prefs.set('motion', on ? 'calmo' : 'normal'); this.#sync(); }
+  get calm() { return isCalm({ gsap: this.gsap, choice: this.prefs.get('motion'), system: this.system.matches }); }
+  setCalm(on) { this.prefs.set('motion', on ? 'calmo' : this.system.matches ? 'ligado' : 'normal'); this.#sync(); }
 
   #sync() {
     const root = document.documentElement;
-    if (this.calm) root.dataset.motion = 'calmo'; else delete root.dataset.motion;
+    if (this.calm) root.dataset.motion = 'calmo'; else if (this.system.matches) root.dataset.motion = 'ligado'; else delete root.dataset.motion;
     if (this.calm) this.stopScroll(); else if (this.started) this.startScroll();
     this.bus.emit('motion:change', this.calm);
   }
 
-  /** Títulos que se alargam, nome que se abre, etapas que se preenchem, profundidade da foto e pilha dos projetos. */
+  /** Títulos que se alargam, nome que se abre, números que contam, etapas que se preenchem, trilho e pilha dos projetos. */
   startScroll() {
     this.started = true;
     if (this.calm || this.ctx) return;
@@ -47,8 +53,14 @@ export class MotionSystem {
       for (const list of lists) this.#steps(list, ST);
       const photo = $('.about__frame img');
       if (photo) gsap.fromTo(photo, { yPercent: 0 }, { yPercent: -10.7, ease: 'none', scrollTrigger: { trigger: '.about__frame', start: 'top bottom', end: 'bottom top', scrub: true } });
-      const academic = $('.academic .screen');
-      if (academic) gsap.fromTo(academic, { rotate: -5 }, { rotate: 0, ease: 'none', scrollTrigger: { trigger: academic, start: 'top bottom', end: 'center 45%', scrub: true } });
+      // Na página de projetos, a tela desliza alguns pixels em relação ao texto. O Arthx vai junto, porque senta nela.
+      for (const shot of $$('.tile__shot')) gsap.fromTo(shot, { y: 8 }, { y: -8, ease: 'none', scrollTrigger: { trigger: shot.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } });
+      const trail = $('.trail');
+      if (trail) gsap.fromTo(trail, { x: 0 }, { x: () => Math.min(0, trail.parentElement.clientWidth - trail.scrollWidth), ease: 'none', scrollTrigger: { trigger: trail, start: 'top bottom', end: 'bottom top', scrub: true, invalidateOnRefresh: true } });
+      for (const n of $$('[data-count]')) {
+        if (n.getBoundingClientRect().top < innerHeight * 0.96) continue;   // já à vista: fica como está
+        ST.create({ trigger: n, start: 'top 94%', once: true, onEnter: () => this.#count(n) });
+      }
       gsap.fromTo('.watermark', { y: 0 }, { y: 140, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: true } });
       const mm = gsap.matchMedia();
       mm.add('(min-width: 901px) and (min-height: 620px)', () => {
@@ -64,6 +76,20 @@ export class MotionSystem {
   }
   stopScroll() { this.ctx?.revert(); this.ctx = null; }
 
+  /** Número da faixa de prova: sobe de zero ao valor, uma vez. O texto da página é sempre o valor certo;
+   *  o que sobe é um desenho por cima dele, que o leitor de tela não lê. */
+  #count(node) {
+    const end = Number(node.dataset.count), state = { v: 0 }, drawn = el('i', { 'aria-hidden': 'true' }, '0');
+    const done = () => { drawn.remove(); node.classList.remove('is-counting'); };
+    node.append(drawn);
+    node.classList.add('is-counting');
+    this.gsap.to(state, {
+      v: end, duration: Math.min(1.1, 0.35 + end / 300), ease: 'power2.out',
+      onUpdate: () => { drawn.textContent = String(Math.round(state.v)); },
+      onComplete: done, onInterrupt: done,
+    });
+  }
+
   /** Etapas do trabalho: a linha entre elas se preenche com a leitura e a etapa da vez fica marcada. */
   #steps(list, ST) {
     const steps = $$('li', list), paint = progress => {
@@ -78,6 +104,17 @@ export class MotionSystem {
     ST.create({ trigger: list, start: 'top 66%', end: 'bottom 62%', onUpdate: self => paint(self.progress), onRefresh: self => paint(self.progress) });
   }
 
+  /** O peso dele: quando pousa, o que está embaixo cede alguns pixels junto com o poleiro e volta. */
+  dip(perch) {
+    if (this.calm || !this.gsap || !perch?.parentElement) return;
+    const p = perch.getBoundingClientRect(), base = p.top + p.height * 0.787, mid = p.left + p.width / 2;
+    const seat = [...perch.parentElement.children].find((node) => {
+      if (node === perch) return false;
+      const r = node.getBoundingClientRect();
+      return r.left <= mid && r.right >= mid && Math.abs(r.top - base) < p.height * 0.2;
+    });
+    if (seat) this.gsap.from([seat, perch], { y: '+=7', duration: 0.7, ease: 'arthx', overwrite: true, clearProps: 'transform' });
+  }
   /** Abre a largura da letra. As quebras de linha ficam presas para nada pular. */
   widen(title) {
     if (this.calm || title.dataset.wide) return;
