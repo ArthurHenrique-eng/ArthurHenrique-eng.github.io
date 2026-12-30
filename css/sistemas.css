@@ -539,6 +539,9 @@
 .stage.is-3d img {
   visibility: hidden;
 }
+.stage.is-tucked {
+  transition: scale 0.18s var(--out);
+}
 .stage__hit {
   position: absolute;
   left: 25%;

@@ -91,9 +91,11 @@ export class ArthxController {
       const p = this.perch.getBoundingClientRect(), b = this.bar.getBoundingClientRect(), body = p.width * BODY, mid = p.left + p.width / 2;
       const beside = mid + body * 0.6 < b.left || mid - body * 0.6 > b.right, tall = body * (this.stage.classList.contains('has-hat') ? 1.4 : 1.06);
       if (!beside) k = clamp((p.top + p.height * BASE - b.bottom - 6) / tall, 0, 1);
+      if (k < 0.36) k = 0;                                         // menor que isso ele vira um ponto solto: entra de vez na cápsula
     }
     if (k === this.tucked) return;
     this.tucked = k;
+    this.stage.classList.toggle('is-tucked', k === 0);
     this.stage.style.scale = k < 1 ? k.toFixed(3) : '';
     if (k < 0.4) this.hush();
   }

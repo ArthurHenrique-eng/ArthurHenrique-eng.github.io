@@ -53,7 +53,7 @@
 .sheet > section {
   display: grid;
   grid-template-columns: 13rem minmax(0, 1fr);
-  gap: 12px clamp(24px, 4vw, 56px);
+  column-gap: clamp(24px, 4vw, 56px);   /* sem folga entre linhas: o título ocupa nove, e cada uma somaria a sua */
   margin-top: clamp(24px, 2.6vw, 38px);
   padding-top: clamp(20px, 2.2vw, 32px);
   border-top: 1px solid var(--line);
@@ -61,6 +61,9 @@
 .sheet > section > * {
   grid-column: 2;
   min-width: 0;
+}
+.sheet > section > * + * + * {
+  margin-top: 12px;
 }
 .sheet h2 {
   grid-column: 1;
@@ -102,8 +105,8 @@
 .sheet .sheet__stack {
   color: var(--muted);
 }
-.sheet article + article {
-  margin-top: 10px;
+.sheet > section > article + article {
+  margin-top: 22px;
 }
 .sheet dl {
   display: grid;
@@ -141,12 +144,15 @@
     grid-column: 1;
     grid-row: auto;
   }
+  .sheet > section > h2 + * {
+    margin-top: 12px;
+  }
 }
 
-/* No papel: duas páginas no máximo, sem fundo, sem botão, com cada endereço escrito por extenso. */
+/* No papel: uma folha A4, sem fundo, sem botão, com cada endereço escrito por extenso. */
 @page {
   size: A4;
-  margin: 13mm 15mm;
+  margin: 9mm 14mm;
 }
 @media print {
   :root {
@@ -158,7 +164,7 @@
     --accent: #000;
     --accent-text: #000;
     color-scheme: light;
-    font-size: 9.4pt;
+    font-size: 8.7pt;
   }
   html,
   body {
@@ -172,18 +178,31 @@
   .sheet {
     width: 100%;
     padding: 0;
-    line-height: 1.36;
+    line-height: 1.3;
+  }
+  .sheet__head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: end;
+  }
+  .sheet h1,
+  .sheet__role {
+    grid-column: 1;
   }
   .sheet h1 {
-    font-size: 25pt;
+    font-size: 23pt;
   }
   .sheet__role {
     margin-top: 5pt;
     font-size: 12pt;
   }
   .sheet__contact {
-    gap: 1pt 13pt;
-    margin-top: 7pt;
+    display: grid;
+    grid-area: 1 / 2 / span 2;
+    grid-template-columns: auto auto;
+    justify-content: end;
+    gap: 1.5pt 16pt;
+    margin: 0;
   }
   .sheet__contact li {
     min-height: 0;
@@ -192,21 +211,31 @@
     text-decoration: none;
   }
   .sheet > section {
-    grid-template-columns: 31mm minmax(0, 1fr);
-    gap: 4pt 6mm;
-    margin-top: 8pt;
-    padding-top: 8pt;
+    grid-template-columns: 27mm minmax(0, 1fr);
+    column-gap: 5mm;
+    margin-top: 5pt;
+    padding-top: 5pt;
   }
-  .sheet > section > * {
+  .sheet > section > *,
+  .sheet > section > h2 + * {
     grid-column: 2;
+    margin-top: 0;
+  }
+  .sheet > section > * + * + * {
+    margin-top: 2.5pt;
   }
   .sheet h2 {
     grid-column: 1;
     grid-row: 1 / span 9;
-    font-size: 10.6pt;
+    font-size: 9.8pt;
   }
   .sheet h3 {
-    font-size: 10.6pt;
+    font-size: 9.8pt;
+  }
+  .sheet h2 span,
+  .sheet h3 :is(a, span),
+  .sheet__certs span {
+    font-size: 8.2pt;
   }
   .sheet p {
     max-width: none;
@@ -214,24 +243,27 @@
   .sheet article {
     break-inside: avoid;
   }
-  .sheet article + article {
-    margin-top: 6pt;
+  .sheet > section > article + article {
+    margin-top: 4.5pt;
   }
   .sheet dl {
-    gap: 3pt;
+    gap: 1.5pt;
   }
   .sheet dl > div {
-    grid-template-columns: 45mm minmax(0, 1fr);
+    grid-template-columns: 49mm minmax(0, 1fr);
   }
   .sheet__certs {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 3pt 8mm;
+    gap: 1.5pt 6mm;
   }
   .sheet__certs span {
     display: inline;
   }
   .sheet__certs span::before {
-    content: "· ";
+    content: "(";
+  }
+  .sheet__certs span::after {
+    content: ")";
   }
 }
 

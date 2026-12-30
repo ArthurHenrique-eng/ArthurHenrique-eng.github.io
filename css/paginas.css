@@ -652,7 +652,7 @@ main {
     aspect-ratio: auto;
   }
   /* Ao lado dele, e não por cima: ali fica a borda do cartão ou o fim da parte anterior. */
-  :is(.card, .study) .say {
+  :is(.card, .study) .stage .say {
     left: 80%;
     bottom: auto;
     top: 48%;
@@ -661,10 +661,10 @@ main {
     transform: translate(-14px, -50%) scale(0.6);
     transform-origin: 0 50%;
   }
-  :is(.card, .study) .say.is-on {
+  :is(.card, .study) .stage .say.is-on {
     transform: translate(0, -50%);
   }
-  :is(.card, .study) .say::after {
+  :is(.card, .study) .stage .say::after {
     left: -8px;
     top: calc(50% - 7px);
     width: 9px;
