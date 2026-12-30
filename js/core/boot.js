@@ -1,5 +1,7 @@
 // Isolamento: cada sistema do site sobe por conta própria. Se um falhar, ele fica de fora, o nome dele
 // aparece no console e os outros seguem funcionando.
+import { inPlace } from './dom.js';
+
 export const failures = [];
 
 export function note(name, error) {
@@ -18,7 +20,7 @@ export function safe(name, start, known) {
   try { return start(); } catch (error) { note(name, error); return absent(known); }
 }
 
-/** O mesmo, para um sistema que mora em outro arquivo: o arquivo pode faltar ou ter erro. */
+/** O mesmo, para um sistema que mora em outro arquivo: o arquivo pode faltar ou ter erro. Quem já desceu a página não sai do lugar quando ele chega. */
 export async function load(name, file, start, known) {
-  try { return await start(await file()); } catch (error) { note(name, error); return absent(known); }
+  try { const made = await file(); return await inPlace(() => start(made)); } catch (error) { note(name, error); return absent(known); }
 }

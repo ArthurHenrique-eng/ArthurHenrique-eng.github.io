@@ -44,6 +44,72 @@ export function toast(message) {
 export const fold = (text) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 export const wait = (ms) => new Promise((done) => { setTimeout(done, ms); });
 
+// ------------------------------------------------------ o lugar da pessoa
+/** A pessoa já desceu a página? Fica anotado, porque perguntar a rolagem a cada sistema que sobe obrigaria o navegador a refazer a página inteira. */
+let away = globalThis.scrollY > 1;
+globalThis.document?.addEventListener('scroll', () => { away = scrollY > 1; }, { passive: true });
+
+const sticks = (node) => /sticky|fixed/.test(getComputedStyle(node).position);
+/** Os filhos que ocupam lugar na página. O Arthx e o que é só desenho não contam: mudam de lugar sozinhos. */
+const boxes = (node) => [...node.children].flatMap((n) => {
+  if (n.matches('.stage, dialog, [aria-hidden="true"]')) return [];
+  if (n.getClientRects().length) return n;
+  return getComputedStyle(n).display === 'contents' ? boxes(n) : [];
+});
+/** O elemento mais fundo num ponto da janela, mesmo com um diálogo na frente. Medir custa bem menos do que perguntar ao navegador o que está ali. */
+function deepest(x, y) {
+  const under = (list) => list.filter((n) => {
+    const r = n.getBoundingClientRect();
+    return r.left <= x && r.right >= x && r.top <= y && r.bottom >= y;
+  }).pop();                                                       // num monte de cartões, o de cima é o último
+  let node = null;
+  for (let next = under($$('main, footer')); next; next = under(boxes(next))) node = next;
+  return node;
+}
+/** O que a pessoa está olhando: um elemento pequeno perto do meio da janela. O que gruda na tela só serve se não houver outro. */
+export function landmark() {
+  const found = [];
+  for (const [x, y] of [[0.5, 0.5], [0.7, 0.5], [0.3, 0.5], [0.5, 0.42], [0.5, 0.58], [0.5, 0.3], [0.5, 0.7]]) {
+    const node = deepest(innerWidth * x, innerHeight * y);
+    if (!node) continue;
+    let stuck = false;
+    for (let n = node; n && !stuck; n = n.parentElement) stuck = sticks(n);
+    const rank = (stuck ? 2 : 0) + (node.getBoundingClientRect().height > innerHeight * 0.6 ? 1 : 0);
+    found.push({ node, rank });
+    if (!rank) break;                                             // do meio para fora: o primeiro que serve basta
+  }
+  return found.sort((a, b) => a.rank - b.rank)[0]?.node ?? null;
+}
+
+/** Onde a pessoa está, de um jeito que vale depois de recarregar: os blocos com nome em volta do que ela olha, do menor para o maior, e a altura de cada um na janela. */
+export function whereAt() {
+  let named = [];
+  for (let n = landmark(); n && n !== document.body; n = n.parentElement) {
+    if (sticks(n)) named = [];                                    // dentro do que gruda, a altura na janela não diz em que ponto da página se está
+    else if (n.id || n.dataset.host) named.push([n.id ? `#${CSS.escape(n.id)}` : `[data-host="${n.dataset.host}"]`, Math.round(n.getBoundingClientRect().top)]);
+  }
+  return named;
+}
+
+/**
+ * Faz uma mudança que pode mexer na altura da página sem tirar a pessoa do lugar: o que ela está olhando continua
+ * no mesmo ponto da tela. Se aquilo deixou de existir, vale o ponto equivalente do que ficou em volta.
+ * Nem todo navegador segura a rolagem sozinho, e o que segura às vezes escolhe a referência errada.
+ */
+export function inPlace(change) {
+  const seen = away ? landmark() : null;
+  if (!seen) return change();
+  const at = seen.getBoundingClientRect().top, around = [];
+  for (let n = seen; n && n !== document.body; n = n.parentElement) { const r = n.getBoundingClientRect(); around.push([n, r.height ? (at - r.top) / r.height : 0]); }
+  const made = change();
+  const [kept, part] = around.find(([n]) => n.isConnected && n.getClientRects().length) ?? [];
+  if (kept) {
+    const r = kept.getBoundingClientRect(), moved = r.top + r.height * part - at;
+    if (Math.abs(moved) > 1) scrollBy({ top: moved, behavior: 'instant' });
+  }
+  return made;
+}
+
 /** Abre um diálogo modal, trava a rolagem e devolve o foco ao fechar. */
 export function modal(dialog, { onClose } = {}) {
   let back = null;

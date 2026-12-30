@@ -3,7 +3,7 @@
 // console e os demais seguem. Por isso só o mínimo é importado de forma fixa.
 import { absent, failures, load, note } from './core/boot.js';
 import { Bus } from './core/bus.js';
-import { $, $$, modal, wait } from './core/dom.js';
+import { $, $$, inPlace, modal, wait } from './core/dom.js';
 
 const page = document.body.dataset.page;
 const bus = new Bus();
@@ -174,7 +174,7 @@ function perform(run, from) {
 
 // ------------------------------------------------------------- conteúdo
 // A altura da página mudou. O `true` espera a rolagem parar: medir no meio dela cancelaria a viagem até uma seção.
-const layout = () => { window.ScrollTrigger?.refresh(true); nav.read(); };
+const layout = () => { window.ScrollTrigger?.refresh(true); if (started) nav.settle(); nav.read(); };
 [certs, techs, filter, order, assistant, cases] = await Promise.all([
   load('certificados', () => import('./ui/certificates.js'), (m) => m.initCertificates({ audio, onFilter: layout, onClose: (row) => { if (row && story.look(row, { seconds: 1.1, now: true })) arthx.actor.gesture('nod'); } })),
   load('tecnologias', () => import('./ui/tech.js'), (m) => m.initTech({ audio, motion, nav, arthx, onProject: (id, from) => show.open(id, from), onCourse: (id, from) => certs.open(id, from), onPick: (id, chip, panel) => { story.react(chip, panel); if (spot() === 'tecnologias') arthx.say(lines.TECH[id]); } })),
@@ -236,7 +236,7 @@ nav.watch();
   arthx.start(id);
 }
 started = true;
-motion.startScroll();
+inPlace(() => motion.startScroll());
 story.start();
 if (!motion.calm) engine.start();
 around();

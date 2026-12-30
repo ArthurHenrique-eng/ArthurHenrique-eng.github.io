@@ -1,6 +1,6 @@
 // Navigation: leva aos destinos, cuida do histórico e diz em que parte da página a pessoa está.
 // A lista de destinos mora em js/data/destinos.js.
-import { $, $$ } from './dom.js';
+import { $, $$, landmark, whereAt } from './dom.js';
 import { DESTINATIONS, HOME, OLD_HASH, OLD_PAGE, PAGES, destination, hrefFor } from '../data/destinos.js';
 
 export class Navigation {
@@ -9,14 +9,18 @@ export class Navigation {
   #marks = [];
   #current = null;
   #page = null;
+  #kept = null;                                                   // onde a pessoa estava, se ela recarregou ou voltou de outra página
+  #put = null;                                                    // o que ficou no meio da tela depois de `settle`, e em que altura
+  #noting;
 
   constructor({ bus, motion, page = document.body.dataset.page }) {
     this.bus = bus;
     this.motion = motion;
     this.file = PAGES[page] ?? HOME;
+    this.#kept = Array.isArray(history.state?.place) ? history.state.place : null;
     document.addEventListener('click', (e) => this.#click(e));
     addEventListener('popstate', () => this.#back());
-    for (const type of ['pointerdown', 'keydown', 'wheel', 'touchstart']) addEventListener(type, (e) => { if (e.isTrusted) this.#touched = performance.now(); }, { passive: true, capture: true });
+    for (const type of ['pointerdown', 'keydown', 'wheel', 'touchstart', 'click']) addEventListener(type, (e) => { if (e.isTrusted) this.#touched = performance.now(); }, { passive: true, capture: true });
     this.#legacy();
   }
 
@@ -113,10 +117,29 @@ export class Navigation {
     });
   }
 
-  /** Quem chega por um link com # é levado de novo ao lugar certo depois que a página ganha as partes interativas. */
+  /** Guarda no histórico onde a pessoa está. O navegador guarda só a altura em pixels, que muda enquanto o site sobe. */
+  #remember() {
+    const at = scrollY < 2 ? [] : whereAt();
+    if (scrollY >= 2 && !at.length) return;
+    try { history.replaceState({ ...history.state, place: at }, ''); } catch { /* histórico bloqueado: fica a altura que o navegador guardou */ }
+  }
+
+  /**
+   * Põe a pessoa no lugar certo depois que a página ganha as partes interativas: onde ela estava, se recarregou ou
+   * voltou de outra página; o destino do link, se chegou por um com #. Vale até ela mexer em alguma coisa.
+   */
   settle() {
-    const target = this.#target(location.hash.slice(1));
-    if (target && !this.#touched) target.scrollIntoView({ behavior: 'instant' });
+    const aim = this.#target(location.hash.slice(1)), top = (n) => n.getBoundingClientRect().top, [seen, was] = this.#put ?? [];
+    if (this.#touched || this.#turn || !(this.#kept || aim)) return;
+    if (seen?.getClientRects().length && Math.abs(top(seen) - was) > 2) return;   // saiu do lugar: alguém rolou
+    if (!this.#kept) aim.scrollIntoView({ behavior: 'instant' });
+    else if (!this.#kept.length) scrollTo({ top: 0, behavior: 'instant' });
+    else {
+      const [box, y] = this.#kept.map(([name, y]) => [$(name), y]).find(([n]) => n?.getClientRects().length) ?? [];
+      if (box) scrollBy({ top: top(box) - y, behavior: 'instant' });
+    }
+    const now = landmark();
+    this.#put = now && [now, top(now)];
   }
 
   get section() { return this.#current; }
@@ -126,7 +149,8 @@ export class Navigation {
     this.#page = this.file === HOME ? null : DESTINATIONS.find((d) => d.kind === 'page' && d.page === this.file)?.id;
     this.#marks = $$('[data-host], [data-section]').map((el) => ({ el, id: el.dataset.host ?? el.dataset.section }));
     let queued = false;
-    addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; this.read(); }); } }, { passive: true });
+    addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; this.read(); }); } clearTimeout(this.#noting); this.#noting = setTimeout(() => this.#remember(), 250); }, { passive: true });
+    addEventListener('pagehide', () => this.#remember());
     addEventListener('resize', () => this.read());
     this.read();
   }
