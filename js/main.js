@@ -79,7 +79,7 @@ const soon = (fn) => setTimeout(fn, 0);
 // ------------------------------------------------------- página e Arthx
 /** Partes sem lugar próprio para ele: o Arthx fica na vizinha. */
 const FIRST = { inicio: 'inicio', projetos: 'todos-projetos', experiencias: 'todas-experiencias' };
-const HOST = { resumo: 'sobre', projetos: 'human3d', certificados: 'formacao', duvidas: 'contato' };
+const HOST = { resumo: 'sobre', projetos: 'human3d', certificados: 'formacao' };
 let section = null, started = false, travelling = false, trip = 0;
 const spot = () => HOST[section] ?? section;
 const lookFor = (id) => (id === 'inicio' && visit.path ? paths[visit.path] : id === 'briefing' ? order.look : null) ?? null;

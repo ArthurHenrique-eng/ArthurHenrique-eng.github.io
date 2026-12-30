@@ -1,6 +1,6 @@
 // IA no meu fluxo: as dez etapas viram uma linha com o Arthx pulando de estação em estação, e o prompt
 // de exemplo vira um texto em que cada trecho conta para que serve. Sem JavaScript, tudo está na lista.
-import { $, $$, el, icon } from '../core/dom.js';
+import { $, el, icon } from '../core/dom.js';
 import { FLOW, PROMPT } from '../data/ia.js';
 
 /** Abas com setas, Home e End. `onPick(at)` recebe a posição escolhida. */
@@ -89,4 +89,3 @@ export function initPrompt({ audio, motion, onPick }) {
   ready = true;
   return { go };
 }
-export const flowSize = () => $$('.flow__stop').length;

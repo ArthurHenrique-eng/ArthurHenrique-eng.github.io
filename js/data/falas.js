@@ -14,6 +14,7 @@ export const SECTIONS = {
   experiencia: { padrao: 'Primeiro o combinado por escrito. Depois o código.', recrutador: 'Falta a primeira vaga na área. Pode ser a sua.' },
   briefing: { padrao: 'Me conta. Eu organizo.', recrutador: 'É uma vaga? Vá direto para o contato.' },
   contato: { padrao: 'Manda uma mensagem!', recrutador: 'A mensagem de vaga já vai começada.', projeto: 'Se preferir, comece pelo briefing.' },
+  duvidas: { padrao: 'Pode perguntar. Eu li o site inteiro.', recrutador: 'Pergunte da vaga, do curso ou do código.', projeto: 'Pergunte como funciona um projeto.' },
   'todos-projetos': { padrao: 'Filtre à vontade. Eu mudo de cartão junto.' },
   'todas-experiencias': { padrao: 'Tudo em ordem, e sem enfeite.' },
 };

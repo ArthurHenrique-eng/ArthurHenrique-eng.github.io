@@ -48,6 +48,7 @@ export const CONTEXTS = {
   experiencia: { personality: 'executivo', outfit: 'executive', expression: 'serio' },
   'todas-experiencias': { personality: 'executivo', outfit: 'executive', expression: 'serio' },
   contato: { personality: 'social', outfit: 'contact', expression: 'feliz' },
+  duvidas: { personality: 'social', outfit: 'contact', expression: 'curioso' },
   inatividade: { personality: 'casual', outfit: 'casual', expression: 'sonolento' },
   surpresa: { personality: 'humoristica', outfit: 'humor', expression: 'engracado' },
 };

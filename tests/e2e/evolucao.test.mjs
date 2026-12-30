@@ -219,6 +219,25 @@ test('IA no meu fluxo: dez etapas por clique e por seta, cada uma com quem faz o
   await p.context().close();
 });
 
+test('quem vai perguntar ao Arthx encontra ele ali: em cima do título, com fala, e ele reage à resposta', async () => {
+  for (const view of [DESKTOP, PHONE]) {
+    const p = await site.open('index.html', view); await p.evaluate(() => site.nav.go('duvidas')); await settled(p);
+    await p.waitForFunction(() => site.arthx.host === 'duvidas' && !site.arthx.flight && document.querySelector('.say.is-on'), null, { timeout: 15_000 });
+    const at = await p.evaluate(() => {
+      const box = (e) => { const r = e.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right }; };
+      const hit = document.querySelector('#duvidas .stage__hit') ?? document.querySelector('.stage__hit');
+      return { body: box(hit), title: box(document.querySelector('#duvidas .title')), bar: box(document.querySelector('.island__bar')), view: innerHeight, outfit: site.wardrobe.current };
+    });
+    assert.ok(at.body.top > at.bar.bottom - 2 && at.body.bottom < at.view, `à vista: ${JSON.stringify(at)}`);
+    assert.ok(Math.abs(at.body.bottom - at.title.top) < 26, `sentado no título: ${Math.round(at.body.bottom)} e ${Math.round(at.title.top)}`);
+    assert.equal(at.outfit, 'contact');
+    await p.evaluate(() => { window.moves = []; const play = site.animation.play.bind(site.animation); site.animation.play = (name, ...rest) => { window.moves.push(name); return play(name, ...rest); }; });
+    await p.locator('.ask__chip').first().click();
+    assert.ok((await p.evaluate(() => window.moves)).includes('concordar'), 'ele confirma a resposta');
+    await p.context().close();
+  }
+});
+
 test('assistente: responde com link para a parte certa e admite quando não sabe', async () => {
   const p = await site.open(); await jump(p, 'duvidas'); await settled(p);
   assert.match(await p.locator('.ask__note').innerText(), /não|local/i, 'diz o que é');

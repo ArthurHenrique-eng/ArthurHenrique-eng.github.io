@@ -10,7 +10,7 @@ const REST = 0.7, LOOK = 1.3;
 /** O que merece uma olhada quando chega à altura da leitura. */
 const BEATS = '.hero__foot, .proof, .about__frame, .about__text, .pitch__rows, .card__name, .card__body, .case, .more__name, .flow__stage, .prompt, .trace, .locks li, .tech__pick, .tech__proof, .school, .cert__open, .work__offer, .steps li, .order__card, .channels, .form, .faq summary, .job, .line__stop';
 /** Partes sem lugar próprio para ele: em vez de pular, faz um gesto. */
-const MOVES = { certificados: 'concordar', duvidas: 'inclinar' };
+const MOVES = { certificados: 'concordar' };
 const MOVE_REST = 25;
 
 export class ScrollStory {

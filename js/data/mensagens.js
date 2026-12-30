@@ -1,6 +1,6 @@
 // As mensagens que já vão prontas quando a pessoa abre um canal. Nenhum botão do site abre conversa vazia:
 // quem vem de um projeto pergunta sobre projeto parecido, quem recruta fala de vaga, e assim por diante.
-import { EMAIL, INTENTS, PERSON, PHONE, SITE } from './pessoa.js';
+import { EMAIL, INTENTS, PHONE, SITE } from './pessoa.js';
 
 export const GENERAL = {
   subject: 'Contato pelo portfólio',
@@ -38,4 +38,3 @@ export const shareLinks = ({ title, url = SITE }) => ({
   linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`,
   email: `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(`${title}\r\n${url}`)}`,
 });
-export const SHARE_SITE = { title: `Portfólio de ${PERSON.name}`, url: SITE };

@@ -272,8 +272,11 @@ const talk = (k) => `      <section class="sec talk" id="contato" data-host="con
             <p class="form__status" id="fStatus" role="status"></p>
           </form>
         </div>
-        <div class="faq" id="duvidas" data-section="duvidas">
-          <h2 class="title title--mid">Pergunte ao Arthx</h2>
+        <div class="faq" id="duvidas" data-section="duvidas" data-host="duvidas">
+          <div class="faq__side">
+            ${k.perch('faq')}
+            <h2 class="title title--mid">Pergunte ao Arthx</h2>
+          </div>
           <div class="faq__box" id="assistente">
             <p>Respostas prontas, tiradas do que está escrito neste site.</p>
             <div class="faq__list">
