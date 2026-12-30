@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { DESTINATIONS } from '../../js/core/navigation.js';
+import { DESTINATIONS } from '../../js/data/destinos.js';
 
 const root = new URL('../../', import.meta.url), read = f => readFileSync(new URL(f, root), 'utf8');
 const PAGES = ['index.html', 'projetos.html', 'experiencias.html'], html = Object.fromEntries(PAGES.map(p => [p, read(p)]));

@@ -131,8 +131,9 @@ export class ArthxWardrobe extends EventTarget {
    * @param {boolean} [o.compressed]  usa os modelos leves de web/ (padrão); false usa os originais
    * @param {GLTFLoader} [o.loader]  carregador próprio
    * @param {boolean} [o.reducedMotion]  padrão: preferência do sistema
+   * @param {number} [o.keep]  quantas peças ficam guardadas na memória; as paradas há mais tempo saem primeiro
    */
-  static async load({ baseUrl = './', compressed = true, loader = new GLTFLoader(), reducedMotion } = {}) {
+  static async load({ baseUrl = './', compressed = true, loader = new GLTFLoader(), reducedMotion, keep } = {}) {
     const url = p => new URL(p, new URL(baseUrl, document.baseURI)).href;
     const res = await fetch(url('configuration/wardrobe-catalog.json'));
     if (!res.ok) throw new Error(`Catálogo não encontrado (${res.status})`);
@@ -147,12 +148,12 @@ export class ArthxWardrobe extends EventTarget {
     }
     const model = info => url((compressed && info.web) || info.file);
     const gltf = await loader.loadAsync(model(catalog.character));
-    return new ArthxWardrobe({ catalog, gltf, loader, model, reducedMotion });
+    return new ArthxWardrobe({ catalog, gltf, loader, model, reducedMotion, keep });
   }
 
-  constructor({ catalog, gltf, loader, model, reducedMotion }) {
+  constructor({ catalog, gltf, loader, model, reducedMotion, keep = 24 }) {
     super();
-    this.catalog = catalog; this.loader = loader; this.model = model;
+    this.catalog = catalog; this.loader = loader; this.model = model; this.keep = keep;
     this.reducedMotion = reducedMotion ?? matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.object = gltf.scene; this.object.name = 'ArthxScene';
     this.nodes = {}; this.object.traverse(o => { if (o.name) this.nodes[o.name] ??= o; });
@@ -182,7 +183,7 @@ export class ArthxWardrobe extends EventTarget {
     this.look = { x: 0, y: 0, cx: 0, cy: 0 };
     this.spring = { x: 0, v: 0 };
     this.items = new Map(); this.leaving = new Set(); this.cache = new Map();
-    this.outfit = null; this.time = 0; this._job = 0; this._react = null;
+    this.outfit = null; this.time = 0; this._job = 0; this._react = null; this._want = [];
   }
 
   // ---------------------------------------------------------- expressão
@@ -226,12 +227,27 @@ export class ArthxWardrobe extends EventTarget {
 
   _fetch(id) {
     if (!this.catalog.accessories[id]) return Promise.reject(new Error(`Peça desconhecida: ${id}`));
-    if (!this.cache.has(id)) {
-      const p = this.loader.loadAsync(this.model(this.catalog.accessories[id])).then(g => this._prepare(id, g.scene));
+    let p = this.cache.get(id);
+    if (p) this.cache.delete(id);                                  // volta para o fim da fila: foi a última usada
+    else {
+      p = this.loader.loadAsync(this.model(this.catalog.accessories[id])).then(g => { p.item = this._prepare(id, g.scene); this._trim(); return p.item; });
       p.catch(() => this.cache.delete(id));
-      this.cache.set(id, p);
     }
-    return this.cache.get(id);
+    this.cache.set(id, p);
+    return p;
+  }
+
+  /** Verdadeiro quando a peça já está na memória, pronta para vestir na hora. */
+  has(id) { return Boolean(this.cache.get(id)?.item); }
+
+  /** Solta as peças paradas há mais tempo quando passam do limite. Nunca mexe no que está vestido, saindo ou sendo esperado. */
+  _trim() {
+    for (const [id, p] of this.cache) {
+      if (this.cache.size <= this.keep) return;
+      if (!p.item || this.items.has(id) || this.leaving.has(p.item) || this._want.includes(id)) continue;
+      this.cache.delete(id);
+      free(p.item.holder);
+    }
   }
 
   _prepare(id, scene) {
@@ -288,17 +304,17 @@ export class ArthxWardrobe extends EventTarget {
   wearing() { return [...this.items.keys()]; }
 
   /** Troca o figurino inteiro. Peças em comum ficam onde estão. */
-  async wearOutfit(name, { without = [], instant = false, react = true } = {}) {
+  async wearOutfit(name, { without = [], instant = false, react = true, expression } = {}) {
     const o = this.catalog.outfits[name];
     if (!o) throw new Error(`Figurino desconhecido: ${name}`);
-    const job = ++this._job, want = o.items.filter(i => !without.includes(i));
+    const job = ++this._job, want = this._want = o.items.filter(i => !without.includes(i));
     await this.preload(want);
     if (job !== this._job) return false;                          // outro pedido chegou depois
     for (const i of this.wearing()) if (!want.includes(i)) this.remove(i, { instant });
     const wait = this.leaving.size && !instant ? .28 : 0;
     const order = want.filter(i => !this.items.has(i)).sort((a, b) => LAYER[this.catalog.accessories[a].slot] - LAYER[this.catalog.accessories[b].slot]);
     this.outfit = name;
-    this.setExpression(o.expression);
+    this.setExpression(expression ?? o.expression);                // quem usa o pacote pode mandar no rosto
     await Promise.all(order.map((id, k) => this.wear(id, { delay: wait + k * .14, instant })));
     this._react = react && !instant && !this.reducedMotion ? o.reaction ?? null : null;   // toca quando tudo assentar
     this.dispatchEvent(new CustomEvent('outfit', { detail: name }));
@@ -306,7 +322,7 @@ export class ArthxWardrobe extends EventTarget {
   }
 
   /** Tira tudo e volta ao Arthx original. */
-  undress(o) { this._job++; this._react = null; for (const i of this.wearing()) this.remove(i, o); this.outfit = null; this.setExpression('neutro'); this.dispatchEvent(new CustomEvent('outfit', { detail: null })); }
+  undress(o) { this._job++; this._want = []; this._react = null; for (const i of this.wearing()) this.remove(i, o); this.outfit = null; this.setExpression(o?.expression ?? 'neutro'); this.dispatchEvent(new CustomEvent('outfit', { detail: null })); }
 
   /** Figurino de um contexto do site: programacao, human3d, contato... */
   wearContext(key, o) {
@@ -432,10 +448,17 @@ export class ArthxWardrobe extends EventTarget {
   dispose() {
     this.mixer.stopAllAction();
     this.object.removeFromParent();
-    const kill = o => { o.geometry?.dispose(); for (const m of [].concat(o.material ?? [])) m.dispose(); };
-    this.object.traverse(kill);
-    for (const p of this.cache.values()) p.then(i => i.holder.traverse(kill)).catch(() => {});
+    free(this.object);
+    for (const p of this.cache.values()) p.then(i => free(i.holder)).catch(() => {});
   }
+}
+
+/** Devolve à placa de vídeo o que um modelo ocupava. */
+function free(root) {
+  root.traverse(o => {
+    o.geometry?.dispose();
+    for (const m of [].concat(o.material ?? [])) { for (const v of Object.values(m)) if (v?.isTexture) v.dispose(); m.dispose(); }
+  });
 }
 
 /** Parte da animação de repouso que aparece: só uma respiração, sem balançar o corpo. */

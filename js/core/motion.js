@@ -8,11 +8,17 @@ export function springEase(stiffness, damping, seconds) {
   return p => (p >= 1 ? 1 : 1 - Math.exp(-z * w * p * seconds) * (Math.cos(d * p * seconds) + (z * w / d) * Math.sin(d * p * seconds)));
 }
 
+/**
+ * Calmo é sem animação. O pedido do aparelho (movimento reduzido) vale até a pessoa ligar as animações
+ * no site: aí a escolha dela fica guardada como "ligado".
+ */
+export const isCalm = ({ gsap, choice, system }) => !gsap || choice === 'calmo' || (choice !== 'ligado' && system);
+
 export class MotionSystem {
   constructor({ bus, prefs }) {
     this.bus = bus;
     this.prefs = prefs;
-    this.gsap = window.gsap ?? null;
+    this.gsap = window.gsap && window.ScrollTrigger ? window.gsap : null;
     this.system = matchMedia('(prefers-reduced-motion: reduce)');
     this.system.addEventListener('change', () => this.#sync());
     if (this.gsap) {
@@ -23,17 +29,17 @@ export class MotionSystem {
     this.#sync();
   }
 
-  get calm() { return !this.gsap || this.system.matches || this.prefs.get('motion') === 'calmo'; }
-  setCalm(on) { this.prefs.set('motion', on ? 'calmo' : 'normal'); this.#sync(); }
+  get calm() { return isCalm({ gsap: this.gsap, choice: this.prefs.get('motion'), system: this.system.matches }); }
+  setCalm(on) { this.prefs.set('motion', on ? 'calmo' : this.system.matches ? 'ligado' : 'normal'); this.#sync(); }
 
   #sync() {
     const root = document.documentElement;
-    if (this.calm) root.dataset.motion = 'calmo'; else delete root.dataset.motion;
+    if (this.calm) root.dataset.motion = 'calmo'; else if (this.system.matches) root.dataset.motion = 'ligado'; else delete root.dataset.motion;
     if (this.calm) this.stopScroll(); else if (this.started) this.startScroll();
     this.bus.emit('motion:change', this.calm);
   }
 
-  /** Títulos que se alargam, nome que se abre, etapas que se preenchem, profundidade da foto e pilha dos projetos. */
+  /** Títulos que se alargam, nome que se abre, números que contam, etapas que se preenchem, trilho e pilha dos projetos. */
   startScroll() {
     this.started = true;
     if (this.calm || this.ctx) return;
@@ -47,8 +53,12 @@ export class MotionSystem {
       for (const list of lists) this.#steps(list, ST);
       const photo = $('.about__frame img');
       if (photo) gsap.fromTo(photo, { yPercent: 0 }, { yPercent: -10.7, ease: 'none', scrollTrigger: { trigger: '.about__frame', start: 'top bottom', end: 'bottom top', scrub: true } });
-      const academic = $('.academic .screen');
-      if (academic) gsap.fromTo(academic, { rotate: -5 }, { rotate: 0, ease: 'none', scrollTrigger: { trigger: academic, start: 'top bottom', end: 'center 45%', scrub: true } });
+      const trail = $('.trail');
+      if (trail) gsap.fromTo(trail, { x: 0 }, { x: () => Math.min(0, trail.parentElement.clientWidth - trail.scrollWidth), ease: 'none', scrollTrigger: { trigger: trail, start: 'top bottom', end: 'bottom top', scrub: true, invalidateOnRefresh: true } });
+      for (const n of $$('[data-count]')) {
+        if (n.getBoundingClientRect().top < innerHeight * 0.96) continue;   // já à vista: fica como está
+        ST.create({ trigger: n, start: 'top 94%', once: true, onEnter: () => this.#count(n) });
+      }
       gsap.fromTo('.watermark', { y: 0 }, { y: 140, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: true } });
       const mm = gsap.matchMedia();
       mm.add('(min-width: 901px) and (min-height: 620px)', () => {
@@ -63,6 +73,17 @@ export class MotionSystem {
     });
   }
   stopScroll() { this.ctx?.revert(); this.ctx = null; }
+
+  /** Número da faixa de prova: sobe de zero ao valor, uma vez. A largura fica presa para o texto não dançar. */
+  #count(node) {
+    const end = Number(node.dataset.count), state = { v: 0 };
+    node.style.minWidth = `${node.offsetWidth}px`;
+    this.gsap.to(state, {
+      v: end, duration: Math.min(1.1, 0.35 + end / 300), ease: 'power2.out',
+      onUpdate: () => { node.textContent = String(Math.round(state.v)); },
+      onComplete: () => { node.textContent = String(end); node.style.minWidth = ''; },
+    });
+  }
 
   /** Etapas do trabalho: a linha entre elas se preenche com a leitura e a etapa da vez fica marcada. */
   #steps(list, ST) {

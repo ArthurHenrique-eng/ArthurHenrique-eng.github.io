@@ -4,10 +4,17 @@ import { $, $$, clamp, el } from '../core/dom.js';
 
 /** Quanto o alvo do olhar precisa mudar para o Arthx se mexer. Uns 7 px do mouse em uma tela de 1440. */
 const DEAD = 0.012;
+/** Medidas do corpo dentro do palco quadrado: diâmetro e altura da base, em fração do lado. */
+const BODY = 0.486, BASE = 0.787;
+/** Lado do palco quando ele sai da cápsula: o corpo fica do tamanho do mini Arthx que mora ali. */
+const SMALL = 90;
+/** Trecho do pulo em que ele dá a volta. No meio dela, de costas, a roupa troca. */
+const TURN = [0.18, 0.82];
 
 export class ArthxController {
-  constructor({ bus, motion, audio, actorFor, home }) {
-    Object.assign(this, { bus, motion, audio, home });
+  /** `home` é o botão do Arthx na cápsula; `bar`, a cápsula em si. */
+  constructor({ bus, motion, audio, actorFor, home, bar }) {
+    Object.assign(this, { bus, motion, audio, home, bar });
     this.img = $('#arthxInicial') ?? el('img', { src: 'assets/arthx/arthx-base.webp', width: 800, height: 800, alt: '' });
     this.img.classList.remove('hero__still');
     this.hit = el('div', { class: 'stage__hit' });
@@ -21,13 +28,16 @@ export class ArthxController {
     this.perch = null;
     this.host = null;
     this.flight = null;
+    this.change = null;
+    this.progress = 0;
+    this.tucked = 1;
     this.aim = [9, 9];
 
     this.hit.addEventListener('click', () => bus.emit('arthx:poke'));
     this.hit.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') bus.emit('arthx:hover'); });
     addEventListener('pointermove', e => { if (e.pointerType !== 'touch') { this.pointer = [e.clientX, e.clientY]; this.#gaze(); } }, { passive: true });
-    addEventListener('scroll', () => this.#gaze(), { passive: true });
-    addEventListener('resize', () => this.measure());
+    addEventListener('scroll', () => { this.#tuck(); this.#gaze(); }, { passive: true });
+    addEventListener('resize', () => { this.measure(); this.#tuck(); });
     document.addEventListener('visibilitychange', () => this.#power());
     new IntersectionObserver(([e]) => { this.visible = e.isIntersecting; this.#power(); }, { rootMargin: '80px' }).observe(this.stage);
     motion.bus.on('motion:change', () => this.#power());
@@ -55,13 +65,34 @@ export class ArthxController {
 
   rect() { return this.stage.getBoundingClientRect(); }
 
-  /** De onde sair quando o Arthx não está na tela: da ilha, pequeno. */
+  /** De onde sair quando o Arthx não está na tela, ou já se recolheu: da cápsula, do tamanho do mini. */
   #origin() {
     const r = this.rect();
-    if (this.stage.isConnected && r.width && r.bottom > -r.height * 0.2 && r.top < innerHeight + r.height * 0.2) return r;
-    const m = (this.home?.getClientRects().length ? this.home : document.body).getBoundingClientRect(), w = 90;
+    if (this.stage.isConnected && r.width && this.tucked > 0.4 && r.bottom > -r.height * 0.2 && r.top < innerHeight + r.height * 0.2) return r;
+    const m = (this.home?.getClientRects().length ? this.home : document.body).getBoundingClientRect(), w = SMALL;
     return { left: m.left + m.width / 2 - w / 2, top: m.top + m.height / 2 - w * 0.55, width: w, height: w };
   }
+
+  /**
+   * Quando a rolagem leva o poleiro até a cápsula, ele encolhe em cima da borda até sumir ali, em vez de
+   * passar por trás dela. Ao voltar, cresce de novo. É só geometria: depende da rolagem, não do tempo.
+   */
+  #tuck() {
+    let k = 1;
+    if (this.perch && this.bar && !this.stage.classList.contains('is-flying') && !this.perch.closest('dialog')) {
+      const p = this.perch.getBoundingClientRect(), b = this.bar.getBoundingClientRect(), body = p.width * BODY, mid = p.left + p.width / 2;
+      const beside = mid + body * 0.6 < b.left || mid - body * 0.6 > b.right, tall = body * (this.stage.classList.contains('has-hat') ? 1.4 : 1.06);
+      if (!beside) k = clamp((p.top + p.height * BASE - b.bottom - 6) / tall, 0, 1);
+    }
+    if (k === this.tucked) return;
+    this.tucked = k;
+    this.stage.style.scale = k < 1 ? k.toFixed(3) : '';
+    if (k < 0.4) this.hush();
+  }
+
+  /** Roda uma vez no alto do pulo, quando ele está de costas: é ali que a roupa troca. Sem pulo, roda agora. */
+  atTop(change) { if (this.flight && this.progress < 0.5) this.change = change; else { this.change = null; change(); } }
+  #turnover() { const change = this.change; this.change = null; change?.(); }
 
   /** Solta o palco do poleiro e o prende à tela, para acompanhar a rolagem. */
   ride(down = true) {
@@ -79,6 +110,8 @@ export class ArthxController {
   #float(layer, r, size) {
     if (this.stage.parentNode !== layer) layer.append(this.stage);
     this.stage.classList.add('is-flying');
+    this.stage.style.scale = '';
+    this.tucked = 1;
     this.stage.style.width = this.stage.style.height = `${size}px`;
     this.#place(r.left, r.top, r.width / size);
   }
@@ -100,6 +133,8 @@ export class ArthxController {
     this.actor.run(true);
     const dist = Math.hypot(to.left - from.left, to.top - from.top), arc = clamp(40 + dist * 0.22, 50, 210);
     const side = Math.sign(to.left - from.left) || 1, state = { p: 0 };
+    let turning = false;
+    this.progress = 0;
     this.actor.kick(0.12);
     this.actor.hold(side * 0.8, 0.25);
     this.actor.lean(-side * 0.16);
@@ -107,7 +142,10 @@ export class ArthxController {
     this.flight = this.motion.gsap.to(state, {
       p: 1, duration: clamp(0.5 + dist / 2600, 0.5, 0.86), ease: 'power1.inOut',
       onUpdate: () => {
-        const p = state.p, t = perch.getBoundingClientRect();        // o destino pode estar rolando junto com a página
+        const p = this.progress = state.p, t = perch.getBoundingClientRect();   // o destino pode estar rolando junto com a página
+        if (this.change && p < 0.5) turning = true;                 // vai trocar de roupa: dá uma volta no ar
+        if (turning) { const k = clamp((p - TURN[0]) / (TURN[1] - TURN[0]), 0, 1); this.actor.turn(side * k * k * (3 - 2 * k)); }
+        if (p >= 0.5) this.#turnover();
         this.#place(from.left + (t.left - from.left) * p, from.top + (t.top - from.top) * p - arc * 4 * p * (1 - p), (from.width + (t.width - from.width) * p) / size);
       },
       onComplete: () => { this.flight = null; this.settle(false); },
@@ -115,9 +153,13 @@ export class ArthxController {
   }
 
   settle(quiet) {
+    this.#turnover();
+    this.actor.turn(0);
     this.stage.classList.remove('is-flying');
     this.stage.removeAttribute('style');
+    this.tucked = 1;
     this.perch.append(this.stage);
+    this.#tuck();
     this.measure();
     this.actor.release();
     this.actor.lean(0);
@@ -181,6 +223,7 @@ export class ArthxController {
   /** Troca a imagem pelo modelo 3D (ou volta à imagem) sem mudar de lugar. */
   setActor(actor) {
     this.actor.run(false);
+    this.actor.turn(0);
     this.actor = actor;
     if (actor.canvas) {
       this.stage.prepend(actor.canvas);

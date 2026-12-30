@@ -22,27 +22,32 @@ export const PERSONALITIES = {
   humoristica: { label: 'Humorística', energy: 1.4, behaviours: { surpresa: 2, piscadela: 2, pulinho: 2 } },
 };
 
-/** Contextos do site. outfit null é o Arthx sem roupa nenhuma. */
+/**
+ * Contextos do site. outfit null é o Arthx sem roupa nenhuma. O que ele diz em cada um está em js/data/falas.js.
+ * "projetos" é um contexto de passagem, por decisão: só aparece quando a pessoa vai até lá por um menu ou link.
+ * Na rolagem, o título da seção é seguido na hora pelo cartão do Human3D, e é nele que o Arthx pousa.
+ */
 export const CONTEXTS = {
   inicio: { personality: 'padrao', outfit: null, expression: 'neutro' },
   sobre: { personality: 'casual', outfit: 'casual', expression: 'feliz' },
   projetos: { personality: 'programador', outfit: 'developer', expression: 'animado' },
-  human3d: { personality: 'cientista', outfit: 'human3d', expression: 'curioso', say: 'Aqui eu viro cientista.' },
-  churrasplan: { personality: 'casual', outfit: 'churrasplan', expression: 'feliz', say: 'Conta fechada, espeto na mão.' },
-  enemtri: { personality: 'estudante', outfit: 'enemtri', expression: 'concentrado', say: 'Prova é comigo.' },
-  talentix: { personality: 'executivo', outfit: 'talentix', expression: 'neutro', say: 'Seu currículo, por favor.' },
+  human3d: { personality: 'cientista', outfit: 'human3d', expression: 'curioso' },
+  churrasplan: { personality: 'casual', outfit: 'churrasplan', expression: 'feliz' },
+  enemtri: { personality: 'estudante', outfit: 'enemtri', expression: 'concentrado' },
+  talentix: { personality: 'executivo', outfit: 'talentix', expression: 'neutro' },
   'todos-projetos': { personality: 'programador', outfit: 'developer', expression: 'animado' },
   lumora: { personality: 'programador', outfit: 'developer', expression: 'concentrado' },
   biblioteca: { personality: 'estudante', outfit: 'student', expression: 'feliz' },
   'academia-fit': { personality: 'programador', outfit: 'developer', expression: 'concentrado' },
   estoque: { personality: 'programador', outfit: 'developer', expression: 'concentrado' },
   python: { personality: 'programador', outfit: 'developer', expression: 'concentrado' },
-  tecnologias: { personality: 'programador', outfit: 'developer', expression: 'concentrado', say: 'Escolha uma tecnologia.' },
+  tecnologias: { personality: 'programador', outfit: 'developer', expression: 'concentrado' },
   formacao: { personality: 'estudante', outfit: 'student', expression: 'animado' },
+  ia: { personality: 'cientista', outfit: 'scientist', expression: 'curioso' },
+  briefing: { personality: 'executivo', outfit: 'executive', expression: 'feliz' },
   experiencia: { personality: 'executivo', outfit: 'executive', expression: 'serio' },
   'todas-experiencias': { personality: 'executivo', outfit: 'executive', expression: 'serio' },
-  contato: { personality: 'social', outfit: 'contact', expression: 'feliz', say: 'Manda uma mensagem!' },
-  ciencia: { personality: 'cientista', outfit: 'scientist', expression: 'curioso' },
+  contato: { personality: 'social', outfit: 'contact', expression: 'feliz' },
   inatividade: { personality: 'casual', outfit: 'casual', expression: 'sonolento' },
   surpresa: { personality: 'humoristica', outfit: 'humor', expression: 'engracado' },
 };
@@ -91,11 +96,12 @@ export class PersonalityEngine {
   /** Contexto pedido em cada prioridade, do mais forte ao mais fraco. */
   get layers() { return [...this.#layers].sort((a, b) => PRIORITY[a[0]] - PRIORITY[b[0]]); }
 
-  setContext(context, { priority = 'context', seconds } = {}) {
+  /** `look` troca a roupa, o rosto ou a personalidade do contexto: é assim que o provador e a abertura vestem o Arthx. */
+  setContext(context, { priority = 'context', seconds, look = null } = {}) {
     if (!CONTEXTS[context]) throw new Error(`Contexto desconhecido: ${context}`);
     if (!PRIORITY[priority]) throw new Error(`Prioridade desconhecida: ${priority}`);
     this.#stopTimer(priority);
-    this.#layers.set(priority, context);
+    this.#layers.set(priority, { context, look });
     if (seconds) this.#timers.set(priority, this.setTimer(() => this.clear(priority), seconds * 1000));
     return this.#update();
   }
@@ -114,18 +120,23 @@ export class PersonalityEngine {
 
   #stopTimer(p) { if (this.#timers.has(p)) { this.clearTimer(this.#timers.get(p)); this.#timers.delete(p); } }
 
+  /**
+   * A inatividade é a mais fraca de todas. Na abertura, ela tem roupa própria; em uma seção, ele fica com a
+   * roupa dela e só o rosto muda para sonolento. Com um menu, uma janela ou uma navegação no comando, não vale.
+   */
   #resolve() {
-    // A inatividade é a mais fraca de todas: só aparece quando a seção não pede nada.
-    const layers = this.layers.filter(([p, c]) => !(p === 'context' && c === BASE));
-    const [priority, context] = layers[0] ?? ['context', BASE];
-    return { context, priority, ...CONTEXTS[context], label: PERSONALITIES[CONTEXTS[context].personality].label };
+    const layers = this.layers.filter(([p, l]) => !(p === 'context' && l.context === BASE && !l.look));
+    const [priority, { context, look }] = layers[0] ?? ['context', { context: BASE, look: null }];
+    const idle = this.#layers.has('idle') && PRIORITY[priority] >= PRIORITY.context, state = { context, priority, ...CONTEXTS[context], ...look, idle };
+    if (idle) state.expression = 'sonolento';
+    // Do look só entram roupa, rosto e personalidade: o resto dele é assunto de quem chamou.
+    return { context, priority, outfit: state.outfit, expression: state.expression, personality: state.personality, idle, label: PERSONALITIES[state.personality].label };
   }
 
   #update() {
     const previous = this.state, state = this.#resolve();
     this.state = state;
-    if (state.context === previous.context && state.priority === previous.priority) return state;
-    if (state.context !== previous.context) {
+    if (['context', 'outfit', 'expression', 'personality'].some((k) => state[k] !== previous[k])) {
       this.cancelBehaviour();
       this.emit('change', { state, previous });
     }
@@ -145,8 +156,8 @@ export class PersonalityEngine {
     this.#next = this.setTimer(() => { this.trigger(); this.#schedule(); }, this.interval() * 1000);
   }
 
-  /** Um gesto só acontece se nada mais importante estiver no comando. */
-  canAct() { return PRIORITY[this.state.priority] >= PRIORITY.context && !this.behaviour; }
+  /** Um gesto só acontece se nada mais importante estiver no comando e se ele estiver acordado. */
+  canAct() { return PRIORITY[this.state.priority] >= PRIORITY.context && !this.state.idle && !this.behaviour; }
 
   pick() {
     const t = this.now(), pool = Object.entries(PERSONALITIES[this.state.personality].behaviours)

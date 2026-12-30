@@ -1,10 +1,12 @@
 // Arthx em 3D: um modelo, um canvas, um laço de desenho. O laço para quando o
-// personagem sai da tela, e a resolução baixa se o aparelho não acompanhar.
+// personagem sai da tela, e a resolução acompanha o que o aparelho aguenta: baixa e volta a subir.
 import * as THREE from 'three';
 import { ArthxWardrobe } from '../../arthx-wardrobe/runtime/arthx-wardrobe.js';
 import { addStudioLights, createStudioEnvironment } from '../../arthx-wardrobe/runtime/studio.js';
 
 const QUALITY = [2, 1.5, 1.15];
+/** Segundos de quadros rápidos antes de tentar subir um degrau. Cada tentativa que não dá certo dobra a espera. */
+const RECOVER = 10;
 
 export class Actor3D {
   static async create({ stage, motion }) {
@@ -38,6 +40,8 @@ export class Actor3D {
     this.tilt = { now: 0, to: 0, v: 0 };
     this.level = 0;
     this.slow = 0;
+    this.fast = 0;
+    this.patience = RECOVER;
     this.size = 0;
     this.running = false;
     this.frame = this.frame.bind(this);
@@ -53,14 +57,15 @@ export class Actor3D {
   }
 
   // ------------------------------------------------------------ figurino
-  async setOutfit(outfit, { instant = false } = {}) {
-    if (!outfit) { this.arthx.undress(instant ? { instant } : undefined); return; }
-    await this.arthx.wearOutfit(outfit, { instant });
+  #items(outfit) { return this.arthx.catalog.outfits[outfit]?.items ?? []; }
+  async setOutfit(outfit, { instant = false, expression } = {}) {
+    if (outfit) await this.arthx.wearOutfit(outfit, { instant, expression }); else this.arthx.undress({ instant, expression });
   }
-  preload(outfit) {
-    const o = this.arthx.catalog.outfits[outfit];
-    if (o) this.arthx.preload(o.items).catch(() => {});
-  }
+  /** Baixa e prepara as peças sem vestir. */
+  prepare(outfit) { return this.arthx.preload(this.#items(outfit)); }
+  has(outfit) { return !outfit || this.#items(outfit).every((id) => this.arthx.has(id)); }
+  /** Clipe com que o figurino se apresenta, segundo o catálogo. */
+  reaction(outfit) { return this.arthx.catalog.outfits[outfit]?.reaction ?? null; }
   canWear(id) { return !this.arthx.conflictsWith(id).length; }
   wear(id) { return this.arthx.wear(id); }
   remove(id) { this.arthx.remove(id); }
@@ -70,6 +75,8 @@ export class Actor3D {
   gesture(name) { if (!this.motion.calm) this.arthx.play(name); }
   kick(v) { this.arthx.kick(v); }
   lean(a) { this.tilt.to = this.motion.calm ? 0 : a; }
+  /** Meia-volta no ar: 0 é de frente, 0.5 de costas e 1 de frente de novo. */
+  turn(k) { this.arthx.object.rotation.y = k * Math.PI * 2; }
   /** look é o ponteiro; hold é um alvo que manda nele até release(), quando o olho volta ao ponteiro. */
   look(x, y) { this.free = [x, y]; if (!this.held) this.arthx.lookAt(x, y); }
   hold(x, y) { this.held = true; this.arthx.lookAt(x, y); }
@@ -104,12 +111,17 @@ export class Actor3D {
     this.draw(Math.min(ms / 1000, 0.1));
   }
 
-  /** Muitos quadros lentos seguidos: baixa um degrau de resolução. */
+  /** Muitos quadros lentos seguidos: baixa um degrau de resolução. Um bom tempo de quadros rápidos: sobe de volta. */
   #watch(ms) {
     if (this.motion.calm || document.hidden || ms > 400) return;
     this.slow = Math.max(0, this.slow + (ms > 26 ? 1 : -0.6));
-    if (this.slow > 45 && this.level < QUALITY.length - 1) { this.level++; this.slow = 0; this.side = 0; this.resize(this.size); }
+    this.fast = ms > 22 ? 0 : this.fast + ms / 1000;
+    if (this.slow > 45 && this.level < QUALITY.length - 1) {
+      if (this.climbed) this.patience = Math.min(160, this.patience * 2);   // subiu e não aguentou: espera mais da próxima vez
+      this.#step(1);
+    } else if (this.level > 0 && this.fast > this.patience) { this.climbed = true; this.#step(-1); }
   }
+  #step(n) { this.level += n; this.slow = this.fast = 0; this.side = 0; this.resize(this.size); }
 
   draw(dt) {
     const t = this.tilt;

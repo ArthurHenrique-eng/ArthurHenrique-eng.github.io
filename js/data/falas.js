@@ -60,7 +60,7 @@ export const TECH = {
   sqlite: 'Um banco inteiro em um arquivo.',
 };
 
-/** Cutucadas, em ordem. Depois da última, a lista recomeça. {n} é o contador da visita. */
+/** Cutucadas, em ordem, com {n} no lugar do contador da visita. A última anuncia uma surpresa e só aparece antes de uma. */
 export const POKES = [
   { say: 'Opa! Isso faz cócegas.', gesture: 'feliz' },
   { say: 'Sou praticamente só barriga.', gesture: 'inclinar' },

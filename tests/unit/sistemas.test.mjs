@@ -1,18 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { AREAS, DESTINATIONS, hrefFor, radialDestinations } from '../../js/core/navigation.js';
+import { AREAS, DESTINATIONS, hrefFor, radialDestinations } from '../../js/data/destinos.js';
 import { Preferences, clean } from '../../js/core/preferences.js';
 import { springEase } from '../../js/core/motion.js';
-import { mailto } from '../../js/ui/sections.js';
-import { ring } from '../../js/ui/ring.js';
+import { mailto } from '../../js/ui/contact.js';
+import { orbit } from '../../js/ui/orbit.js';
 import { CONTEXTS } from '../../js/arthx/personality-engine.js';
 
-const LABELS = ['Início', 'Sobre mim', 'Voltar ao topo', 'Projetos', 'Human3D', 'ChurrasPlan', 'ENEM TRI', 'Talentix', 'Todos os projetos', 'Tecnologias', 'Formação', 'Certificados', 'Experiência', 'GitHub', 'LinkedIn', 'Instagram', 'Contato', 'E-mail', 'Dúvidas'];
+// Os 19 destinos de antes continuam; "IA no meu fluxo" e "Montar briefing" entraram com as seções novas.
+const KEPT = ['Início', 'Sobre mim', 'Voltar ao topo', 'Projetos', 'Human3D', 'ChurrasPlan', 'ENEM TRI', 'Talentix', 'Todos os projetos', 'Tecnologias', 'Formação', 'Certificados', 'Experiência', 'GitHub', 'LinkedIn', 'Instagram', 'Contato', 'E-mail', 'Dúvidas'];
+const NEW = ['IA no meu fluxo', 'Montar briefing'];
 
-test('o menu radial tem as 19 opções pedidas, com contexto válido', () => {
-  const list = radialDestinations();
-  assert.deepEqual(list.map(d => d.label), LABELS);
+test('o menu radial mantém os 19 destinos pedidos e ganha os das duas seções novas', () => {
+  const list = radialDestinations(), labels = list.map(d => d.label);
+  assert.deepEqual(KEPT.filter(l => !labels.includes(l)), []);
+  assert.deepEqual(labels.filter(l => !KEPT.includes(l)).sort(), [...NEW].sort());
+  assert.deepEqual(list.filter(d => d.main).map(d => d.label).sort(), ['Contato', 'Human3D', 'Projetos', 'Sobre mim'], 'os quatro principais');
   for (const d of list) { assert.ok(CONTEXTS[d.context], d.id); assert.ok(hrefFor(d), d.id); }
 });
 
@@ -32,22 +36,31 @@ test('todo destino tem área, ícone que existe no arquivo de símbolos e uma fr
   assert.deepEqual(order, [...order].sort((x, y) => x - y), 'cada área fica junta no círculo');
 });
 
-test('o círculo cabe, tem espaço igual e nenhum disco ou nome encosta em outro', () => {
-  const labels = LABELS.map(l => ({ w: l.length * 7.6, h: 20 }));
-  for (const [width, height] of [[768, 1024], [1024, 768], [1280, 720], [1280, 800], [1366, 768], [1440, 900], [1920, 1080], [2560, 1440], [3440, 1440]]) {
-    const at = `${width}x${height}`, r = ring(labels, { width, height, pad: 14, lead: 1 });
+test('no radial, os quatro principais são maiores e nada encosta em nada nem na borda da tela', () => {
+  const outer = radialDestinations().filter(d => !d.main), labels = outer.map(d => ({ w: d.label.length * 7.7 + (d.kind === 'link' ? 18 : 0), h: 21 }));
+  const sizes = AREAS.map(([id]) => outer.filter(d => d.area === id).length);
+  for (const [width, height] of [[1024, 768], [1280, 650], [1280, 720], [1280, 800], [1366, 650], [1366, 768], [1440, 900], [1920, 959], [1920, 1080], [2560, 1440], [3440, 1440]]) {
+    const at = `${width}x${height}`, r = orbit(labels, sizes, { width, height });
     assert.ok(r.fits, at);
-    assert.ok(Math.abs(r.points[1].x) < 1e-6 && r.points[1].y < 0, `${at}: a primeira área fica centrada no topo`);
-    const step = r.points.map((p, i) => Math.hypot(p.x - r.points[(i + 1) % 19].x, p.y - r.points[(i + 1) % 19].y));
-    assert.ok(Math.max(...step) - Math.min(...step) < 0.01, `${at}: espaço igual`);
-    assert.ok(r.core / 2 < r.radius - r.disc, `${at}: o Arthx cabe no meio`);
-    const box = r.points.flatMap((p, i) => [{ i, x: p.x, y: p.y, w: r.disc, h: r.disc }, { i, x: p.x + p.lx, y: p.y + p.ly, ...labels[i] }]);
+    assert.ok(r.disc >= 44 && r.main.h >= 48 && r.main.w * r.main.h > r.disc ** 2 * 2, `${at}: alvo de toque e hierarquia`);
+    assert.ok(r.core > r.disc * 2, `${at}: o Arthx é o maior do menu`);
+    const box = [
+      ...r.mains.map((p, i) => ({ who: `principal ${i}`, x: p.x, y: p.y, w: r.main.w, h: r.main.h })),
+      ...r.points.flatMap((p, i) => [{ who: outer[i].label, x: p.x, y: p.y, w: r.disc, h: r.disc }, { who: outer[i].label, x: p.x + p.lx, y: p.y + p.ly, ...labels[i] }]),
+    ];
     for (const [k, n] of box.entries()) {
-      assert.ok(Math.abs(n.x) + n.w / 2 <= width / 2 && Math.abs(n.y) + n.h / 2 <= height / 2, `${at}: ${LABELS[n.i]} sai da tela`);
-      for (const o of box.slice(k + 1)) assert.ok(Math.abs(n.x - o.x) >= (n.w + o.w) / 2 || Math.abs(n.y - o.y) >= (n.h + o.h) / 2 || (o.i === n.i), `${at}: ${LABELS[n.i]} e ${LABELS[o.i]}`);
+      assert.ok(Math.abs(n.x) + n.w / 2 <= width / 2 - 16 && Math.abs(n.y) + n.h / 2 <= height / 2 - 16, `${at}: ${n.who} encosta na borda`);
+      for (const o of box.slice(k + 1)) if (o.who !== n.who) assert.ok(Math.abs(n.x - o.x) >= (n.w + o.w) / 2 || Math.abs(n.y - o.y) >= (n.h + o.h) / 2, `${at}: ${n.who} e ${o.who}`);
     }
+    for (const p of r.mains) {
+      const dx = Math.max(0, Math.abs(p.x) - r.main.w / 2), dy = Math.max(0, Math.abs(p.y) - r.main.h / 2);
+      assert.ok(Math.hypot(dx, dy) > r.core / 2 + 6, `${at}: o Arthx não encosta nos principais`);
+    }
+    // A área fica junta, e entre uma e outra o espaço é maior.
+    const turn = r.points.map((p, i) => ((r.points[(i + 1) % r.points.length].a - p.a) * 180 / Math.PI + 720) % 360), edges = sizes.map((_, i) => sizes.slice(0, i + 1).reduce((x, y) => x + y) - 1);
+    turn.forEach((t, i) => assert.ok(Math.abs(t - (edges.includes(i) ? turn[0] + 10 : turn[0])) < 0.01, `${at}: espaço depois de ${outer[i].label}`));
   }
-  for (const [width, height] of [[320, 568], [390, 844], [430, 932], [844, 390]]) assert.equal(ring(labels, { width, height, pad: 14, lead: 1 }).fits, false, `${width}x${height}: vira painel`);
+  for (const [width, height] of [[320, 568], [390, 844], [430, 932], [844, 390], [768, 1024], [1024, 500]]) assert.equal(orbit(labels, sizes, { width, height }).fits, false, `${width}x${height}: vira painel`);
 });
 
 test('as quatro cores de destaque têm contraste de texto em todos os usos', async () => {

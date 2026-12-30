@@ -127,3 +127,58 @@ test('parar desliga os gestos', () => {
   engine.start(); engine.stop(); advance(300);
   assert.equal(events.length, 0);
 });
+
+test('parado em uma seção, ele fica com a roupa dela e o rosto de sono; qualquer sinal acorda', () => {
+  const { engine, events } = lab();
+  engine.setContext('human3d');
+  engine.setContext('inatividade', { priority: 'idle' });
+  assert.deepEqual([engine.state.context, engine.state.outfit, engine.state.expression, engine.state.idle], ['human3d', 'human3d', 'sonolento', true]);
+  engine.clear('idle');
+  assert.deepEqual([engine.state.expression, engine.state.idle], ['curioso', false]);
+  assert.equal(events.filter(([t]) => t === 'change').length, 3, 'chegou, dormiu, acordou');
+  engine.setContext('contato', { priority: 'manual' });
+  engine.setContext('inatividade', { priority: 'idle' });
+  assert.equal(engine.state.expression, 'feliz', 'com um menu aberto ele não dorme');
+});
+
+test('uma roupa escolhida vale por cima do contexto e some com ele', () => {
+  const { engine, events } = lab();
+  engine.setContext('contato');
+  engine.setContext('contato', { priority: 'manual', look: { outfit: 'churrasplan', expression: 'feliz', personality: 'casual' } });
+  assert.deepEqual([engine.state.context, engine.state.outfit, engine.state.personality, engine.state.label], ['contato', 'churrasplan', 'casual', 'Casual']);
+  engine.setContext('contato', { priority: 'manual', look: { outfit: 'humor', expression: 'engracado', personality: 'humoristica' } });
+  assert.equal(engine.state.outfit, 'humor');
+  engine.clear('manual');
+  assert.equal(engine.state.outfit, 'contact');
+  assert.equal(events.filter(([t]) => t === 'change').length, 4, 'cada troca de roupa é avisada, mesmo no mesmo contexto');
+});
+
+test('na abertura, o caminho escolhido veste o Arthx mesmo sem sair do início', () => {
+  const { engine } = lab();
+  engine.setContext('inicio', { look: { outfit: 'executive', expression: 'feliz', personality: 'executivo' } });
+  assert.deepEqual([engine.state.context, engine.state.outfit], ['inicio', 'executive']);
+  engine.setContext('inicio');
+  assert.equal(engine.state.outfit, null);
+});
+
+test('a página de IA e a do briefing têm personagem próprio', () => {
+  assert.deepEqual([CONTEXTS.ia.personality, CONTEXTS.ia.outfit], ['cientista', 'scientist']);
+  assert.deepEqual([CONTEXTS.briefing.personality, CONTEXTS.briefing.outfit], ['executivo', 'executive']);
+});
+
+test('todo destino e toda parte com lugar para o Arthx têm contexto', async () => {
+  const { DESTINATIONS } = await import('../../js/data/destinos.js');
+  const { OUTFITS, RARE } = await import('../../js/data/figurinos.js');
+  const { PATHS } = await import('../../js/data/caminhos.js');
+  for (const d of DESTINATIONS) assert.ok(CONTEXTS[d.context], d.id);
+  for (const o of [...OUTFITS, ...Object.values(RARE), ...Object.values(PATHS)]) assert.ok(PERSONALITIES[o.personality], o.outfit);
+});
+
+test('dormindo, ele não faz graça', () => {
+  const { engine } = lab();
+  engine.setContext('sobre');
+  engine.setContext('inatividade', { priority: 'idle' });
+  assert.equal(engine.trigger('pulinho'), null);
+  engine.clear('idle');
+  assert.equal(engine.trigger('pulinho'), 'pulinho');
+});

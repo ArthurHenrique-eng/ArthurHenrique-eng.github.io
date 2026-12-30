@@ -28,25 +28,30 @@ export function svg(tag, attributes = {}, ...children) {
   return node;
 }
 
-let toastTimer;
+let toastTimer, sayTimer;
+/** Aviso no pé da tela. O texto sai e volta para o leitor de tela falar de novo mesmo quando a frase é a mesma. */
 export function toast(message) {
   const box = $('#aviso');
   if (!box) return;
-  box.textContent = message;
-  box.classList.add('is-on');
+  box.replaceChildren();
+  clearTimeout(sayTimer);
+  sayTimer = setTimeout(() => { box.append(el('span', {}, message)); box.classList.add('is-on'); }, 30);
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => box.classList.remove('is-on'), 4000);
 }
+
+/** Texto para busca: sem acento, sem maiúscula. */
+export const fold = (text) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+export const wait = (ms) => new Promise((done) => { setTimeout(done, ms); });
 
 /** Abre um diálogo modal, trava a rolagem e devolve o foco ao fechar. */
 export function modal(dialog, { onClose } = {}) {
   let back = null;
   dialog.addEventListener('close', () => {
     if (!document.querySelector('dialog[open]')) document.documentElement.classList.remove('modal-open');
-    onClose?.();
     const target = back;
     back = null;
-    if (target?.isConnected && target.getClientRects().length) target.focus({ preventScroll: true });
+    try { onClose?.(); } finally { if (target?.isConnected && target.getClientRects().length) target.focus({ preventScroll: true }); }
   });
   return {
     open(from = document.activeElement) {
