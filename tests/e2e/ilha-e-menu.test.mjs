@@ -56,17 +56,20 @@ test('o mini Arthx fica feliz com o mouse e pisca', async () => {
   await p.context().close();
 });
 
-for (const [w, h] of [[320, 568], [360, 740], [390, 844], [844, 390], [768, 1024], [1280, 720], [2560, 1080]]) {
+for (const [w, h] of [[320, 568], [390, 844], [430, 932], [844, 390], [768, 1024], [1024, 768], [1280, 800], [1366, 768], [1440, 900], [1920, 1080]]) {
   test(`o menu radial cabe em ${w}x${h}`, async () => {
     const p = await site.open('index.html', { viewport: { width: w, height: h }, hasTouch: w < 1000, isMobile: w < 1000 });
     await p.click('#ilhaArthx'); await p.waitForTimeout(1500);
     const r = await p.evaluate(() => {
-      const d = document.querySelector('.radial'), box = [...document.querySelectorAll('.radial__item')].map(n => n.getBoundingClientRect()), list = d.dataset.layout === 'lista';
-      let hit = 0;
-      box.forEach((a, i) => box.slice(i + 1).forEach(b => { if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) hit++; }));
-      return { n: box.length, out: box.filter(b => b.left < 0 || b.right > innerWidth || (!list && (b.top < 0 || b.bottom > innerHeight))).length, hit, wide: d.scrollWidth > d.clientWidth, small: box.filter(b => b.height < 43.5).length };
+      const d = document.querySelector('.radial'), items = [...document.querySelectorAll('.radial__item')], list = d.dataset.layout === 'painel';
+      const parts = items.flatMap((n, i) => ['.radial__disc', '.radial__label'].map(q => ({ i, q, r: n.querySelector(q).getBoundingClientRect() })));
+      const name = p => items[p.i].textContent, over = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
+      const hit = parts.flatMap((a, k) => parts.slice(k + 1).filter(b => over(a.r, b.r)).map(b => `${name(a)} e ${name(b)}`));
+      const out = parts.filter(({ r }) => r.left < 0 || r.right > innerWidth || (!list && (r.top < 0 || r.bottom > innerHeight))).map(name);
+      const close = document.querySelector('.radial__close').getBoundingClientRect(), icons = items.filter(n => n.querySelector('.radial__disc use')).length;
+      return { layout: d.dataset.layout, n: items.length, icons, out, hit, close: parts.filter(p => over(p.r, close)).map(name), wide: d.scrollWidth > d.clientWidth, small: parts.filter(p => p.q === '.radial__disc' && p.r.height < 43.5).length };
     });
-    assert.deepEqual(r, { n: 19, out: 0, hit: 0, wide: false, small: 0 });
+    assert.deepEqual(r, { layout: w >= 768 && h >= 600 ? 'anel' : 'painel', n: 19, icons: 19, out: [], hit: [], close: [], wide: false, small: 0 });
     await p.context().close();
   });
 }
@@ -77,7 +80,7 @@ test('teclado no menu radial: setas, Home, End, Esc e foco de volta', async () =
   const on = () => p.evaluate(() => document.activeElement.textContent.trim());
   await p.waitForFunction(() => document.activeElement.textContent === 'Início');
   await p.keyboard.press('ArrowRight'); assert.equal(await on(), 'Sobre mim');
-  await p.keyboard.press('End'); assert.equal(await on(), 'Voltar ao topo');
+  await p.keyboard.press('End'); assert.equal(await on(), 'Dúvidas');
   await p.keyboard.press('ArrowDown'); assert.equal(await on(), 'Início');
   for (let i = 0; i < 24; i++) { await p.keyboard.press('Tab'); assert.ok(await p.evaluate(() => !document.activeElement || document.activeElement === document.body || !!document.activeElement.closest('.radial')), 'o foco não escapa'); }
   await p.keyboard.press('Escape');
@@ -89,7 +92,10 @@ test('teclado no menu radial: setas, Home, End, Esc e foco de volta', async () =
 test('parar em uma opção veste o Arthx; fechar volta ao que era', async () => {
   const p = await site.open();
   await p.click('#ilhaArthx'); await p.waitForTimeout(1300);
+  assert.equal(await p.getAttribute('.radial__item[data-id=inicio]', 'aria-current'), 'location', 'o menu mostra onde a pessoa está');
   await p.hover('.radial__item[data-id=talentix]');
+  const look = await p.evaluate(() => { const on = [...document.querySelectorAll('.radial__item.is-aimed')], probe = document.body.appendChild(document.createElement('i')); probe.style.color = 'var(--accent)'; const want = getComputedStyle(probe).color; probe.remove(); return new Promise(r => setTimeout(() => r({ ids: on.map(n => n.dataset.id), painted: getComputedStyle(on[0].querySelector('.radial__disc')).backgroundColor === want, say: document.querySelector('.radial__say').textContent, near: [...document.querySelectorAll('.radial__group.is-near')].map(n => n.dataset.area) }), 300)); });
+  assert.deepEqual(look, { ids: ['talentix'], painted: true, say: 'TalentixProjeto acadêmico', near: ['projetos'] });
   await p.waitForFunction(() => site.engine.state.context === 'talentix' && site.engine.state.priority === 'manual');
   await p.keyboard.press('Escape');
   await p.waitForFunction(() => site.engine.state.context === 'inicio');

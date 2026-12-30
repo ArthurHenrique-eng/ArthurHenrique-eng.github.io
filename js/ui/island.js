@@ -9,7 +9,7 @@ const WHERE = {
   contato: 'Canais de contato', duvidas: 'Dúvidas', 'todos-projetos': 'Todos os projetos', 'todas-experiencias': 'Experiência profissional',
   lumora: 'Lumora App', biblioteca: 'Biblioteca', 'academia-fit': 'Academia Fit', estoque: 'Gestão de Estoque', python: 'Sistema Python',
 };
-const CURRENT = { sobre: 'sobre', projetos: 'projetos', human3d: 'projetos', churrasplan: 'projetos', enemtri: 'projetos', talentix: 'projetos' };
+const CURRENT = { sobre: 'sobre', projetos: 'projetos', human3d: 'projetos', churrasplan: 'projetos', enemtri: 'projetos', talentix: 'projetos', 'todos-projetos': 'projetos' };
 
 export class Island {
   constructor({ bus, motion, audio, theme, prefs, onArthx, onTour }) {
@@ -23,6 +23,8 @@ export class Island {
     this.links = $('.island__links', this.root);
     this.section = null;
     this.menu.hidden = this.button.hidden = false;
+    const progress = el('i', { class: 'island__progress', 'aria-hidden': 'true' });
+    $('.island__bar', this.root).append(progress);
     this.#buildPanel();
 
     this.menu.addEventListener('click', () => this.toggle());
@@ -30,7 +32,8 @@ export class Island {
     this.root.addEventListener('keydown', e => { if (e.key === 'Escape' && this.isOpen) { e.stopPropagation(); this.close(); this.menu.focus(); } });
     document.addEventListener('pointerdown', e => { if (this.isOpen && !this.root.contains(e.target)) this.close(); });
     this.root.addEventListener('focusout', e => { if (this.isOpen && e.relatedTarget && !this.root.contains(e.relatedTarget)) this.close(); });
-    bus.on('section:change', ({ id }) => this.setSection(id));
+    bus.on('section:change', ({ id, dest }) => this.setSection(id, dest));
+    bus.on('page:progress', k => { progress.style.transform = `scaleX(${k.toFixed(4)})`; });
     bus.on('nav:start', d => this.travel(d));
     bus.on('nav:end', () => this.arrive());
     this.#mood();
@@ -40,15 +43,17 @@ export class Island {
   get state() { return this.root.dataset.state; }
 
   // ------------------------------------------------------------- estados
-  setSection(id) {
+  setSection(id, dest = id) {
     this.section = id;
+    this.dest = dest;
     if (this.state === 'navegando') return;
     this.#morph(() => this.#showSection());
   }
   #showSection() {
     const id = this.section;
     this.where.textContent = WHERE[id] ?? '';
-    for (const a of $$('a', this.links)) if (a.dataset.go === CURRENT[id]) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
+    for (const a of $$('[data-go]', this.panel)) if (a.dataset.go === this.dest) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
+    for (const a of $$('a', this.links)) if (a.dataset.go === CURRENT[this.dest]) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
     if (!this.isOpen) this.root.dataset.state = WHERE[id] ? 'contexto' : 'normal';
   }
 
@@ -114,10 +119,10 @@ export class Island {
 
   // ------------------------------------------------------------- painel
   #buildPanel() {
-    const link = d => el('li', {}, el('a', { href: hrefFor(d), 'data-go': d.id, target: d.kind === 'link' ? '_blank' : null, rel: d.kind === 'link' ? 'noopener noreferrer' : null }, d.label));
+    const link = d => el('li', {}, el('a', { href: hrefFor(d), 'data-go': d.id, target: d.kind === 'link' ? '_blank' : null, rel: d.kind === 'link' ? 'noopener noreferrer' : null }, icon(d.icon), d.label));
     const group = (title, name) => el('nav', { 'aria-label': title }, el('h2', {}, title), el('ul', {}, DESTINATIONS.filter(d => d.group === name && d.kind !== 'top').map(link)));
     const accents = el('fieldset', { class: 'swatches', 'aria-label': 'Cor de destaque' }, this.theme.accents.map(a =>
-      el('label', { title: a.label }, el('input', { type: 'radio', name: 'cor', value: a.id, checked: a.id === this.theme.accent, 'aria-label': a.label, on: { change: () => { this.theme.setAccent(a.id); this.audio.play('toque'); } } }), el('i', { class: `is-${a.id}` }))));
+      el('label', {}, el('input', { type: 'radio', name: 'cor', value: a.id, checked: a.id === this.theme.accent, on: { change: () => { this.theme.setAccent(a.id); this.audio.play('toque'); this.#happy(1100); } } }), el('i', { class: `is-${a.id}` }, icon('ok')), a.label)));
     const sound = el('button', { class: 'toggle', type: 'button', id: 'ajusteSom', 'aria-pressed': 'false' }, el('i'), 'Sons');
     const volume = el('input', { type: 'range', id: 'ajusteVolume', min: 0, max: 100, step: 5, value: Math.round(this.audio.volume * 100), 'aria-label': 'Volume', disabled: true });
     sound.addEventListener('click', () => (this.audio.enabled ? this.audio.disable() : this.audio.enable()));
@@ -134,7 +139,7 @@ export class Island {
     this.panel.append(
       el('div', { class: 'panel__cols' }, group('O site', 'site'), group('Projetos', 'projetos'), group('Canais', 'canais')),
       el('div', { class: 'panel__set' },
-        el('div', {}, el('h2', {}, 'Cor de destaque'), accents),
+        el('div', { class: 'panel__cor' }, el('h2', {}, 'Cor de destaque'), accents),
         el('div', { class: 'sound' }, sound, volume),
         motion, tour),
     );

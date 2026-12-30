@@ -16,6 +16,7 @@ import { WardrobeManager } from './arthx/wardrobe-manager.js';
 import { AnimationManager } from './arthx/animation-manager.js';
 import { ArthxController } from './arthx/controller.js';
 import { ImageActor } from './arthx/actor-image.js';
+import { ScrollStory } from './arthx/scroll-story.js';
 
 const page = document.body.dataset.page;
 const bus = new Bus();
@@ -36,7 +37,7 @@ bus.on('personality:change', ({ state }) => {
   wardrobe.apply(state);
   arthx.stage.classList.toggle('has-hat', HATS.includes(state.outfit));   // o balão de fala sobe um pouco
 });
-bus.on('personality:behaviour', ({ id }) => { if (arthx.visible && !arthx.flight && !motion.calm) animation.play(id); });
+bus.on('personality:behaviour', ({ id }) => { if (arthx.visible && !arthx.flight && !arthx.glancing && !motion.calm) animation.play(id); });
 bus.on('personality:behaviour:end', () => animation.cancel());
 
 const radial = new RadialMenu({ bus, motion, audio, nav, engine, arthx, animation });
@@ -52,14 +53,16 @@ const HOST = { certificados: 'formacao', duvidas: 'contato' };
 function follow() {
   const id = HOST[section] ?? section;
   if (!CONTEXTS[id]) return;
-  if (arthx.hosts.has(id)) { if (!busy() && !travelling) arthx.goTo(id); engine.setContext(id); }
+  if (arthx.hosts.has(id)) { arthx.goTo(id); engine.setContext(id); }
 }
-bus.on('section:change', ({ id }) => { section = id; if (started && !travelling) follow(); });
+const story = new ScrollStory({ bus, motion, arthx, animation, engine, follow, free: () => started && !busy() && !travelling });
+bus.on('section:change', ({ id }) => { section = id; if (started && !travelling) story.section(id); });
 bus.on('nav:start', ({ dest, here }) => {
   if (!here) return;
   travelling = true;
   engine.setContext(dest.context, { priority: 'navigation' });
-  arthx.ride();
+  const target = dest.hash && dest.hash !== 'inicio' ? document.getElementById(dest.hash) : null;
+  arthx.ride(!!target && target.getBoundingClientRect().top > 0);
 });
 bus.on('nav:end', ({ dest }) => {
   travelling = false;
@@ -72,7 +75,7 @@ let hovered = 0;
 bus.on('arthx:hover', () => { if (busy() || engine.behaviour || performance.now() - hovered < 2600) return; hovered = performance.now(); animation.play('feliz'); });
 bus.on('arthx:land', ({ host }) => { const line = CONTEXTS[host]?.say; if (line && !busy() && !tour.isOn && page === 'inicio') arthx.sayOnce(host, line); });
 for (const t of ['radial:open', 'show:open']) bus.on(t, () => engine.stop());
-for (const t of ['radial:close', 'show:close']) bus.on(t, () => { if (!motion.calm) engine.start(); });
+for (const t of ['radial:close', 'show:close']) bus.on(t, () => { if (!motion.calm) engine.start(); story.settle(); });
 bus.on('motion:change', calm => { if (calm) engine.stop(); else engine.start(); });
 
 // Na página de projetos, o Arthx vai até o cartão que a pessoa aponta.
@@ -83,8 +86,8 @@ if (page === 'projetos') for (const tile of $$('.tile')) tile.addEventListener('
 });
 
 // ------------------------------------------------------------- seções
-const certs = initCertificates({ audio });
-initTech({ audio, motion, onProject: (id, from) => show.open(id, from), onCourse: (button, from) => certs.open(button, from), onPick: () => animation.play('concentrar') });
+const certs = initCertificates({ audio, onClose: row => { if (story.look(row, { seconds: 1.1, now: true })) arthx.actor.gesture('nod'); } });
+initTech({ audio, motion, onProject: (id, from) => show.open(id, from), onCourse: (button, from) => certs.open(button, from), onPick: (word, proof) => story.react(word, proof) });
 initFilter({ audio, onChange: () => { window.ScrollTrigger?.refresh(); const h = arthx.hosts.get(arthx.host); if (h && !h.perch.getClientRects().length) arthx.goTo('todos-projetos'); } });
 initCopy();
 initContact({ onSent: () => animation.play('comemorar') });
@@ -105,6 +108,7 @@ arthx.start(HOST[section] ?? section);
 started = true;
 engine.setContext(CONTEXTS[HOST[section] ?? section] ? HOST[section] ?? section : page === 'inicio' ? 'inicio' : page === 'projetos' ? 'todos-projetos' : 'todas-experiencias');
 motion.startScroll();
+story.start();
 if (!motion.calm) engine.start();
 
 /** Primeira visita: o Arthx cai entre o nome e o sobrenome e abre espaço. */
@@ -162,4 +166,4 @@ const whenIdle = () => later(() => bring3D().finally(shotsAhead), { timeout: 250
 if (document.readyState === 'complete') whenIdle(); else addEventListener('load', whenIdle, { once: true });
 
 document.documentElement.dataset.ready = '1';
-export const portfolio = { bus, prefs, motion, theme, audio, nav, engine, arthx, wardrobe, animation, radial, show, tour, island };
+export const portfolio = { bus, prefs, motion, theme, audio, nav, engine, arthx, wardrobe, animation, radial, show, tour, island, story };

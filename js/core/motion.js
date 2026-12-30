@@ -33,7 +33,7 @@ export class MotionSystem {
     this.bus.emit('motion:change', this.calm);
   }
 
-  /** Títulos que se alargam, profundidade da foto e pilha dos projetos. */
+  /** Títulos que se alargam, nome que se abre, etapas que se preenchem, profundidade da foto e pilha dos projetos. */
   startScroll() {
     this.started = true;
     if (this.calm || this.ctx) return;
@@ -43,7 +43,8 @@ export class MotionSystem {
         if (title.getBoundingClientRect().top < innerHeight * 0.9) continue;
         ST.create({ trigger: title, start: 'top 88%', once: true, onEnter: () => this.widen(title) });
       }
-      for (const word of $$('.steps li')) gsap.set(word, {});
+      const lists = $$('.steps');
+      for (const list of lists) this.#steps(list, ST);
       const photo = $('.about__frame img');
       if (photo) gsap.fromTo(photo, { yPercent: 0 }, { yPercent: -10.7, ease: 'none', scrollTrigger: { trigger: '.about__frame', start: 'top bottom', end: 'bottom top', scrub: true } });
       const academic = $('.academic .screen');
@@ -51,15 +52,31 @@ export class MotionSystem {
       gsap.fromTo('.watermark', { y: 0 }, { y: 140, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: true } });
       const mm = gsap.matchMedia();
       mm.add('(min-width: 901px) and (min-height: 620px)', () => {
+        for (const [word, x] of [['.hero__word--a', -26], ['.hero__word--b', 26]]) if ($(word)) gsap.fromTo(word, { x: 0 }, { x, ease: 'none', immediateRender: false, scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom 30%', scrub: true } });
         const cards = $$('.deck .card');
         cards.slice(0, -1).forEach((card, i) => gsap.to(card, {
           scale: 0.93, ease: 'none',
           scrollTrigger: { trigger: cards[i + 1], start: 'top 85%', end: 'top 15%', scrub: true },
         }));
       });
+      return () => lists.forEach(l => l.classList.remove('is-live'));
     });
   }
   stopScroll() { this.ctx?.revert(); this.ctx = null; }
+
+  /** Etapas do trabalho: a linha entre elas se preenche com a leitura e a etapa da vez fica marcada. */
+  #steps(list, ST) {
+    const steps = $$('li', list), paint = progress => {
+      const at = progress * (steps.length - 1), now = Math.min(steps.length - 1, Math.floor(at + 0.02));
+      steps.forEach((li, i) => {
+        li.style.setProperty('--done', Math.min(1, Math.max(0, at - i)).toFixed(3));
+        li.classList.toggle('is-on', i <= now);
+        li.classList.toggle('is-now', i === now);
+      });
+    };
+    list.classList.add('is-live');
+    ST.create({ trigger: list, start: 'top 66%', end: 'bottom 62%', onUpdate: self => paint(self.progress), onRefresh: self => paint(self.progress) });
+  }
 
   /** Abre a largura da letra. As quebras de linha ficam presas para nada pular. */
   widen(title) {

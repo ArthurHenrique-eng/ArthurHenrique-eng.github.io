@@ -29,7 +29,7 @@ node tools/versao.mjs 20261230-1
 | Pasta | O que tem |
 | --- | --- |
 | `index.html`, `projetos.html`, `experiencias.html` | Conteúdo completo, legível sem JavaScript |
-| `css/base.css` | Fonte, cores, tamanhos, botões e marca-d'água |
+| `css/base.css` | Fonte, cores, tamanhos, botões e marca-d'água. A cor de destaque inteira mora aqui |
 | `css/sistemas.css` | Dynamic Island, menu radial, apresentação, visita guiada, certificados |
 | `css/paginas.css` | Seções das páginas |
 | `js/main.js` | Liga todos os sistemas |
@@ -38,6 +38,7 @@ node tools/versao.mjs 20261230-1
 | `js/arthx/` | Personalidade, figurinos, gestos e posição do Arthx |
 | `arthx-wardrobe/` | Modelo 3D e acessórios do Arthx |
 | `assets/arthx/` | Imagens do Arthx para aparelhos sem WebGL |
+| `assets/icons/sprite.svg` | Todos os ícones e logotipos, em um arquivo só |
 | `vendor/` | GSAP 3.15.1 e Three.js 0.188.0, servidos pelo próprio site |
 | `tests/` | Testes de regras e testes no navegador |
 | `tools/versao.mjs` | Troca a versão dos arquivos antes de publicar |
@@ -48,6 +49,7 @@ node tools/versao.mjs 20261230-1
 - **Wardrobe Manager**: veste o figurino do estado atual. Baixa cada peça só quando precisa.
 - **Animation Manager**: executa um gesto por vez e desfaz o anterior.
 - **Controller**: decide onde o Arthx está, faz o pulo entre os lugares e cuida do olhar.
+- **Scroll Story** (`js/arthx/scroll-story.js`): liga a rolagem ao Arthx: quando pular, para onde olhar e que gesto fazer. A interação da pessoa sempre tem prioridade.
 - **Navigation**: a única lista de destinos. A ilha, o menu radial e a visita guiada usam os mesmos registros.
 
 ### Personalidades
@@ -65,7 +67,9 @@ engine.reset();
 
 - **Novo projeto:** copie um `<article class="tile">` em `projetos.html` e troque `data-project`, `data-langs`, textos e imagens. Para ele ter figurino e fala, acrescente um contexto em `CONTEXTS`.
 - **Novo certificado:** copie um item da lista em `index.html`. Certificados do IFRS mostram o CPF: **cubra o número antes do primeiro commit**, porque o histórico do Git guarda a imagem original.
-- **Novo destino no menu:** acrescente uma linha em `DESTINATIONS`, em `js/core/navigation.js`.
+- **Novo destino no menu:** acrescente uma linha em `DESTINATIONS`, em `js/core/navigation.js`, com o grupo (`area`) e o ícone (`icon`).
+- **Novo ícone:** acrescente um `<symbol id="i-nome">` em `assets/icons/sprite.svg` e use `<svg class="ic"><use href="assets/icons/sprite.svg?v=VERSAO#i-nome"/></svg>`. Um teste acusa ícone que não existe.
+- **Nova cor de destaque:** acrescente as quatro linhas dela em `css/base.css`, o botão na ilha e o nome em `js/core/preferences.js`. Um teste confere o contraste.
 - **Novo módulo JavaScript:** acrescente o arquivo no `importmap` e no `modulepreload` das três páginas. Assim todos baixam ao mesmo tempo.
 - **Topo das páginas:** a regra da transição entre páginas, o script do início e o `importmap` ficam antes do CSS, nessa ordem. Se a regra da transição for para um arquivo CSS, o Chrome troca de página sem animação.
 - **Ilha:** o trecho `<header class="island">` é igual nas três páginas. Se mudar em uma, mude nas outras. Um teste confere.
@@ -119,4 +123,4 @@ LinkedIn: [arthurhenrique-eng](https://www.linkedin.com/in/arthurhenrique-eng/).
 
 ## Créditos
 
-Fonte Archivo (SIL Open Font License), Three.js (MIT) e GSAP (licença gratuita padrão da GreenSock). As referências de linguagem visual foram Eros Ribeiro e Human3D, sem cópia de código ou de imagens.
+Fonte Archivo (SIL Open Font License), Three.js (MIT) e GSAP (licença gratuita padrão da GreenSock). Ícones do Lucide (ISC); logotipos do Simple Icons (CC0) e do Devicon (MIT). Os logotipos são marcas dos seus donos e aqui só indicam a tecnologia usada. As referências de linguagem visual foram Eros Ribeiro e Human3D, sem cópia de código ou de imagens.

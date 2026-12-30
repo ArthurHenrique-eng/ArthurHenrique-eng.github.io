@@ -23,20 +23,45 @@ test('o som começa desligado, só liga com um clique e obedece ao volume', asyn
   await p.context().close();
 });
 
-test('a cor de destaque vale em todas as páginas e o Arthx continua vermelho', async () => {
-  const p = await site.open();
-  await p.click('#ilhaMenu'); await p.check('input[name=cor][value=amarelo]');
-  const accent = () => p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim());
-  const yellow = await accent();
-  await p.goto(`${site.base}projetos.html`);
-  assert.equal(await accent(), yellow);
-  assert.equal(await p.evaluate(() => document.documentElement.dataset.accent), 'amarelo');
+/** Onde a cor de destaque precisa aparecer, com a propriedade e o papel da cor. */
+const PAINTED = {
+  'index.html': [['.hero .btn--main', 'backgroundColor', '--accent'], ['.card__kind', 'color', '--accent-text'], ['.tech__word[aria-pressed=true] .tech__mark', 'backgroundColor', '--accent'], ['.tech__word[aria-pressed=true]', 'backgroundColor', '--accent-soft'], ['.tech__word[aria-pressed=true] .tech__logo', 'color', '--accent-text'], ['.school--now .school__state', 'color', '--accent-text'], ['.cert__icon', 'color', '--accent-text'], ['.cert__go', 'color', '--accent-text'], ['.form .btn--main', 'backgroundColor', '--accent']],
+  'projetos.html': [['.filter [aria-pressed=true]', 'backgroundColor', '--accent'], ['.tile .card__kind', 'color', '--accent-text'], ['.island__links [aria-current]', 'backgroundColor', '--accent-soft']],
+  'experiencias.html': [['.job .btn--main', 'backgroundColor', '--accent']],
+};
+test('as quatro cores: valem nas três páginas, sobrevivem a recarregar e pintam o que é interativo', async () => {
+  const p = await site.open(), seen = new Set();
+  const paint = async (color, url) => {
+    await p.waitForTimeout(350);                                 // as cores mudam com uma transição curta
+    const r = await p.evaluate(list => {
+      const probe = document.body.appendChild(document.createElement('i')), real = v => { probe.style.color = `var(${v})`; return getComputedStyle(probe).color; };
+      const wrong = list.filter(([q, prop, v]) => getComputedStyle(document.querySelector(q))[prop] !== real(v)).map(([q, prop]) => `${q} ${prop}`), accent = real('--accent');
+      probe.remove();
+      return { wrong, accent, name: document.documentElement.dataset.accent };
+    }, PAINTED[url]);
+    assert.deepEqual([r.name, r.wrong], [color, []], `${color} em ${url}`);
+    return r.accent;
+  };
+  for (const color of ['coral', 'amarelo', 'branco', 'vermelho']) {
+    await p.goto(`${site.base}index.html`); await p.waitForFunction(() => document.documentElement.dataset.ready === '1');
+    await p.click('#ilhaMenu'); await p.click(`.swatches input[value=${color}]`); await p.keyboard.press('Escape');
+    seen.add(await paint(color, 'index.html'));
+    await p.reload(); await p.waitForFunction(() => document.documentElement.dataset.ready === '1');
+    await paint(color, 'index.html');
+    for (const url of ['projetos.html', 'experiencias.html']) { await p.goto(site.base + url); await p.waitForFunction(() => document.documentElement.dataset.ready === '1'); await paint(color, url); }
+    await p.click('#ilhaMenu');
+    assert.equal(await p.isChecked(`.swatches input[value=${color}]`), true, `${color}: marcada no painel de outra página`);
+  }
+  assert.equal(seen.size, 4, 'quatro cores diferentes');
+  assert.equal(await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--voice').trim()), '#ffc83d');
   await p.context().close();
 });
 
 test('movimento reduzido: nada anima sozinho e tudo continua funcionando', async () => {
   const p = await site.open('index.html', { ...DESKTOP, reducedMotion: 'reduce', first: true });
-  assert.deepEqual(await p.evaluate(() => [site.motion.calm, site.engine.spontaneous, document.getAnimations().length]), [true, false, 0]);
+  // No modo calmo toda transição dura 0,01 ms; a de um quadro qualquer ainda pode aparecer na lista.
+  const long = () => p.evaluate(() => document.getAnimations().filter(a => a.effect.getComputedTiming().duration > 1).length);
+  assert.deepEqual([...await p.evaluate(() => [site.motion.calm, site.engine.spontaneous]), await long()], [true, false, 0]);
   await p.click('#ilhaArthx'); await p.click('.radial__item[data-id=contato]');
   await p.waitForFunction(() => Math.abs(document.getElementById('contato').getBoundingClientRect().top - parseFloat(getComputedStyle(document.getElementById('contato')).scrollMarginTop)) < 4);
   await p.evaluate(() => document.getElementById('churrasplan').scrollIntoView());
@@ -65,11 +90,15 @@ test('o ajuste de movimento chega aos figurinos já carregados', async () => {
   await p.context().close();
 });
 
-test('escolher uma linguagem mostra os projetos e cursos dela', async () => {
+test('escolher uma tecnologia mostra os projetos e cursos dela', async () => {
   const p = await site.open();
+  assert.equal((await p.textContent('.tech .needs-js')).trim(), 'Selecione uma tecnologia para ver os projetos e cursos relacionados.');
+  assert.deepEqual(await p.$$eval('.tech__name', n => n.map(x => x.textContent)), ['Python', 'JavaScript', 'SQL', 'PHP', 'HTML', 'CSS', 'Java', 'Node.js']);
   for (const w of await p.$$('.tech__word')) {
     await w.click();
-    const name = (await w.textContent()).trim(), title = await p.textContent('#provas h3');
+    assert.ok(await w.$eval('.tech__logo', n => n.getBoundingClientRect().width >= 30 && n.querySelector('use').getBBox().width > 0), 'logotipo desenhado');
+    assert.deepEqual([await w.getAttribute('aria-pressed'), await p.locator('.tech__word[aria-pressed=true]').count()], ['true', 1]);
+    const name = (await w.$eval('.tech__name', n => n.textContent)).trim(), title = await p.textContent('#provas h3');
     assert.ok(title.startsWith(`${name}: `) && /\d/.test(title), title);
     assert.ok(await p.$$eval('#provas li', n => n.length) > 0, name);
   }
@@ -85,12 +114,31 @@ test('todos os certificados abrem, e o LinkedIn só depois da imagem', async () 
   for (let i = 0; i < n; i++) {
     const b = p.locator('[data-certificate]').nth(i);
     await b.click();
-    await p.waitForFunction(() => document.querySelector('#certificado a').getAttribute('aria-disabled') === 'false');
-    assert.match(await p.getAttribute('#certificado a', 'href'), /^https:\/\/www\.linkedin\.com\//);
+    await p.waitForFunction(() => document.querySelector('.cert-modal__foot a').getAttribute('aria-disabled') === 'false');
+    assert.match(await p.getAttribute('.cert-modal__foot a', 'href'), /^https:\/\/www\.linkedin\.com\//);
+    assert.ok(await p.evaluate(() => { const i = document.querySelector('.cert-modal__img img'); return i.naturalWidth > 300 && i.getBoundingClientRect().width > 200 && document.querySelectorAll('.cert__open.is-open').length === 1; }), 'imagem inteira e linha marcada');
+    assert.equal(await p.getAttribute('.cert-modal__img', 'href'), await b.getAttribute('href'));
     assert.ok(await p.evaluate(() => { const r = document.querySelector('#certificado').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }), 'cabe na tela');
     await p.keyboard.press('Escape');
   }
   assert.deepEqual(p.problems, []);
+  await p.context().close();
+});
+
+test('certificado que não carrega avisa, mantém o LinkedIn fechado e tenta de novo', async () => {
+  const p = await site.open();
+  const link = () => p.evaluate(() => { const a = document.querySelector('.cert-modal__foot a'); return [a.getAttribute('aria-disabled'), a.hasAttribute('href')]; });
+  await p.route('**/certificados/**', r => r.abort());
+  await p.click('.cert__open >> nth=2');
+  await p.waitForSelector('.cert-modal__fail', { state: 'visible' });
+  assert.match(await p.textContent('.cert-modal__fail'), /Não foi possível carregar/);
+  assert.deepEqual(await link(), ['true', false]);
+  await p.unroute('**/certificados/**');
+  await p.click('.cert-modal__fail button');
+  await p.waitForSelector('.cert-modal__img', { state: 'visible' });
+  assert.deepEqual(await link(), ['false', true]);
+  await p.keyboard.press('Escape');
+  await p.waitForFunction(() => !document.querySelector('.cert__open.is-open') && document.activeElement.matches('.cert__open'));   // a linha apaga e recebe o foco de volta
   await p.context().close();
 });
 
@@ -154,6 +202,7 @@ test('sem JavaScript, o conteúdo e a navegação continuam', async () => {
   for (const device of [DESKTOP, PHONE]) {
     const p = await site.open('index.html', { ...device, js: false });
     assert.ok(await p.isVisible('.island a:has-text("Projetos")'));
+    assert.equal(await p.getAttribute('.cert__open >> nth=0', 'href'), 'assets/img/certificados/programador-web.webp', 'o certificado abre como imagem');
     for (const t of ['Human3D', 'Talentix', 'Desenvolvedor freelance', 'Programador Web']) assert.ok(await p.locator(`main :text("${t}")`).first().isVisible(), t);
     assert.equal(await p.isVisible('#formContato'), false);
     await p.context().close();

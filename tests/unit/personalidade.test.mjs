@@ -87,7 +87,7 @@ test('gestos espontâneos: um por vez, sem repetir e respeitando o descanso', ()
   engine.start();
   advance(600);
   const log = events.filter(([t]) => t === 'behaviour').map(([, d]) => d.id);
-  assert.ok(log.length > 20, `${log.length} gestos em 10 minutos`);
+  assert.ok(log.length > 15 && log.length < 60, `${log.length} gestos em 10 minutos: vivo, sem ser inquieto`);
   log.forEach((id, i) => { if (i) assert.notEqual(id, log[i - 1]); });
   let open = 0;
   for (const [type] of events) { if (type === 'behaviour') assert.equal(++open, 1); if (type === 'behaviour:end') open--; }
@@ -95,7 +95,7 @@ test('gestos espontâneos: um por vez, sem repetir e respeitando o descanso', ()
 
 test('o intervalo entre gestos varia', () => {
   const a = lab({ random: () => 0 }).engine.interval(), b = lab({ random: () => 0.99 }).engine.interval();
-  assert.ok(a >= 5 && b > a && b <= 14);
+  assert.ok(a >= 10 && b > a && b <= 24);
 });
 
 test('nada espontâneo acontece durante escolha, navegação ou apresentação', () => {

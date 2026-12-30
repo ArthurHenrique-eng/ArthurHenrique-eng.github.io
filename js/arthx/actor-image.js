@@ -25,8 +25,8 @@ export class ImageActor {
   }
   preload(outfit) { new Image().src = file(outfit); }
   setExpression() {}
-  hold() {}
-  release() {}
+  hold() { this.held = true; }
+  release() { this.held = false; }
   look() {}
   lean(a) { this.gsap?.to(this.img, { rotate: a * -40, duration: 0.8, ease: 'arthx', transformOrigin: '50% 87%' }); }
   kick(v) {

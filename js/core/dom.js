@@ -16,14 +16,16 @@ export function el(tag, props = {}, ...children) {
   return node;
 }
 
-export function icon(name) {
-  const NS = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(NS, 'svg'), use = document.createElementNS(NS, 'use');
-  svg.setAttribute('class', 'ic');
-  svg.setAttribute('aria-hidden', 'true');
-  use.setAttribute('href', `#i-${name}`);
-  svg.append(use);
-  return svg;
+/** Todos os ícones vêm de um arquivo só. A versão é a mesma deste módulo. */
+export const SPRITE = `assets/icons/sprite.svg${new URL(import.meta.url).search}`;
+export const icon = name => svg('svg', { class: 'ic', 'aria-hidden': 'true' }, svg('use', { href: `${SPRITE}#i-${name}` }));
+
+/** O mesmo que el(), para elementos SVG. */
+export function svg(tag, attributes = {}, ...children) {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attributes)) node.setAttribute(k, v);
+  node.append(...children);
+  return node;
 }
 
 let toastTimer;

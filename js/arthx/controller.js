@@ -2,6 +2,9 @@
 // cuida do olhar, do balão de fala e de ligar ou pausar o desenho.
 import { $, $$, clamp, el } from '../core/dom.js';
 
+/** Quanto o alvo do olhar precisa mudar para o Arthx se mexer. Uns 7 px do mouse em uma tela de 1440. */
+const DEAD = 0.012;
+
 export class ArthxController {
   constructor({ bus, motion, audio, actorFor, home }) {
     Object.assign(this, { bus, motion, audio, home });
@@ -18,6 +21,7 @@ export class ArthxController {
     this.perch = null;
     this.host = null;
     this.flight = null;
+    this.aim = [9, 9];
 
     this.hit.addEventListener('click', () => bus.emit('arthx:poke'));
     this.hit.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') bus.emit('arthx:hover'); });
@@ -60,14 +64,16 @@ export class ArthxController {
   }
 
   /** Solta o palco do poleiro e o prende à tela, para acompanhar a rolagem. */
-  ride() {
+  ride(down = true) {
     if (this.motion.calm || this.stage.closest('dialog')) return;
     const r = this.#origin();
+    this.#endGlance();
     this.flight?.kill();
     this.flight = null;
     this.#float(document.body, r, r.width);
     this.perch = null;
     this.actor.kick(0.08);
+    this.actor.hold(0, down ? -0.6 : 0.6);                         // olha para onde a página vai
   }
 
   #float(layer, r, size) {
@@ -81,6 +87,7 @@ export class ArthxController {
   hop(perch, { instant = false } = {}) {
     if (!perch || (perch === this.perch && !this.flight)) return;
     const from = this.#origin();
+    this.#endGlance();
     this.flight?.kill();
     this.flight = null;
     this.hush();
@@ -122,6 +129,7 @@ export class ArthxController {
   measure() { if (this.perch && !this.flight) this.actor.resize(Math.round(this.perch.offsetWidth)); }
 
   // -------------------------------------------------------------- olhar
+  /** Segue o ponteiro. Mudanças menores que a zona morta não mexem no olho. */
   #gaze() {
     if (!this.pointer || this.gazing || this.motion.calm) return;
     this.gazing = true;
@@ -129,14 +137,30 @@ export class ArthxController {
       this.gazing = false;
       if (!this.visible) return;
       const r = this.rect(), [x, y] = this.pointer;
-      this.actor.look((x - r.left - r.width / 2) / (innerWidth * 0.42), -(y - r.top - r.height * 0.55) / (innerHeight * 0.42));
+      const to = [clamp((x - r.left - r.width / 2) / (innerWidth * 0.42), -1, 1), clamp(-(y - r.top - r.height * 0.55) / (innerHeight * 0.42), -1, 1)];
+      if (Math.hypot(to[0] - this.aim[0], to[1] - this.aim[1]) < DEAD) return;
+      this.aim = to;
+      this.actor.look(...to);
     });
   }
-  /** Olha para um elemento da interface e fica olhando até release(). */
-  lookAt(target) {
-    const r = this.rect(), t = target.getBoundingClientRect(), dx = t.left + t.width / 2 - r.left - r.width / 2, dy = t.top + t.height / 2 - r.top - r.height * 0.55, k = Math.hypot(dx, dy) || 1;
-    this.actor.hold(dx / k, -dy / k);
+  /** Direção de um elemento, de -1 a 1. Perto dele, o olho gira menos. */
+  #toward(target) {
+    const r = this.rect(), t = target.getBoundingClientRect(), dx = t.left + t.width / 2 - r.left - r.width / 2, dy = t.top + t.height / 2 - r.top - r.height * 0.55;
+    const k = Math.max(Math.hypot(dx, dy), r.width * 0.5) || 1;
+    return [dx / k, -dy / k];
   }
+  /** Olha para um elemento da interface e fica olhando até release(). */
+  lookAt(target) { this.#endGlance(); this.actor.hold(...this.#toward(target)); }
+
+  /** Olhada curta, de quem acompanha a leitura. Perde para lookAt, pulos e gestos. */
+  glance(target, seconds = 1.4) {
+    if (this.motion.calm || !this.visible || this.flight || (this.actor.held && !this.glancing)) return false;
+    clearTimeout(this.glancing);
+    this.actor.hold(...this.#toward(target));
+    this.glancing = setTimeout(() => { this.glancing = null; this.actor.release(); }, seconds * 1000);
+    return true;
+  }
+  #endGlance() { if (this.glancing) { clearTimeout(this.glancing); this.glancing = null; this.actor.release(); } }
 
   // --------------------------------------------------------------- fala
   say(text, seconds = 3.4) {
@@ -164,6 +188,8 @@ export class ArthxController {
       actor.draw(0);
       this.stage.classList.add('is-3d');
     } else this.stage.classList.remove('is-3d');
+    this.aim = [9, 9];
+    this.#gaze();
     this.#power();
   }
   #power() { this.actor.run((this.visible || !!this.flight) && !document.hidden); }
