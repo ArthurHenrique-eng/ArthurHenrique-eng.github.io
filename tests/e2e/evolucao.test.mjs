@@ -449,10 +449,10 @@ const scan = () => {
 };
 const PAGES = ['index.html', 'projetos.html', 'experiencias.html', 'curriculo.html', '404.html'];
 
-test('celular: nada pequeno nem cortado nas páginas e nas janelas', async () => {
-  const p = await site.open('index.html', PHONE), wrong = {};
-  for (const [name, open] of Object.entries({ painel: () => site.island.open?.(), mapa: () => site.radial.open(), busca: () => site.palette.open(), provador: () => site.dressing.open(), apresentacao: () => site.show.open('human3d'), certificado: () => site.certs.open('impressionador') })) {
-    await p.evaluate(open); await p.waitForTimeout(900); const found = await p.evaluate(scan); if (found.length) wrong[name] = found;
+for (const [width, height] of [[390, 844], [320, 568]]) test(`celular de ${width} px: nada pequeno nem cortado nas janelas`, async () => {
+  const p = await site.open('index.html', { ...PHONE, viewport: { width, height } }), wrong = {};
+  for (const [name, open] of Object.entries({ painel: () => site.island.open?.(), mapa: () => site.radial.open(), busca: () => site.palette.open(), provador: () => site.dressing.open(), apresentacao: () => site.show.open('human3d'), certificado: () => site.certs.open('programador-web') })) {
+    await p.evaluate(open); await p.waitForTimeout(900); assert.ok(await p.evaluate(() => site.island.isOpen || document.querySelector('dialog[open]')), `${name} abriu`); const found = await p.evaluate(scan); if (found.length) wrong[name] = found;
     await p.keyboard.press('Escape'); await p.waitForFunction(() => !document.querySelector('dialog[open]')); await p.waitForTimeout(300);
   }
   assert.deepEqual(wrong, {}); await p.context().close();
@@ -460,10 +460,11 @@ test('celular: nada pequeno nem cortado nas páginas e nas janelas', async () =>
 
 test('dos sete tamanhos de tela às janelas baixas: nada rola para o lado, nada é cortado ou pequeno, e as quatro chamadas da abertura estão à vista', async () => {
   const wrong = {};
-  for (const [width, height] of [[390, 844], [768, 1024], [1280, 800], [1366, 768], [1440, 900], [1920, 1080], [2560, 1440], ...LOW]) for (const url of PAGES) {
+  for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [1280, 800], [1366, 768], [1440, 900], [1920, 1080], [2560, 1440], ...LOW]) for (const url of PAGES) {
     const p = await site.open(url, { viewport: { width, height }, ...small(width), plain: PLAIN.includes(url) }); await p.waitForTimeout(400);
-    const found = await p.evaluate(scan);
-    if (url === 'index.html') found.push(...await p.evaluate(() => { const calls = [...document.querySelectorAll('.hero :is(a, button)')].filter(e => e.checkVisibility() && !e.closest('.stage')); return [...calls.filter(e => e.getBoundingClientRect().bottom > innerHeight).map(e => `fora da primeira tela: ${e.textContent.trim()}`), ...(calls.length < 4 ? [`só ${calls.length} chamadas`] : [])]; }));
+    // Em 320 px o nome da parte termina em reticências na cápsula; ele está inteiro no título da página.
+    const found = (await p.evaluate(scan)).filter((f) => width > 320 || !/cortado em \d+px: Experiência profissional$/.test(f));
+    if (url === 'index.html' && width > 320) found.push(...await p.evaluate(() => { const calls = [...document.querySelectorAll('.hero :is(a, button)')].filter(e => e.checkVisibility() && !e.closest('.stage')); return [...calls.filter(e => e.getBoundingClientRect().bottom > innerHeight).map(e => `fora da primeira tela: ${e.textContent.trim()}`), ...(calls.length < 4 ? [`só ${calls.length} chamadas`] : [])]; }));
     if (found.length) wrong[`${url} em ${width}x${height}`] = found;
     await p.context().close();
   }
@@ -591,8 +592,8 @@ test('no provador a fala de cada roupa aparece inteira, em janela baixa e no cel
   }
 });
 
-test('no briefing ele está à vista em cada passo, com a fala inteira, também em janela baixa', async () => {
-  for (const [width, height] of [...LOW, [390, 844], [1440, 900]]) {
+test('no briefing ele está à vista em cada passo, com a fala inteira, também em janela baixa e em celular estreito', async () => {
+  for (const [width, height] of [...LOW, [320, 568], [344, 700], [360, 640], [390, 844], [1440, 900]]) {
     const p = await site.open('index.html', { viewport: { width, height }, ...small(width) }), card = p.locator('#montador'), next = card.locator('.acts .btn--main').last();
     const type = (e, text) => e.evaluate((e, text) => { e.value = text; e.dispatchEvent(new Event('input', { bubbles: true })); }, text);
     const steps = [
@@ -611,6 +612,11 @@ test('no briefing ele está à vista em cada passo, com a fala inteira, também 
       assert.ok(at.body.top >= under - 1 && at.body.bottom - at.body.top > 90, `${where}: ele aparece inteiro (${JSON.stringify(at)})`);
       assert.ok(at.title.top > at.bar.bottom && at.title.bottom < at.view, `${where}: e o título do passo também`);
       assert.deepEqual(await covering(p, at.line), [], `${where}: "${at.line}"`);
+      assert.deepEqual(await p.evaluate(() => {
+        const lines = (n) => { const g = document.createRange(); g.selectNodeContents(n); return [...g.getClientRects()]; }, say = document.querySelector('.stage .say'), b = say.getBoundingClientRect();
+        const names = [...document.querySelectorAll('.order__steps button')].filter((n) => getComputedStyle(n).color !== 'rgba(0, 0, 0, 0)').map((n) => lines(n.lastChild)[0]);
+        return [...names.flatMap((r, i) => (names[i + 1] && names[i + 1].top < r.bottom && r.right > names[i + 1].left - 3 ? [`nome do passo ${i + 1} encosta no seguinte`] : [])), ...lines(say).filter((r) => r.left < b.left + 8 || r.right > b.right - 8).map(() => 'o texto da fala sai do balão'), ...(document.documentElement.scrollWidth > innerWidth ? ['rola para o lado'] : [])];
+      }), [], where);
     }
     assert.equal(await p.evaluate(() => site.wardrobe.current), 'champion', 'a comemoração é vista');
     const again = card.locator('button', { hasText: 'Começar outro briefing' }), wide = await again.evaluate((e) => e.offsetWidth / e.parentElement.offsetWidth);

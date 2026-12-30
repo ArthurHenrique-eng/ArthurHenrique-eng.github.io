@@ -1349,8 +1349,9 @@
 }
 .perch--order {
   --d: inherit;
+  --narrow: max(0px, 360px - 100vw);   /* o que falta para a menor tela comum: ele chega para o lado e a fala não perde largura */
   top: 0;
-  right: 4%;
+  right: calc(4% - var(--narrow));
   transform: translateY(-77.5%);
 }
 /* A fala vai para o lado de dentro: em cima dele ela sairia da janela, e no celular cobriria o texto. */
@@ -1359,7 +1360,7 @@
   right: 86%;
   bottom: auto;
   top: 48%;
-  max-width: min(13.5rem, 100vw - 2 * var(--gutter) - 12.5rem);
+  max-width: min(13.5rem, max(100vw, 360px) - 2 * var(--gutter) - 12.5rem);
   text-align: left;
   transform: translate(14px, -50%) scale(0.6);
   transform-origin: 100% 50%;
@@ -1593,11 +1594,24 @@
   }
   .order__steps button {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);   /* a bolinha fica no meio do passo, também quando o nome é mais largo */
     justify-items: center;
     gap: 6px;
     padding: 2px 0;
     font-size: var(--t-nota);
     text-align: center;
+  }
+  /* Em tela muito estreita cinco nomes não cabem lado a lado: fica à vista o do passo atual, e os outros seguem no nome do botão. */
+  @media (max-width: 359px) {
+    .order__steps button:not([aria-current="step"], :focus-visible) {
+      color: transparent;
+    }
+    .order__steps button:not([aria-current="step"]) .order__dot {
+      color: var(--muted);
+    }
+    .order__steps [data-done]:not([aria-current="step"]) .order__dot {
+      color: var(--text);
+    }
   }
   .order__form {
     min-height: 0;

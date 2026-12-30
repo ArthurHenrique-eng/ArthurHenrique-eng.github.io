@@ -82,17 +82,21 @@ export class RadialMenu {
       return;
     }
     for (const [k, v] of Object.entries({ '--core': r.core, '--disc': r.disc, '--main-w': r.main.w, '--main-h': r.main.h })) d.style.setProperty(k, `${v}px`);
-    d.style.setProperty('--below', `${Math.round(r.mains[2].y + r.main.h / 2)}px`);
-    d.style.setProperty('--inner', `${Math.round(r.radius - r.disc / 2)}px`);
+    // Entre os botões de baixo e o anel cabem a dica e o nome da área. Em janela baixa os dois se apertam: a dica sobe e o nome vai para junto do anel.
+    const edge = r.radius - r.disc / 2, below = r.mains[2].y + r.main.h / 2, ease = Math.max(0, Math.min(1, (edge - below - 88) / 22));
+    d.style.setProperty('--below', `${Math.round(below)}px`);
+    d.style.setProperty('--inner', `${Math.round(edge)}px`);
+    d.style.setProperty('--gap', `${Math.round(4 + 10 * ease)}px`);
     this.items.forEach((_, i) => this.#place(i, 1));
     this.labels.slice(n).forEach((l, i) => { l.style.transform = `translate(-50%, -50%) translate(${r.points[i].lx.toFixed(1)}px, ${r.points[i].ly.toFixed(1)}px)`; });
     this.orbit.setAttribute('viewBox', `${-width / 2} ${-height / 2} ${width} ${height}`);
     this.track.setAttribute('r', r.radius);
-    const wide = r.step * 0.36, inside = r.radius - r.disc / 2 - 13;
+    const wide = r.step * 0.36, inside = edge - 6 - 7 * ease;
     r.arcs.forEach(({ from, to }, k) => {
       this.arcs[k].setAttribute('d', arc(r.radius, from - wide, to + wide));
       const mid = (from + to) / 2, low = Math.sin(mid) > 0.3;     // na metade de baixo o texto corre ao contrário, para não ficar de ponta-cabeça
       this.curves[k].setAttribute('d', arc(low ? inside : inside - 9, mid - 0.7, mid + 0.7, low));
+      this.cats[k].classList.toggle('is-low', low);
     });
   }
   /** k vai de 0, dentro do Arthx, a 1, no lugar. No caminho, o disco faz uma curva. */
@@ -145,18 +149,22 @@ export class RadialMenu {
     if (this.plan.fits) this.arthx.actor.kick(0.09);              // ele puxa as opções de volta
     return new Promise((done) => {
       const s = { k: 1 };
-      gsap.to([this.orbit, this.say, this.acts, ...this.labels.slice(CORNERS.length)], { opacity: 0, duration: 0.12 });
-      if (!this.plan.fits) gsap.to(this.map, { opacity: 0, y: 20, duration: 0.18, ease: 'power2.in' });
-      gsap.to(s, {
+      this.gone = done;
+      this.tl = gsap.timeline({ onComplete: () => { this.gone = null; end(); done(); } });
+      this.tl.to([this.orbit, this.say, this.acts, ...this.labels.slice(CORNERS.length)], { opacity: 0, duration: 0.12 }, 0);
+      if (!this.plan.fits) this.tl.to(this.map, { opacity: 0, y: 20, duration: 0.18, ease: 'power2.in' }, 0);
+      this.tl.to(s, {
         k: 0, duration: 0.24, ease: 'power2.in',
         onUpdate: () => { if (this.plan.fits) this.items.forEach((item, i) => { this.#place(i, 0.1 + s.k * 0.9, 0.3 + s.k * 0.7); item.style.opacity = String(Math.min(1, s.k * 1.6)); }); },
-        onComplete: () => { end(); done(); },
-      });
+      }, 0);
     });
   }
   #closed() {
+    this.tl?.kill();                                              // Esc repetido: o navegador fecha a janela no meio da animação
+    this.gone?.();
+    this.gone = null;
     this.closing = false;
-    this.motion.gsap?.set([this.orbit, this.track, this.say, this.acts, this.map, ...this.labels, ...this.cats, ...this.items], { clearProps: 'opacity' });
+    this.motion.gsap?.set([this.orbit, this.track, this.say, this.acts, this.map, ...this.labels, ...this.arcs, ...this.cats, ...this.items], { clearProps: 'opacity,strokeDashoffset' });
     if (!this.plan?.fits) this.map.removeAttribute('style');
     this.items.forEach((i) => i.classList.remove('is-picked'));
     this.engine.clear('manual');
@@ -186,6 +194,7 @@ export class RadialMenu {
     this.name.textContent = name;
     this.hint.textContent = hint;
     this.say.classList.toggle('is-voice', voice);
+    this.orbit.classList.toggle('is-quiet', voice);
   }
   #clear() {
     clearTimeout(this.dwell);

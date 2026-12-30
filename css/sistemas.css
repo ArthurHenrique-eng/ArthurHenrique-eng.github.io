@@ -83,8 +83,11 @@
 .island__id:has(.island__where:not(:empty)) .island__where {
   margin-top: 20px;
 }
-.island__id:has(.island__where:not(:empty)) {
-  min-width: 9.5rem;
+/* No celular a cápsula tem a largura da tela, e a coluna do nome fica com o que sobra dos botões. */
+@media (min-width: 761px) {
+  .island__id:has(.island__where:not(:empty)) {
+    min-width: 9.5rem;
+  }
 }
 .island__links {
   display: flex;
@@ -371,6 +374,7 @@
 }
 .toggle i {
   display: flex;
+  flex: none;
   width: 46px;
   height: 32px;
   padding: 4px;
@@ -471,6 +475,7 @@
   }
   .island__where {
     max-width: 100%;
+    padding-right: 0;
   }
   .island__panel {
     width: 100%;
@@ -498,6 +503,9 @@
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+  .toggle {
+    padding-right: 4px;
+  }
   .swatches label {
     flex-direction: column;
     justify-content: center;
@@ -517,6 +525,22 @@
   }
   .sound input:disabled {
     display: none;
+  }
+}
+/* Tela muito estreita: a margem do painel cede para “Vermelho” e “Animações” caberem nos botões. */
+@media (max-width: 359px) {
+  .island__panel {
+    padding-inline: 12px;
+  }
+  .panel__set {
+    column-gap: 4px;
+  }
+  .swatches__row {
+    gap: 4px;
+  }
+  .toggle {
+    gap: 6px;
+    font-size: var(--t-rotulo);
   }
 }
 /* Sem JavaScript, a cápsula é uma barra de links comum. */
@@ -696,6 +720,10 @@ dialog::backdrop {
 .radial__curve.is-near {
   fill: var(--text);
 }
+/* O balão da fala é mais alto que a dica e cobriria o nome de baixo pela metade. */
+.radial__orbit.is-quiet .radial__curve.is-low {
+  visibility: hidden;
+}
 [data-area="arthur"] {
   --area: var(--area-arthur);
 }
@@ -732,7 +760,7 @@ dialog::backdrop {
   position: absolute;
   z-index: 2;
   left: 50%;
-  top: calc(50% + var(--below, 150px) + 14px);
+  top: calc(50% + var(--below, 150px) + var(--gap, 14px));
   display: grid;
   gap: 2px;
   justify-items: center;
@@ -772,11 +800,17 @@ dialog::backdrop {
 .radial__say.is-voice strong:empty {
   display: none;
 }
+@media (max-height: 700px) {
+  .radial[data-layout="anel"] .radial__say.is-voice {
+    gap: 0;
+    padding: 6px 12px;
+  }
+}
 .radial__acts {
   position: absolute;
   z-index: 2;
   left: 50%;
-  bottom: calc(50% + var(--below, 150px) + 14px);
+  bottom: calc(50% + var(--below, 150px) + var(--gap, 14px));
   transform: translateX(-50%);
 }
 .radial__map {

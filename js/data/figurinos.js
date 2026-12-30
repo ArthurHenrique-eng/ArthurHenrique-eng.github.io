@@ -46,7 +46,7 @@ export const outfit = (id) => OUTFITS.find((one) => one.id === id) ?? null;
 
 /** Figurinos de surpresa: não estão no provador, só para quem insiste em cutucar. */
 export const RARE = {
-  10: { outfit: 'champion', expression: 'feliz', personality: 'social', say: 'Dez cutucadas. Você acaba de me coroar.' },
+  10: { outfit: 'champion', expression: 'feliz', personality: 'social', say: 'Dez cutucadas. Você me coroou.' },
   25: { outfit: 'birthday', expression: 'animado', personality: 'social', say: 'Vinte e cinco! Isso já é uma festa.' },
   50: { outfit: 'gamer', expression: 'concentrado', personality: 'programador', say: 'Cinquenta. Você zerou o Arthx.' },
 };
