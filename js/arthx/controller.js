@@ -12,13 +12,16 @@ const SMALL = 90;
 const DROP = 28;
 /** Encolhido abaixo disso, a letra do balão fica pequena demais para ler. */
 const LEGIBLE = 0.9;
+/** Por quanto tempo uma fala que não coube espera a página parar ou o painel fechar, em segundos. Depois disso, o assunto já passou. */
+const PATIENCE = 6;
 /** Trecho do pulo em que ele dá a volta. No meio dela, de costas, a roupa troca. */
 const TURN = [0.18, 0.82];
 
 export class ArthxController {
-  /** `home` é o botão do Arthx na cápsula; `bar`, a cápsula em si. */
+  /** `home` é o botão do Arthx na cápsula; `bar`, a cápsula em si. A `island` é a cápsula com o painel, quando ele está aberto. */
   constructor({ bus, motion, audio, actorFor, home, bar }) {
     Object.assign(this, { bus, motion, audio, home, bar });
+    this.island = bar?.closest('.island') ?? bar;
     this.img = $('#arthxInicial') ?? el('img', { src: 'assets/arthx/arthx-base.webp', width: 800, height: 800, alt: '' });
     this.img.classList.remove('hero__still');
     this.hit = el('div', { class: 'stage__hit' });
@@ -36,6 +39,8 @@ export class ArthxController {
     this.progress = 0;
     this.tucked = 1;
     this.shift = 0;
+    this.drop = 0;
+    this.spread = { left: 0, right: 0, top: 0 };
     this.speaking = false;
     this.aim = [9, 9];
 
@@ -44,6 +49,7 @@ export class ArthxController {
     addEventListener('pointermove', e => { if (e.pointerType !== 'touch') { this.pointer = [e.clientX, e.clientY]; this.#gaze(); } }, { passive: true });
     addEventListener('scroll', () => { this.#tuck(); this.#gaze(); }, { passive: true });
     addEventListener('resize', () => { this.measure(); this.#tuck(); });
+    if (this.island) new ResizeObserver(() => this.#tuck()).observe(this.island);
     document.addEventListener('visibilitychange', () => this.#power());
     new IntersectionObserver(([e]) => { this.visible = e.isIntersecting; this.#power(); }, { rootMargin: '80px' }).observe(this.stage);
     motion.bus.on('motion:change', () => this.#power());
@@ -99,12 +105,13 @@ export class ArthxController {
       if (!beside) k = clamp((p.top + p.height * BASE - b.bottom - 6) / tall, 0, 1);
       if (k < 0.36) k = 0;                                         // menor que isso ele vira um ponto solto: entra de vez na cápsula
     }
-    if (this.speaking && this.#short() > 0) this.hush();             // a página rolou com o balão aberto: a fala não passa por baixo
+    if (this.speaking && this.#short() > 0) this.#quiet();           // a página rolou, ou o painel abriu, com o balão no ar: a fala não passa por baixo
+    if (this.late) { clearTimeout(this.again); this.again = setTimeout(() => this.#retry(), 120); }
     if (k === this.tucked) return;
     this.tucked = k;
     this.stage.classList.toggle('is-tucked', k === 0);
     this.stage.style.scale = k < 1 ? k.toFixed(3) : '';
-    if (k < LEGIBLE) this.hush();
+    if (k < LEGIBLE) this.#quiet();
   }
 
   /** Roda uma vez no alto do pulo, quando ele está de costas: é ali que a roupa troca. Sem pulo, roda agora. */
@@ -113,6 +120,7 @@ export class ArthxController {
 
   /** Solta o palco do poleiro e o prende à tela, para acompanhar a rolagem. */
   ride(down = true) {
+    this.hush();                                                   // o que ele dizia era da parte de antes
     if (this.motion.calm || this.stage.closest('dialog')) return;
     const r = this.#origin();
     this.#endGlance();
@@ -224,10 +232,25 @@ export class ArthxController {
   #endGlance() { if (this.glancing) { clearTimeout(this.glancing); this.glancing = null; this.actor.release(); } }
 
   // --------------------------------------------------------------- fala
-  /** Fala agora. No ar, guarda a frase para o pouso. Devolve `false` quando não há espaço para o balão. */
+  /**
+   * Fala agora. No ar, guarda a frase para o pouso. Quando não há espaço para o balão, devolve `false` e tenta de
+   * novo por alguns segundos: a página pode estar rolando até ele, ou o painel que está por cima pode fechar.
+   */
   say(text, seconds = 3.4) {
     if (!text) return;
+    this.late = null;
     if (this.flight) { this.waiting = [text, seconds]; return; }
+    if (this.#speak(text, seconds)) return;
+    this.late = { text, seconds, until: performance.now() + PATIENCE * 1000 };
+    return false;
+  }
+  #retry() {
+    const { late } = this;
+    if (!late || this.flight) return;
+    if (performance.now() > late.until) this.late = null;
+    else if (this.#speak(late.text, late.seconds)) { this.late = null; if (late.key) this.said.add(late.key); }
+  }
+  #speak(text, seconds) {
     const b = this.bubble;
     clearTimeout(this.talk);
     b.textContent = text;
@@ -241,23 +264,42 @@ export class ArthxController {
     const r = this.rect(), half = b.offsetWidth / 2, mid = r.left + r.width / 2, edge = document.documentElement.clientWidth - 12;
     this.shift = Math.round(mid - half < 12 ? 12 - (mid - half) : mid + half > edge ? edge - (mid + half) : 0);
     b.style.setProperty('--shift', `${this.shift}px`);
-    // Perto da cápsula a fala desce um pouco, até encostar no que ele tem na cabeça. Se nem assim couber, ele fica quieto.
+    // Perto da cápsula ou do alto da janela a fala desce um pouco, até encostar no que ele tem na cabeça. Se nem assim couber, ele fica quieto.
+    this.drop = 0;
+    this.spread = this.#open();
     const short = this.#short(8);
-    if (short > DROP || this.tucked < LEGIBLE) { this.hush(); return false; }
-    b.style.setProperty('--drop', `${Math.max(0, Math.ceil(short))}px`);
+    if (short > DROP || this.tucked < LEGIBLE) { this.#quiet(); return false; }
+    this.drop = Math.max(0, Math.ceil(short));
+    b.style.setProperty('--drop', `${this.drop}px`);
     b.classList.add('is-on');
     this.speaking = true;
-    this.talk = setTimeout(() => this.hush(), seconds * 1000);
+    this.talk = setTimeout(() => this.#quiet(), seconds * 1000);
+    return true;
   }
-  sayOnce(key, text, seconds) { if (!this.said.has(key) && this.say(text, seconds) !== false) this.said.add(key); }
-  hush() { clearTimeout(this.talk); this.bubble.classList.remove('is-on'); this.speaking = false; }
-  /** Quantos pixels o balão, no lugar de sempre, entra na cápsula (ou na folga pedida embaixo dela). Negativo ou zero: não entra. */
+  sayOnce(key, text, seconds) {
+    if (this.said.has(key)) return;
+    if (this.say(text, seconds) === false) this.late.key = key; else this.said.add(key);
+  }
+  /** Para de falar e esquece a frase que esperava a vez. */
+  hush() { this.late = null; this.#quiet(); }
+  #quiet() { clearTimeout(this.talk); this.bubble.classList.remove('is-on'); this.speaking = false; }
+
+  /** Onde fica o balão aberto, a partir do canto do palco. Cada parte do site o põe em um lado: por isso a caixa é medida, sem a animação de entrada. */
+  #open() {
+    const b = this.bubble, on = b.classList.contains('is-on');
+    b.style.transition = 'none';
+    b.classList.add('is-on');
+    const r = this.rect(), s = b.getBoundingClientRect();
+    b.classList.toggle('is-on', on);
+    b.getBoundingClientRect();                                       // fecha de novo antes de devolver a animação
+    b.style.transition = '';
+    return { left: s.left - r.left, right: s.right - r.left, top: s.top - r.top };
+  }
+  /** Quantos pixels o balão entra no que não pode encobrir, ou na folga pedida ali: a cápsula, com o painel, e o alto da janela. Zero ou menos: não entra. */
   #short(gap = 0) {
-    if (!this.bar || this.stage.closest('dialog')) return 0;
-    const r = this.rect(), b = this.bubble, bar = this.bar.getBoundingClientRect(), mid = r.left + r.width / 2 + this.shift, half = b.offsetWidth / 2;
-    if (mid + half < bar.left || mid - half > bar.right) return 0;
-    const drop = this.speaking ? parseFloat(b.style.getPropertyValue('--drop')) || 0 : 0;
-    return bar.bottom + gap - (r.top + b.offsetTop * (r.height / this.stage.offsetHeight || 1) + drop);
+    const r = this.rect(), s = this.spread, bar = this.stage.closest('dialog') ? null : this.island?.getBoundingClientRect();
+    const under = bar && r.left + s.right > bar.left && r.left + s.left < bar.right;
+    return (under ? bar.bottom : 0) + gap - (r.top + s.top + this.drop);
   }
 
   // ------------------------------------------------------------- atores

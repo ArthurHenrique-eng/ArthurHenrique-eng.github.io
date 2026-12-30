@@ -226,7 +226,16 @@
   }
 }
 
-/* Vazio com a cara dele: sério, olhando para o lado. */
+/* Vazio com a cara dele: sério, olhando para o lado. Nas listas em que ele está sentado em cima, o aviso é a caixa que o segura. */
+.seat > .nothing {
+  margin: 0;
+  padding: clamp(24px, 3vw, 44px);
+  border-radius: var(--r-cartao);
+  background: var(--surface);
+}
+.seat > .nothing .nothing__face {
+  display: none;   /* o de verdade está logo acima */
+}
 .nothing {
   display: flex;
   align-items: center;
@@ -1332,42 +1341,53 @@
 
 /* ------------------------------------------------- montador de briefing */
 .order__grid {
+  --d: clamp(104px, 9vw, 150px);
+  /* Cada passo começa com ele inteiro à vista em cima do cartão, até com chapéu. */
+  --seat: calc(var(--d) * 1.4 + 8px);
   position: relative;
-  margin-top: calc(clamp(104px, 9vw, 150px) * 0.94 + 28px);
+  margin-top: calc(var(--d) * 0.94 + 28px);
 }
 .perch--order {
-  --d: clamp(104px, 9vw, 150px);
+  --d: inherit;
   top: 0;
   right: 4%;
   transform: translateY(-77.5%);
 }
-/* No celular o texto fica logo acima dele: a fala vai para o lado de dentro. */
+/* A fala vai para o lado de dentro: em cima dele ela sairia da janela, e no celular cobriria o texto. */
+.order__grid .stage .say {
+  left: auto;
+  right: 86%;
+  bottom: auto;
+  top: 48%;
+  max-width: min(13.5rem, 100vw - 2 * var(--gutter) - 12.5rem);
+  text-align: left;
+  transform: translate(14px, -50%) scale(0.6);
+  transform-origin: 100% 50%;
+}
+.order__grid .stage .say.is-on {
+  transform: translate(0, -50%);
+}
+.order__grid .stage .say::after {
+  left: 100%;
+  top: calc(50% - 7px);
+  width: 9px;
+  height: 14px;
+  margin: 0 0 0 -1px;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+/* Mais estreito que isto, a cápsula fica por cima dele. */
+@media (max-width: 1199px) {
+  .order__grid {
+    --seat: calc(var(--island-top) + var(--island-h) + var(--d) * 1.4 + 8px);
+  }
+}
 @media (max-width: 900px) {
   .order__grid {
     margin-top: 156px;
   }
-  .order__grid .stage .say {
-    left: auto;
-    right: 86%;
-    bottom: auto;
-    top: 48%;
-    max-width: min(13.5rem, 100vw - 2 * var(--gutter) - 12.5rem);
-    transform: translate(14px, -50%) scale(0.6);
-    transform-origin: 100% 50%;
-  }
-  .order__grid .stage .say.is-on {
-    transform: translate(0, -50%);
-  }
-  .order__grid .stage .say::after {
-    left: 100%;
-    top: calc(50% - 7px);
-    width: 9px;
-    height: 14px;
-    margin: 0 0 0 -1px;
-    clip-path: polygon(0 0, 100% 50%, 0 100%);
-  }
 }
 .order__card {
+  scroll-margin-top: var(--seat);
   display: grid;
   gap: 18px;
   padding: clamp(20px, 2.9vw, 52px);
@@ -1484,6 +1504,9 @@
 .order__fields {
   display: grid;
   gap: 20px;
+}
+.order__fields > .btn {
+  justify-self: start;
 }
 .order__error {
   color: var(--accent-text);
@@ -1692,6 +1715,22 @@
 }
 .ask__form input:focus {
   border-color: var(--accent-text);
+}
+/* Com a conversa começada, as sugestões viram uma linha que corre para o lado: a pergunta, a resposta e o campo cabem na mesma tela. */
+@media (max-width: 900px) {
+  .ask__log:not(:empty) + .ask__chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin: -7px calc(var(--gutter) * -1);   /* a folga de cima e de baixo é do contorno do foco */
+    padding: 7px var(--gutter);
+    scrollbar-width: none;
+  }
+  .ask__log:not(:empty) + .ask__chips::-webkit-scrollbar {
+    display: none;
+  }
+  .ask__log:not(:empty) + .ask__chips > .ask__chip {
+    flex: none;
+  }
 }
 @media (max-width: 480px) {
   .ask__form {

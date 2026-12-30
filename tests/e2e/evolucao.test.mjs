@@ -419,28 +419,55 @@ test('no celular, escolher uma tecnologia leva à ficha, com o Arthx nela, e dá
   await p.context().close();
 });
 
-test('celular: alvos de 44 px e texto de 13 px em todas as páginas e janelas', async () => {
-  const scan = () => {
-    const out = [], shown = n => n.getClientRects().length && getComputedStyle(n).visibility !== 'hidden' && Number(getComputedStyle(n).opacity) > 0, root = document.querySelector('dialog[open]') ?? document;
-    for (const n of root.querySelectorAll('a, button, summary, select, input:not([type=radio]):not([type=checkbox]):not([type=hidden]), textarea, label:has(input[type=radio], input[type=checkbox])')) {
-      if (!shown(n) || n.closest('.sr, .skip') || n.matches('.sr, .skip')) continue;
-      const r = n.getBoundingClientRect(), inline = getComputedStyle(n).display === 'inline';   // link no meio de uma frase é a exceção da WCAG 2.5.8
-      if (!inline && r.height < 43.5) out.push(`alvo ${Math.round(r.width)}x${Math.round(r.height)}: ${(n.textContent.trim() || n.getAttribute('aria-label') || n.id).slice(0, 40)}`);
-    }
-    const walk = document.createTreeWalker(root === document ? document.body : root, NodeFilter.SHOW_TEXT);
-    while (walk.nextNode()) { const t = walk.currentNode, e = t.parentElement; if (!t.data.trim() || !e || e.closest('script, style, .sr, svg, [aria-hidden=true]') || !shown(e)) continue; const s = parseFloat(getComputedStyle(e).fontSize); if (s < 12.99) out.push(`texto ${s}px: ${t.data.trim().slice(0, 40)}`); }
-    return [...new Set(out)];
-  };
-  for (const url of ['index.html', 'projetos.html', 'experiencias.html', 'curriculo.html', '404.html']) {
-    const p = await site.open(url, { ...PHONE, plain: PLAIN.includes(url) }); await p.waitForTimeout(400); assert.deepEqual(await p.evaluate(scan), [], url);
-    if (url === 'index.html') {
-      for (const [name, open] of Object.entries({ painel: () => site.island.open?.(), mapa: () => site.radial.open(), busca: () => site.palette.open(), provador: () => site.dressing.open(), apresentacao: () => site.show.open('human3d'), certificado: () => site.certs.open('impressionador') })) {
-        await p.evaluate(open); await p.waitForTimeout(900); assert.deepEqual(await p.evaluate(scan), [], name);
-        await p.keyboard.press('Escape'); await p.waitForFunction(() => !document.querySelector('dialog[open]')); await p.waitForTimeout(300);
+/** O que está errado no que a pessoa vê: rolagem para o lado, alvo com menos de 44 px, letra com menos de 13 px e texto cortado. Lista vazia é o certo. */
+const scan = () => {
+  const out = [], page = document.documentElement, root = document.querySelector('dialog[open]') ?? document.body;
+  const shown = e => e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && !e.closest('.sr, .skip, .stage, script, style, noscript');
+  if (page.scrollWidth > page.clientWidth) out.push(`a página rola ${page.scrollWidth - page.clientWidth}px para o lado`);
+  for (const e of root.querySelectorAll('a, button, summary, select, input:not([type=radio]):not([type=checkbox]):not([type=hidden]), textarea, label:has(input[type=radio], input[type=checkbox])')) {
+    if (!shown(e) || getComputedStyle(e).display === 'inline') continue;   // link no meio de uma frase é a exceção da WCAG 2.5.8
+    const r = e.getBoundingClientRect(); if (r.height < 43.5) out.push(`alvo ${Math.round(r.width)}x${Math.round(r.height)}: ${(e.textContent.trim() || e.getAttribute('aria-label') || e.id).slice(0, 40)}`);
+  }
+  const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), range = document.createRange();
+  while (walk.nextNode()) {
+    const t = walk.currentNode, e = t.parentElement; if (!t.data.trim() || e.closest('svg, [aria-hidden=true]') || !shown(e)) continue;
+    const size = parseFloat(getComputedStyle(e).fontSize); if (size < 12.99) out.push(`texto ${size}px: ${t.data.trim().slice(0, 40)}`);
+    range.selectNodeContents(t);
+    for (const r of range.getClientRects()) {
+      let cut = Math.max(-r.left, r.right - page.clientWidth);
+      for (let box = e; box && box !== document.body; box = box.parentElement) {
+        const { overflowX, overflowY } = getComputedStyle(box), b = box.getBoundingClientRect(), rolls = /auto|scroll/;
+        if (rolls.test(overflowX)) { cut = 0; break; }                                    // ali a pessoa rola para o lado
+        if (overflowX !== 'visible') cut = Math.max(cut, b.left - r.left, r.right - b.right);
+        if (rolls.test(overflowY)) break;
+        if (overflowY !== 'visible') cut = Math.max(cut, b.top - r.top - 3, r.bottom - b.bottom - 3);   // a caixa da letra é mais alta que a letra
       }
+      if (r.width > 1 && cut > 1.5) out.push(`texto cortado em ${Math.round(cut)}px: ${t.data.trim().slice(0, 50)}`);
     }
+  }
+  return [...new Set(out)];
+};
+const PAGES = ['index.html', 'projetos.html', 'experiencias.html', 'curriculo.html', '404.html'];
+
+test('celular: nada pequeno nem cortado nas páginas e nas janelas', async () => {
+  const p = await site.open('index.html', PHONE), wrong = {};
+  for (const [name, open] of Object.entries({ painel: () => site.island.open?.(), mapa: () => site.radial.open(), busca: () => site.palette.open(), provador: () => site.dressing.open(), apresentacao: () => site.show.open('human3d'), certificado: () => site.certs.open('impressionador') })) {
+    await p.evaluate(open); await p.waitForTimeout(900); const found = await p.evaluate(scan); if (found.length) wrong[name] = found;
+    await p.keyboard.press('Escape'); await p.waitForFunction(() => !document.querySelector('dialog[open]')); await p.waitForTimeout(300);
+  }
+  assert.deepEqual(wrong, {}); await p.context().close();
+});
+
+test('dos sete tamanhos de tela às janelas baixas: nada rola para o lado, nada é cortado ou pequeno, e as quatro chamadas da abertura estão à vista', async () => {
+  const wrong = {};
+  for (const [width, height] of [[390, 844], [768, 1024], [1280, 800], [1366, 768], [1440, 900], [1920, 1080], [2560, 1440], ...LOW]) for (const url of PAGES) {
+    const p = await site.open(url, { viewport: { width, height }, ...small(width), plain: PLAIN.includes(url) }); await p.waitForTimeout(400);
+    const found = await p.evaluate(scan);
+    if (url === 'index.html') found.push(...await p.evaluate(() => { const calls = [...document.querySelectorAll('.hero :is(a, button)')].filter(e => e.checkVisibility() && !e.closest('.stage')); return [...calls.filter(e => e.getBoundingClientRect().bottom > innerHeight).map(e => `fora da primeira tela: ${e.textContent.trim()}`), ...(calls.length < 4 ? [`só ${calls.length} chamadas`] : [])]; }));
+    if (found.length) wrong[`${url} em ${width}x${height}`] = found;
     await p.context().close();
   }
+  assert.deepEqual(wrong, {});
 });
 
 test('página não encontrada: funciona de um endereço fundo e devolve a pessoa ao site', async () => {
@@ -450,38 +477,47 @@ test('página não encontrada: funciona de um endereço fundo e devolve a pessoa
   await p.context().close();
 });
 
-/** O que o balão cobre quando ele diz uma frase: texto, botão, a cápsula ou a borda da tela. Lista vazia é o certo. */
-const covering = (p, line) => p.evaluate(async (line) => {
-  site.arthx.hush(); site.arthx.say(line, 60); await new Promise(r => setTimeout(r, 700));
-  const a = document.querySelector('.stage .say').getBoundingClientRect(), hits = [];
+/** O que o balão cobre: texto, botão, a cápsula (com o painel, quando está aberto) ou o fim da janela. Lista vazia é o certo.
+ *  Sem `line`, vale a fala que já está no ar. `within` é a janela em que ele está, quando não é a página. */
+const covering = (p, line = null, { within = 'body', wait = 700 } = {}) => p.evaluate(async ([line, within, wait]) => {
+  if (line) { site.arthx.hush(); site.arthx.say(line, 60); }
+  await new Promise(r => setTimeout(r, wait));
+  const from = document.querySelector(within), dialog = from.closest('dialog'), bubble = document.querySelector('.stage .say'), a = bubble.getBoundingClientRect(), hits = [];
+  if (!bubble.classList.contains('is-on')) return ['a fala não apareceu'];
   const cross = (b) => { const l = Math.max(a.left, b.left), r = Math.min(a.right, b.right), t = Math.max(a.top, b.top), m = Math.min(a.bottom, b.bottom); return r - l > 2 && m - t > 2 && [(l + r) / 2, (t + m) / 2]; };
   // Só conta o que está à vista: no baralho, o cartão da frente esconde o texto dos de trás.
   const seen = (e, b) => { const at = cross(b); if (!at) return false; const top = document.elementsFromPoint(...at).find(n => !n.closest('.stage')); return top && (e.contains(top) || (top.contains(e) && getComputedStyle(e).pointerEvents === 'none')); };
-  const skip = (e) => e.closest('.stage, dialog, script, style, .sr, [aria-hidden="true"]:not(.hero__word *)') || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true });
-  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const skip = (e) => e.closest('.stage, script, style, .sr, [aria-hidden="true"]:not(.hero__word *)') || e.closest('dialog') !== dialog || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+  const walk = document.createTreeWalker(from, NodeFilter.SHOW_TEXT);
   while (walk.nextNode()) { const n = walk.currentNode, e = n.parentElement; if (!n.data.trim() || skip(e)) continue; const r = document.createRange(); r.selectNodeContents(n); if ([...r.getClientRects()].some(b => seen(e, b))) hits.push(n.data.trim().slice(0, 50)); }
-  for (const e of document.querySelectorAll('a, button, input, select, textarea')) if (!skip(e) && seen(e, e.getBoundingClientRect())) hits.push(e.textContent.trim().slice(0, 50) || e.id);
-  if (cross(document.querySelector('.island__bar').getBoundingClientRect())) hits.push('a cápsula');
+  for (const e of from.querySelectorAll('a, button, input, select, textarea')) if (!skip(e) && seen(e, e.getBoundingClientRect())) hits.push(e.textContent.trim().slice(0, 50) || e.getAttribute('aria-label') || e.id);
+  if (!dialog && cross(document.querySelector('.island').getBoundingClientRect())) hits.push('a cápsula');
   if (a.left < 0 || a.right > innerWidth + 0.5) hits.push('a borda da tela');
+  if (a.top < 0) hits.push(`o alto da janela, por ${Math.ceil(-a.top)} px`);
+  if (a.bottom > innerHeight) hits.push('o pé da janela');
   return hits;
-}, line);
+}, [line, within, wait]);
+/** Janelas de verdade: a do notebook perde uns 135 px para as barras do navegador, e a do celular, uns 180. */
+const LOW = [[1292, 673], [1366, 633], [390, 664]];
+const small = (width) => ({ hasTouch: width < 900, isMobile: width < 900 });
 
 test('a fala dele nunca cobre texto, botão ou a cápsula, no celular e no notebook', async () => {
-  for (const [width, height] of [[390, 844], [1366, 768]]) {
-    const p = await site.open('index.html', { viewport: { width, height }, hasTouch: width < 900, isMobile: width < 900 });
+  for (const [width, height] of [[390, 844], [1366, 768], [1292, 673], [390, 664]]) {
+    const p = await site.open('index.html', { viewport: { width, height }, ...small(width) }), bad = [];
     for (const id of Object.keys(SECTIONS).filter(id => !['inicio', 'todos-projetos', 'todas-experiencias'].includes(id))) {
       await p.evaluate((id) => site.nav.go(id, { focus: false }), id);
       await p.waitForFunction((id) => site.arthx.host === id && !site.arthx.flight, id);
       for (const line of new Set([null, 'recrutador', 'projeto'].map(path => lineFor(id, path)))) {
-        assert.deepEqual(await covering(p, line), [], `${width}: ${id}, "${line}"`);
+        const hits = await covering(p, line); if (hits.length) bad.push(`${id}, "${line}": ${hits.join(' | ')}`);
       }
     }
+    assert.deepEqual(bad, [], `${width}x${height}`);
     await p.context().close();
   }
 });
 
 test('na abertura a fala cabe entre a cápsula e o nome, e escolher um caminho não mexe no nome', async () => {
-  for (const [width, height] of [[1292, 723], [1366, 768], [1440, 900], [1280, 640], [1024, 768], [390, 844], [768, 1024], [360, 740], [844, 390]]) {
+  for (const [width, height] of [...LOW, [1292, 723], [1366, 768], [1440, 900], [1280, 640], [1024, 768], [390, 844], [768, 1024], [360, 740], [844, 390]]) {
     const p = await site.open('index.html', { viewport: { width, height }, hasTouch: width < 900, isMobile: width < 900 });
     const name = () => p.evaluate(() => Math.round(document.querySelector('.hero__name').getBoundingClientRect().top)), still = await name();
     for (const [path, lines] of [[null, [...NAME, ...Object.values(ACCENT), PATH_OFF]], ['recrutador', [PATH.recrutador]], ['projeto', [PATH.projeto]]]) {
@@ -504,6 +540,130 @@ test('perto da cápsula a fala desce um pouco; se nem assim couber, ele fica qui
   await roll(70); await p.evaluate((l) => site.arthx.say(l, 60), line); assert.equal(await on(), false, 'a 70 px ela não cabe');
   await roll(0); assert.deepEqual(await covering(p, line), []); assert.ok(await on());
   await p.context().close();
+});
+
+test('a resposta à cor espera fechar o painel que está por cima dele; longe do painel, sai na hora', async () => {
+  const p = await site.open(), said = () => p.evaluate(() => { const b = document.querySelector('.stage .say'); return b.classList.contains('is-on') ? b.textContent : ''; });
+  const open = async () => { await p.click('#ilhaMenu'); await p.waitForFunction(() => !document.querySelector('.is-morphing')); };
+  const pick = async (id) => { await p.click(`.swatches label:has(input[value=${id}])`); await p.waitForTimeout(250); };
+  await open();
+  for (const id of ['amarelo', 'branco']) { await pick(id); assert.equal(await said(), '', `${id}: embaixo do painel ninguém lê`); }
+  await p.keyboard.press('Escape');
+  await p.waitForFunction((t) => { const b = document.querySelector('.stage .say'); return b.classList.contains('is-on') && b.textContent === t; }, ACCENT.branco);
+  assert.deepEqual(await covering(p), []);
+  // Quem vai para outra parte não leva junto a resposta atrasada.
+  await open(); await pick('coral'); await p.click('#ilhaPainel [data-go=contato]'); await settled(p); await p.waitForTimeout(400);
+  assert.notEqual(await said(), ACCENT.coral);
+  await open(); await pick('vermelho'); assert.equal(await said(), ACCENT.vermelho, 'no contato ele está fora do painel'); assert.deepEqual(await covering(p), []);
+  // O painel que abre por cima de uma fala faz ele parar de falar.
+  await p.keyboard.press('Escape'); await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await settled(p);
+  await p.evaluate((t) => site.arthx.say(t, 60), NAME[0]); assert.equal(await said(), NAME[0]);
+  await open(); assert.equal(await said(), '');
+  await p.context().close();
+});
+
+test('na apresentação a fala de cada capítulo aparece inteira, em janela baixa e no celular', async () => {
+  for (const [width, height] of [...LOW, [1280, 640], [1440, 900], [1920, 1080], [390, 844], [844, 390]]) {
+    const p = await site.open('projetos.html', { viewport: { width, height }, ...small(width), reducedMotion: 'reduce' }), bad = [];
+    await p.evaluate((id) => site.show.open(id), PROJECTS[0].id);
+    for (const one of PROJECTS) {
+      for (let i = 0; i < await p.locator('.show__step').count(); i++) {
+        await p.evaluate((i) => site.show.go(i), i);
+        const hits = await covering(p, null, { within: '#apresentacao', wait: 60 }); if (hits.length) bad.push(`${one.id}, capítulo ${i + 1}: ${hits.join(' | ')}`);
+      }
+      await p.evaluate(() => site.show.step(1));
+    }
+    assert.deepEqual(bad, [], `${width}x${height}`);
+    await p.context().close();
+  }
+});
+
+test('no provador a fala de cada roupa aparece inteira, em janela baixa e no celular', async () => {
+  for (const [width, height] of [...LOW, [1440, 900], [390, 844], [844, 390]]) {
+    const p = await site.open('index.html', { viewport: { width, height }, ...small(width), reducedMotion: 'reduce' }), bad = [];
+    await p.evaluate(() => site.perform({ act: 'provador' })); await p.waitForSelector('#provador[open]');
+    for (const o of OUTFITS) {
+      await p.evaluate((id) => site.dressing.wear(id), o.id);
+      const hits = await covering(p, null, { within: '#provador', wait: 60 }); if (hits.length) bad.push(`${o.id}: ${hits.join(' | ')}`);
+    }
+    assert.deepEqual(bad, [], `${width}x${height}`);
+    await p.context().close();
+  }
+});
+
+test('no briefing ele está à vista em cada passo, com a fala inteira, também em janela baixa', async () => {
+  for (const [width, height] of [...LOW, [390, 844], [1440, 900]]) {
+    const p = await site.open('index.html', { viewport: { width, height }, ...small(width) }), card = p.locator('#montador'), next = card.locator('.acts .btn--main').last();
+    const type = (e, text) => e.evaluate((e, text) => { e.value = text; e.dispatchEvent(new Event('input', { bubbles: true })); }, text);
+    const steps = [
+      () => card.locator('.types input').nth(2).evaluate((e) => e.click()),
+      () => type(card.locator('textarea').first(), 'Organizar os pedidos da loja'),
+      () => card.locator('.order__fields input[type=checkbox]').first().evaluate((e) => e.click()),
+      () => {},
+      async () => { const fields = card.locator('.order__fields input:not([type=radio])'); await type(fields.nth(0), 'Ana Teste'); await type(fields.nth(1), '31 99999-0000'); },
+    ];
+    await p.evaluate(() => site.nav.go('briefing')); await settled(p); await p.waitForFunction(() => site.arthx.host === 'briefing' && !site.arthx.flight);
+    for (const [i, fill] of steps.entries()) {
+      await fill(); await next.scrollIntoViewIfNeeded(); await next.click();        // o botão fica no pé do cartão: em janela baixa, chegar nele esconde o Arthx
+      await settled(p); const where = `${width}x${height}, depois do passo ${i + 1}`;
+      const at = await p.evaluate(() => { const box = (q) => { const r = document.querySelector(q).getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right }; }; return { body: box('.stage__hit'), bar: box('.island__bar'), title: box('#montador h3'), line: document.querySelector('.stage .say').textContent, view: innerHeight }; });
+      const under = at.body.right > at.bar.left && at.body.left < at.bar.right ? at.bar.bottom : 0;
+      assert.ok(at.body.top >= under - 1 && at.body.bottom - at.body.top > 90, `${where}: ele aparece inteiro (${JSON.stringify(at)})`);
+      assert.ok(at.title.top > at.bar.bottom && at.title.bottom < at.view, `${where}: e o título do passo também`);
+      assert.deepEqual(await covering(p, at.line), [], `${where}: "${at.line}"`);
+    }
+    assert.equal(await p.evaluate(() => site.wardrobe.current), 'champion', 'a comemoração é vista');
+    const again = card.locator('button', { hasText: 'Começar outro briefing' }), wide = await again.evaluate((e) => e.offsetWidth / e.parentElement.offsetWidth);
+    assert.ok(width < 900 || wide < 0.5, `o botão tem o tamanho do texto (${wide.toFixed(2)} da largura)`);
+    await p.context().close();
+  }
+});
+
+test('assistente: a cada resposta, a pergunta e o campo continuam na tela', async () => {
+  for (const [width, height] of [...LOW, [390, 844], [1440, 900]]) {
+    const p = await site.open('index.html', { viewport: { width, height }, ...small(width) });
+    await p.evaluate(() => site.nav.go('duvidas')); await settled(p);
+    for (const [i, question] of ['Quais projetos estão no ar?', 'Ele sabe Python?', 'Qual é a capital da França?', 'Como falar com o Arthur?'].entries()) {
+      await p.fill('#perguntaCampo', question); await p.press('#perguntaCampo', 'Enter'); await settled(p);
+      const at = await p.evaluate(() => { const r = (q) => document.querySelector(q).getBoundingClientRect(); return { turn: r('.ask__turn:last-child').top, field: r('.ask__form').bottom, bar: r('.island__bar').bottom, view: innerHeight }; });
+      assert.ok(at.field <= at.view, `${width}x${height}, pergunta ${i + 1}: o campo passou do pé da janela em ${Math.round(at.field - at.view)} px`);
+      assert.ok(at.turn >= at.bar, `${width}x${height}, pergunta ${i + 1}: a pergunta ficou sob a cápsula`);
+    }
+    await p.context().close();
+  }
+});
+
+test('rolar por conta própria na visita troca a roupa junto, e a visita segue de onde estava', async () => {
+  const p = await site.open(), there = (id) => p.waitForFunction((id) => site.arthx.host === id && !site.arthx.flight, id), stop = () => p.evaluate(() => site.tour.plan.stop.id);
+  await p.evaluate(() => site.tour.start()); await settled(p);
+  while (await stop() !== 'churrasplan') { await p.click('.tour .btn--main'); await settled(p); }
+  await there('churrasplan'); assert.equal(await p.evaluate(() => site.wardrobe.current), CONTEXTS.churrasplan.outfit);
+  await jump(p, 'enemtri'); await there('enemtri');
+  await p.waitForFunction((o) => site.wardrobe.current === o, CONTEXTS.enemtri.outfit, { timeout: 4000 });
+  assert.ok(await p.locator('.tour').isVisible()); assert.equal(await stop(), 'churrasplan', 'a rolagem não mexe no roteiro');
+  await p.click('.tour .btn--main'); await settled(p); await p.click('.tour .btn--main'); await settled(p);
+  assert.equal(await stop(), 'talentix'); await there('talentix'); assert.equal(await p.evaluate(() => site.wardrobe.current), CONTEXTS.talentix.outfit);
+  await p.context().close();
+});
+
+test('voltar ao topo com um caminho escolhido não passa pela roupa de sempre', async () => {
+  const p = await site.open(); await p.click('[data-choose=recrutador]'); await p.waitForFunction((o) => site.wardrobe.current === o, PATHS.recrutador.outfit);
+  await p.evaluate(() => site.nav.go('contato')); await settled(p);
+  await p.evaluate(() => { window.worn = new Set(); site.bus.on('personality:change', ({ state }) => window.worn.add(state.outfit)); site.nav.go('inicio'); });
+  await settled(p); await p.waitForFunction(() => site.arthx.host === 'inicio' && !site.arthx.flight);
+  assert.deepEqual(await p.evaluate(() => [...window.worn]), [PATHS.recrutador.outfit]);
+  await p.context().close();
+});
+
+test('projetos sem resultado: ele fica sentado no aviso, e não no ar', async () => {
+  for (const [width, height] of [...LOW, [1440, 900]]) {
+    const p = await site.open('projetos.html', { viewport: { width, height }, ...small(width) });
+    await p.fill('#filtro input[type=search]', 'zzz'); await p.waitForSelector('#vazio:not([hidden])'); await p.waitForFunction(() => site.arthx.host === 'todos-projetos' && !site.arthx.flight); await settled(p);
+    const at = await p.evaluate(() => { const box = (q) => { const r = document.querySelector(q).getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right }; }; return { body: box('.stage__hit'), card: box('#vazio'), paint: getComputedStyle(document.querySelector('#vazio')).backgroundColor }; });
+    assert.notEqual(at.paint, 'rgba(0, 0, 0, 0)', 'o aviso é uma superfície, como os cartões');
+    assert.ok(Math.abs(at.body.bottom - at.card.top) < 9 && at.body.left > at.card.left && at.body.right <= at.card.right + 1, `${width}x${height}: ${JSON.stringify(at)}`);
+    await p.context().close();
+  }
 });
 
 test('o balão tem a largura da frase, também quando ela quebra em duas linhas', async () => {

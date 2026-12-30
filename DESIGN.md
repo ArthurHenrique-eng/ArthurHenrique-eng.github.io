@@ -221,7 +221,8 @@ Só a **Archivo** variável, hospedada no site. O eixo de largura (62 a 125) é 
 - **Projetos principais** formam uma pilha de quatro cartões, com o Talentix entre eles: cada cartão gruda sob a ilha e o próximo cobre o anterior. No celular e em telas baixas, a pilha vira uma lista comum. Todos têm a mesma reserva de espaço para o Arthx, sentado no nome.
 - Em cada cartão, a **demonstração** ocupa o lado da tela e um botão troca por ela a captura do sistema, inteira e com legenda. A troca não muda a altura do cartão.
 - **Poleiro** (`.perch`) é o lugar onde o Arthx pousa. `--d` é o diâmetro do corpo, e o palco mede `--d / 0.486`. A base do corpo fica a 78,7% da altura do palco, então sentar em uma borda é `translateY(-77.5%)`. Ele pousa em algo que existe, e o acessório precisa caber dentro da margem.
-- O balão fala ao lado dele, nunca por cima de texto, de botão ou da cápsula. Um teste mede isso em todas as partes, no computador e no celular. Se a rolagem deixou o Arthx perto da cápsula, o balão desce até 28 px; se nem assim couber, ele fica quieto. A caixa tem a largura da frase.
+- O balão nunca cobre texto, botão, a cápsula ou o painel aberto, e a janela nunca o corta. Perto da cápsula ou do alto da janela ele desce até 28 px; se nem assim couber, o Arthx guarda a frase por 6 segundos e fala quando houver espaço. A caixa tem a largura da frase. Um teste mede isso em todas as partes, na abertura, na apresentação, no provador e no briefing.
+- **Teste em janela, não em tela.** As barras do navegador tiram uns 135 px do notebook e uns 180 px do celular. Além dos sete tamanhos de tela, os testes usam 1366×633, 1292×673 e 390×664.
 - Quebras: 900 px (cartões em uma coluna), 760 px (ilha compacta), 520 px. Celular deitado mantém duas colunas.
 
 ## Elevation & Depth
@@ -252,7 +253,7 @@ Tudo nasce da bola e da cápsula: pílulas nos controles, 28 px na ilha, até 44
 - **Montador de briefing**: cinco passos, prévia que dá para editar e quatro saídas (WhatsApp, e-mail, copiar e baixar). Sem preço automático.
 - **Arthx Assistente**: respostas prontas, tiradas dos dados do site, com link para a prova. A página diz que não é um modelo de linguagem.
 - **Provador**: os oito figurinos com nome e descrição. Ao sair, ele volta à roupa da parte.
-- **Estados vazios, de espera, de erro e de sucesso** usam o Arthx pequeno, uma frase útil e a próxima ação.
+- **Estados vazios, de espera, de erro e de sucesso** usam o Arthx pequeno, uma frase útil e a próxima ação. Na lista em que ele já está sentado, o aviso é a caixa que o segura, sem o desenho pequeno.
 - **Botões**: cor de destaque para a ação principal de cada bloco, cinza para as outras. Com o mouse, eles amassam. Desabilitado perde o preenchimento.
 - **Som**: começa desligado em toda visita, mesmo para quem ligou antes; só o volume fica guardado. Sons curtos, criados no navegador. Se o navegador recusar, uma frase explica.
 

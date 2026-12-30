@@ -1318,27 +1318,6 @@ dialog::backdrop {
     padding-top: 8px;
     background: var(--bg);
   }
-  /* Com chapéu, a fala em cima dele sairia da tela: ela vai para o lado. */
-  .show .stage .say {
-    left: 80%;
-    bottom: auto;
-    top: 48%;
-    max-width: min(13.5rem, 100vw - 12rem);
-    text-align: left;
-    transform: translate(-14px, -50%) scale(0.6);
-    transform-origin: 0 50%;
-  }
-  .show .stage .say.is-on {
-    transform: translate(0, -50%);
-  }
-  .show .stage .say::after {
-    left: -8px;
-    top: calc(50% - 7px);
-    width: 9px;
-    height: 14px;
-    margin: 0;
-    clip-path: polygon(100% 0, 100% 100%, 0 50%);
-  }
   .show__close {
     position: fixed;
     top: max(14px, env(safe-area-inset-top));
@@ -1849,6 +1828,9 @@ kbd {
   left: 50%;
   bottom: calc(var(--d) * 0.28);
   transform: translate(-50%, 21.3%);
+}
+.dress .stage .say {
+  max-width: min(17rem, 100vw - 148px);   /* entre os dois lados do botão de fechar */
 }
 .dress__side {
   display: grid;

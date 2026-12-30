@@ -81,8 +81,9 @@ export class OrderBuilder {
     this.#draw();
     this.title.focus({ preventScroll: true });
     if (!this.motion.calm) this.motion.gsap.fromTo([this.title, this.hint, this.fields], { x: 40 * way, opacity: 0.4 }, { x: 0, opacity: 1, duration: 0.42, ease: 'assenta', clearProps: 'all' });
-    const top = this.box.getBoundingClientRect().top;
-    if (top < 80 || top > innerHeight * 0.6) this.box.scrollIntoView({ block: 'start', behavior: this.motion.calm ? 'auto' : 'smooth' });
+    // Quem apertou "Continuar" está no pé do cartão. O passo novo começa do alto, com o Arthx à vista em cima dele.
+    const top = this.box.getBoundingClientRect().top, seat = parseFloat(getComputedStyle(this.box).scrollMarginTop) || 80;
+    if (top < seat - 40 || top > innerHeight * 0.6) this.box.scrollIntoView({ block: 'start', behavior: this.motion.calm ? 'auto' : 'smooth' });
     if (this.done) this.onDone?.(); else this.onStep?.(this.step, {});
   }
 

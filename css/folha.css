@@ -133,12 +133,13 @@
   color: var(--muted);
   font-size: var(--t-apoio);
 }
-/* No toque, o endereço de cada projeto também vira um alvo de 44 px. */
-@media screen and (pointer: coarse) {
+/* O endereço de cada projeto é um alvo de 44 px, sem abrir espaço entre o nome e o texto. */
+@media screen {
   .sheet h3 a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
+    margin-block: -10px;
   }
 }
 @media (max-width: 760px) {
