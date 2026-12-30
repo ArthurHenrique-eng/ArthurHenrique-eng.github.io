@@ -1,4 +1,4 @@
-/* Base: fonte, cores, tipografia, botões e marca d'água.
+/* Base: fonte, tokens, tipografia, botões, avisos e marca d'água.
    A mola --spring é a mesma do corpo do Arthx (rigidez 190, amortecimento 13). */
 @font-face {
   font-family: "Archivo";
@@ -13,14 +13,27 @@
 
 :root {
   color-scheme: dark;
+
+  /* Neutros, do fundo ao texto. */
   --bg: #000;
+  --trough: #0b0b0c;
+  --well: #0c0c0e;
+  --capsule: #0d0d0f;
   --surface: #161619;
+  --surface-1: #1a1a1e;
   --surface-2: #1f1f23;
   --surface-3: #2a2a30;
   --line: #2d2d33;
+  --rim: #34343b;
+  --seam: #45454f;
   --control: #797983;
-  --text: #f2f2f4;
+  --dim: #92929c;
+  --faint: #9a9aa4;
   --muted: #b0b0b8;
+  --soft: #d5d5db;
+  --text: #f2f2f4;
+  --ink: #000;
+  --paper: #fbfcfe;
 
   /* Cor de destaque, escolhida pela pessoa. Só estas quatro linhas mudam por cor:
      accent        preenchimento de botão e de item escolhido
@@ -32,18 +45,60 @@
   --accent-text: #ff5a60;
   --accent-hover: #c70f19;
   /* Derivadas: fundo tingido, contorno e anel de foco. */
-  --accent-soft: color-mix(in srgb, var(--accent) 17%, #161619);
-  --accent-line: color-mix(in srgb, var(--accent) 62%, #2d2d33);
+  --accent-soft: color-mix(in srgb, var(--accent) 17%, var(--surface));
+  --accent-line: color-mix(in srgb, var(--accent) 62%, var(--line));
   --focus: var(--accent-text);
 
-  /* Voz do Arthx: o amarelo da identidade. Só no balão de fala e na visita guiada.
+  /* Voz do Arthx: o amarelo da identidade. Só no balão de fala e no sinal de fala da visita.
      Não marca estado nenhum e não muda com a cor de destaque. */
   --voice: #ffc83d;
 
+  /* As quatro bolinhas do seletor de cor: não mudam nunca. */
+  --swatch-vermelho: #e1141f;
+  --swatch-coral: #ff8a65;
+  --swatch-amarelo: #ffc83d;
+  --swatch-branco: #f2f2f4;
+
+  /* Áreas do site. Aparecem só nos arcos do mapa do Arthx, sempre quatro cores diferentes. */
+  --area-arthur: var(--accent);
+  --area-projetos: var(--text);
+  --area-percurso: #8f8f99;
+  --area-canais: var(--voice);
+
+  /* Raios, do menor ao maior. */
+  --r-linha: 12px;
+  --r-campo: 16px;
+  --r-fala: 20px;
+  --r-tela: clamp(14px, 1.6vw, 24px);
+  --r-ilha: 28px;
+  --r-cartao: clamp(28px, 2.6vw, 44px);
+  --r-janela: clamp(28px, 3.4vw, 52px);
+  --r-pilula: 999px;
+  --r-bola: 50%;
+
+  /* Camadas, de trás para a frente. No voo, o Arthx passa na frente da cápsula. */
+  --z-fundo: -1;
+  --z-apoio: 3;
+  --z-fala: 4;
+  --z-visita: 58;
+  --z-ilha: 60;
+  --z-voo: 70;
+  --z-pular: 90;
+  --z-aviso: 95;
+
+  /* A única sombra do site: a cápsula flutua. */
+  --shadow-island: 0 0 0 1px var(--rim), 0 10px 24px -14px rgb(0 0 0 / 0.9);
+
+  /* Movimento: uma mola para o que reage, um assento para o que chega. */
   --spring: linear(0, 0.068, 0.234, 0.446, 0.664, 0.857, 1.008, 1.112, 1.169, 1.186, 1.175, 1.144, 1.105, 1.064, 1.028, 1, 0.98, 0.969, 0.965, 0.967, 0.973, 0.98, 0.988, 0.994, 1, 1.004, 1.006, 1.006, 1);
   --settle: linear(0, 0.077, 0.243, 0.432, 0.605, 0.748, 0.854, 0.929, 0.976, 1.003, 1.016, 1.021, 1.02, 1.017, 1.013, 1.009, 1.006, 1.004, 1.002, 1.001, 1, 1, 1);
   --out: cubic-bezier(0.2, 0.9, 0.2, 1);
+  --d-toque: 0.08s;
+  --d-cor: 0.2s;
+  --d-assenta: 0.5s;
+  --d-mola: 0.6s;
 
+  /* Texto. */
   --t-nota: 0.8125rem;
   --t-rotulo: 0.875rem;
   --t-apoio: 0.9375rem;
@@ -57,6 +112,7 @@
   --t-projeto: clamp(2rem, 3.5vw, 4.125rem);
   --t-titulo: clamp(min(2.625rem, 11.8vw), 4.7vw, 5.5rem);
 
+  /* Medidas da página. Em notebook o conteúdo ocupa de 83 a 91% da tela; em monitor grande, 66%. */
   --gutter: clamp(20px, 4.4vw, 72px);
   --wide: clamp(1200px, 66vw, 1520px);
   --island-top: max(12px, env(safe-area-inset-top));
@@ -76,12 +132,14 @@
   --accent-ink: #000;
   --accent-text: #ffc83d;
   --accent-hover: #ffd66e;
+  --area-canais: var(--swatch-vermelho);
 }
 :root[data-accent="branco"] {
   --accent: #f2f2f4;
   --accent-ink: #000;
   --accent-text: #f2f2f4;
   --accent-hover: #fff;
+  --area-projetos: var(--swatch-vermelho);
 }
 @media (min-width: 901px) {
   :root {
@@ -98,7 +156,7 @@
 
 html {
   background: var(--bg);
-  scrollbar-color: var(--accent-line) #0b0b0c;
+  scrollbar-color: var(--accent-line) var(--trough);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
@@ -127,13 +185,23 @@ ul,
 ol,
 dl,
 dd,
-figure {
+figure,
+blockquote {
   margin: 0;
   padding: 0;
 }
 ul,
 ol {
   list-style: none;
+}
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+legend {
+  padding: 0;
 }
 img {
   display: block;
@@ -142,7 +210,8 @@ img {
 }
 button,
 input,
-textarea {
+textarea,
+select {
   font: inherit;
   color: inherit;
 }
@@ -178,11 +247,6 @@ main:focus,
   clip-path: inset(50%);
   white-space: nowrap;
 }
-.sprite {
-  position: absolute;
-  width: 0;
-  height: 0;
-}
 .ic {
   width: 1.15em;
   height: 1.15em;
@@ -195,13 +259,13 @@ main:focus,
 }
 .skip {
   position: fixed;
-  z-index: 90;
+  z-index: var(--z-pular);
   top: 8px;
   left: 8px;
   padding: 12px 18px;
-  border-radius: 999px;
+  border-radius: var(--r-pilula);
   background: var(--text);
-  color: #000;
+  color: var(--ink);
   font-weight: 650;
   text-decoration: none;
   transform: translateY(-200%);
@@ -209,15 +273,64 @@ main:focus,
 .skip:focus {
   transform: none;
 }
+/* O que só faz sentido com JavaScript, com teclado ou em tela pequena. */
+html:not(.js) .needs-js {
+  display: none;
+}
+@media (hover: none) and (pointer: coarse) {
+  .only-keys {
+    display: none !important;
+  }
+}
+@media (min-width: 761px) {
+  .only-small {
+    display: none !important;
+  }
+}
 
-/* Marca d'água: o mesmo desenho, repetido atrás de todas as páginas. */
+/* Marca d'água: o mesmo desenho, repetido atrás de todas as páginas. Perto do mouse, ele acende. */
 .watermark {
   position: fixed;
-  z-index: -1;
+  z-index: var(--z-fundo);
   inset: -160px 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.watermark::before {
+  content: "";
+  position: absolute;
+  inset: 0;
   background: url("../assets/brand/marca-dagua.svg") 50% 0 / 460px 460px;
   opacity: 0.05;
-  pointer-events: none;
+}
+.watermark__glow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 420px;
+  height: 420px;
+  border-radius: var(--r-bola);
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.5s;
+  -webkit-mask: radial-gradient(closest-side, #000, transparent);
+  mask: radial-gradient(closest-side, #000, transparent);
+}
+.watermark__glow.is-on {
+  opacity: 0.55;
+}
+.watermark__glow i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100vw;
+  height: calc(100vh + 320px);
+  background: var(--accent-text);
+  -webkit-mask: url("../assets/brand/marca-dagua.svg") 50% 0 / 460px 460px;
+  mask: url("../assets/brand/marca-dagua.svg") 50% 0 / 460px 460px;
+}
+:root[data-motion="calmo"] .watermark__glow {
+  display: none;
 }
 
 /* Tipografia */
@@ -235,11 +348,11 @@ main:focus,
   line-height: 1;
 }
 
-/* Botões */
-.btn .ic {
-  transition: transform 0.6s var(--spring);
-}
+/* Botões. Quem estica e amassa é o fundo; o texto fica parado e legível. */
 .btn {
+  --btn: transparent;
+  position: relative;
+  z-index: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -247,24 +360,41 @@ main:focus,
   min-height: 48px;
   padding: 0.6em 1.35em;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--r-pilula);
+  background: none;
   font-weight: 650;
   font-size: var(--t-controle);
   line-height: 1.2;
   text-decoration: none;
   text-align: center;
+  transition: color var(--d-cor);
+}
+.btn::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--btn);
   transition:
-    transform 0.6s var(--spring),
-    background-color 0.2s,
-    box-shadow 0.2s;
+    transform var(--d-mola) var(--spring),
+    background-color var(--d-cor),
+    box-shadow var(--d-cor);
+}
+.btn .ic {
+  transition: transform var(--d-mola) var(--spring);
 }
 .btn--main {
-  background: var(--accent);
+  --btn: var(--accent);
   color: var(--accent-ink);
 }
 .btn--quiet {
-  background: var(--surface-3);
+  --btn: var(--surface-3);
   color: var(--text);
+}
+.btn:not(.btn--main, .btn--quiet) {
+  --btn: var(--text);
+  color: var(--ink);
 }
 .btn--small {
   min-height: 44px;
@@ -272,46 +402,109 @@ main:focus,
   font-size: var(--t-apoio);
 }
 @media (hover: hover) {
-  .btn:hover {
-    transform: scale(1.045, 0.97);
+  .btn:not(:disabled):hover::before {
+    transform: scale(1.05, 0.93);
   }
-  .btn--main:hover {
-    background: var(--accent-hover);
+  .btn--main:not(:disabled):hover {
+    --btn: var(--accent-hover);
   }
-  .btn:hover .ic {
-    transform: translate(2px, -2px);
+  .btn--quiet:not(:disabled):hover {
+    --btn: var(--accent-soft);
   }
-  .btn--quiet:hover {
-    background: var(--accent-soft);
+  .btn--quiet:not(:disabled):hover::before {
     box-shadow: inset 0 0 0 1.5px var(--accent-line);
   }
+  .btn:not(:disabled):hover .ic {
+    transform: translate(2px, -2px);
+  }
 }
-.btn:active {
-  transform: scale(0.96, 1.05);
-  transition-duration: 0.08s;
+.btn:not(:disabled):active::before {
+  transform: scale(0.94, 1.08);
+  transition-duration: var(--d-toque);
+}
+/* Desligado de verdade: sem fundo, só o contorno, e o cursor avisa. */
+.btn:disabled {
+  --btn: transparent;
+  color: var(--dim);
+  cursor: not-allowed;
+}
+.btn:disabled::before {
+  box-shadow: inset 0 0 0 1.5px var(--rim);
+}
+.btn.is-ok .ic {
+  color: inherit;
 }
 .acts {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
 }
+.round {
+  position: relative;
+  z-index: 0;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-bola);
+  background: none;
+  font-size: var(--t-destaque);
+  transition: color var(--d-cor);
+}
+.round::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--surface-3);
+  transition:
+    transform var(--d-mola) var(--spring),
+    background-color var(--d-cor);
+}
+.round--small {
+  width: 44px;
+  height: 44px;
+  font-size: var(--t-controle);
+}
+@media (hover: hover) {
+  .round:hover {
+    color: var(--accent-text);
+  }
+  .round:hover::before {
+    background: var(--accent-soft);
+    transform: scale(1.07);
+  }
+}
+.round:active::before {
+  transform: scale(1.12, 0.86);
+  transition-duration: var(--d-toque);
+}
 
+/* Aviso no pé da tela. O leitor de tela lê a mesma frase. */
 .toast {
   position: fixed;
-  z-index: 95;
+  z-index: var(--z-aviso);
   left: 50%;
-  bottom: max(24px, env(safe-area-inset-bottom));
-  max-width: calc(100vw - 32px);
+  bottom: calc(max(24px, env(safe-area-inset-bottom)) + var(--tour-room, 0px));
+  width: max-content;
+  max-width: min(34rem, 100vw - 32px);
   padding: 12px 20px;
-  border-radius: 999px;
+  border-radius: 24px;
   background: var(--text);
-  color: #000;
+  color: var(--ink);
   font-weight: 650;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
   opacity: 0;
   transform: translate(-50%, 140%);
   transition:
-    transform 0.6s var(--settle),
-    opacity 0.2s;
+    transform var(--d-mola) var(--settle),
+    opacity var(--d-cor);
   pointer-events: none;
 }
 .toast.is-on {
@@ -319,16 +512,35 @@ main:focus,
   transform: translate(-50%, 0);
 }
 
-/* Movimento reduzido: pelo sistema ou pelo ajuste do site. */
+/* Alto contraste do Windows: os fundos somem, então o contorno volta. */
+@media (forced-colors: active) {
+  .btn,
+  .round {
+    outline: 1px solid ButtonText;
+    outline-offset: -1px;
+  }
+}
+
+/* Movimento reduzido. Pelo ajuste do site, e também só pelo CSS quando o JavaScript não roda. */
 :root[data-motion="calmo"] *,
 :root[data-motion="calmo"] *::before,
 :root[data-motion="calmo"] *::after {
   transition-duration: 0.01ms !important;
+  transition-delay: 0s !important;
   animation-duration: 0.01ms !important;
   animation-iteration-count: 1 !important;
   scroll-behavior: auto !important;
 }
 @media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="ligado"]) *,
+  :root:not([data-motion="ligado"]) *::before,
+  :root:not([data-motion="ligado"]) *::after {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) {
@@ -336,6 +548,7 @@ main:focus,
   }
 }
 
+/* De uma página para a outra. */
 ::view-transition-old(root) {
   animation: page-out 0.22s ease-in both;
 }
