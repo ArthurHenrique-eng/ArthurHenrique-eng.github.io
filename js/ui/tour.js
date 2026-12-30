@@ -63,7 +63,6 @@ export class GuidedTour {
     this.back.disabled = at === 0;
     this.next.textContent = isLast ? 'Concluir' : 'Próximo';
     this.#room();
-    this.engine.setContext(stop.id, { priority: 'presentation' });
     this.leading = true;
     try { this.nav.go(stop.id, { focus: false }); } finally { this.leading = false; }
   }

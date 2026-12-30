@@ -16,7 +16,7 @@ export class Assistant {
     this.log = el('div', { class: 'ask__log', role: 'log', 'aria-label': 'Conversa com o Arthx' });
     this.chips = el('div', { class: 'ask__chips', role: 'group', 'aria-label': 'Perguntas sugeridas' });
     this.input = el('input', { id: 'perguntaCampo', type: 'text', maxLength: 160, autocomplete: 'off', enterKeyHint: 'send', placeholder: 'Ex.: ele sabe Python?', 'aria-label': 'Sua pergunta' });
-    const form = el('form', { class: 'ask__form', noValidate: true, on: { submit: (e) => { e.preventDefault(); const q = this.input.value.trim(); if (!q) { this.input.focus(); return; } this.input.value = ''; this.ask(q); } } },
+    const form = this.form = el('form', { class: 'ask__form', noValidate: true, on: { submit: (e) => { e.preventDefault(); const q = this.input.value.trim(); if (!q) { this.input.focus(); return; } this.input.value = ''; this.ask(q); } } },
       this.input, el('button', { class: 'btn btn--main', type: 'submit' }, 'Perguntar'));
     this.box.classList.add('is-live');
     this.box.replaceChildren(
@@ -39,12 +39,18 @@ export class Assistant {
       el('div', { class: 'ask__it' }, el('p', {}, el('span', { class: 'sr' }, 'Arthx: '), said.text), said.links?.length ? el('p', { class: 'ask__go' }, said.links.map((l) => this.#link(l))) : null));
     this.log.append(turn);
     while (this.log.children.length > KEEP) this.log.firstElementChild.remove();
-    this.log.scrollTop = this.log.scrollHeight;
+    if (!focus) this.#follow(turn);                                    // quem chega de outra parte do site já está sendo levado até aqui
     this.audio.play(said.out ? 'fechar' : 'toque');
     if (!this.motion.calm) this.motion.gsap.fromTo(turn.children, { y: 18, scale: 0.96 }, { y: 0, scale: 1, duration: 0.45, ease: 'arthx', stagger: { each: 0.09 }, transformOrigin: '0 100%', clearProps: 'all' });
     if (focus) this.input.focus({ preventScroll: true });
     this.onAnswer?.(said);
     return said;
+  }
+  /** A conversa cresce para baixo: a página anda o bastante para o campo continuar na tela, sem esconder a pergunta. */
+  #follow(turn) {
+    const foot = this.form.getBoundingClientRect().bottom + 24 - innerHeight, head = turn.getBoundingClientRect().top - (parseFloat(getComputedStyle(this.box).scrollMarginTop) || 88);
+    const by = Math.min(foot, head);
+    if (by > 0) scrollBy({ top: by, behavior: this.motion.calm ? 'instant' : 'smooth' });
   }
   #link(l) {
     if (l.url) return el('a', { href: l.url, target: l.url.startsWith('mailto:') ? null : '_blank', rel: 'noopener noreferrer' }, l.label, l.url.startsWith('mailto:') ? null : icon('out'));

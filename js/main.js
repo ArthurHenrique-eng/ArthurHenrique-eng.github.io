@@ -94,6 +94,7 @@ async function follow() {
   if (turn !== trip || !free()) return false;
   arthx.goTo(id);
   engine.setContext(id, { look });
+  if (tour.isOn === true) engine.setContext(id, { look, priority: 'presentation' });   // guiando, ele se veste para onde a pessoa está e não cochila
   return true;
 }
 /** Baixa roupas antes da hora. Quem pediu economia de dados só baixa a que vai usar. */
@@ -117,7 +118,7 @@ bus.on('nav:start', ({ dest, here }) => {
   if (!here) return;
   travelling = true;
   trip++;
-  engine.setContext(dest.context, { priority: 'navigation' });
+  engine.setContext(dest.context, { priority: 'navigation', look: lookFor(dest.context) });
   const target = dest.hash && dest.hash !== 'inicio' ? document.getElementById(dest.hash) : null;
   arthx.ride(!!target && target.getBoundingClientRect().top > 0);
 });

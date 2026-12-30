@@ -59,7 +59,7 @@ test('o mini Arthx fica feliz com o mouse e pisca', async () => {
 // Decisão: são 21 destinos, os 19 de antes e as duas seções novas (IA no meu fluxo e Montar briefing).
 // O anel precisa de uns 1000px de largura para nenhum rótulo encostar na borda: tablet em pé usa o painel.
 const OPTIONS = 21;
-for (const [w, h] of [[320, 568], [390, 844], [430, 932], [844, 390], [768, 1024], [1024, 768], [1280, 800], [1366, 768], [1440, 900], [1920, 1080]]) {
+for (const [w, h] of [[320, 568], [390, 664], [390, 844], [430, 932], [844, 390], [768, 1024], [1024, 768], [1280, 800], [1292, 673], [1366, 633], [1366, 768], [1440, 900], [1920, 1080]]) {
   test(`o menu radial cabe em ${w}x${h}`, async () => {
     const p = await site.open('index.html', { viewport: { width: w, height: h }, hasTouch: w < 1000, isMobile: w < 1000 });
     await p.click('#ilhaArthx'); await p.waitForTimeout(1500);

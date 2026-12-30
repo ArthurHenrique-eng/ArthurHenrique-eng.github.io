@@ -756,8 +756,8 @@ main {
     aspect-ratio: 1100 / 688;
   }
 }
-/* A fala fica ao lado dele, e não por cima: ali fica a borda do cartão ou o fim da parte anterior. */
-:is(.about, .card, .study, .tech, .faq) .stage .say {
+/* A fala fica ao lado dele, e não por cima: ali fica a borda do cartão, o fim da parte anterior ou, na apresentação, o alto da janela. */
+:is(.about, .card, .study, .tech, .faq, .show) .stage .say {
   left: 80%;
   bottom: auto;
   top: 48%;
@@ -766,10 +766,10 @@ main {
   transform: translate(-14px, -50%) scale(0.6);
   transform-origin: 0 50%;
 }
-:is(.about, .card, .study, .tech, .faq) .stage .say.is-on {
+:is(.about, .card, .study, .tech, .faq, .show) .stage .say.is-on {
   transform: translate(0, -50%);
 }
-:is(.about, .card, .study, .tech, .faq) .stage .say::after {
+:is(.about, .card, .study, .tech, .faq, .show) .stage .say::after {
   left: -8px;
   top: calc(50% - 7px);
   width: 9px;
@@ -779,6 +779,9 @@ main {
 }
 :is(.about, .study, .tech, .faq) .stage .say {
   max-width: min(13.5rem, 100vw - 2 * var(--gutter) - 12.5rem);   /* ali ele é maior */
+}
+.show .stage .say {
+  max-width: min(20rem, 100vw - 12rem);   /* a faixa acima da tela do projeto é larga e baixa */
 }
 /* Notebook baixo: aperta as folgas, e o cartão inteiro cabe debaixo da cápsula. */
 @media (min-width: 901px) and (max-height: 820px) {
@@ -1240,6 +1243,9 @@ div.tech__list {
   .perch--tech {
     top: 176px;
     transform: translate(-10%, -77.5%);
+  }
+  .tech[id] {
+    scroll-margin-top: calc(var(--clear) + 56px);   /* cabe o que ele tem na cabeça sob a cápsula */
   }
   .tech .sec__head {
     position: relative;
