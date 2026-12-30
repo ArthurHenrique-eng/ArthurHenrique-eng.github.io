@@ -1313,7 +1313,9 @@
   .prompt__why {
     position: sticky;
     bottom: 0;
-    padding: 16px 0;
+    margin-inline: calc(var(--gutter) * -1);
+    padding: 16px var(--gutter);
+    border-top: 1px solid var(--line);
     background: var(--bg);
   }
   .prompt__why p {

@@ -174,7 +174,6 @@ export class RadialMenu {
     this.#clear();
     this.aimed = i;
     item.classList.add('is-aimed');
-    this.dialog.classList.add('is-aiming');
     for (const n of [...this.groups, ...this.arcs, ...this.cats]) n.classList.toggle('is-near', n.dataset.area === d.area);
     this.#tell(d.label, d.hint);
     this.animation.cancel();
@@ -197,7 +196,6 @@ export class RadialMenu {
   #unaim() {
     if (this.aimed === null) return;
     this.#clear();
-    this.dialog.classList.remove('is-aiming');
     this.#tell(ASK);
     this.arthx.actor.release();
     this.arthx.actor.lean(0);

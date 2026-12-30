@@ -19,12 +19,12 @@ const monthName = (id) => MONTHS[id] ?? id;
 export function initCertificates({ audio, onClose, onFilter }) {
   const title = el('h2', { id: 'certTitulo', tabIndex: -1 }), meta = el('p');
   const img = el('img', { alt: '' });
-  const full = el('a', { class: 'cert-modal__img', target: '_blank', rel: 'noopener', 'aria-label': 'Abrir a imagem em tamanho real, em outra aba', hidden: true }, img, el('span', { class: 'show__hint', 'aria-hidden': 'true' }, icon('zoom')));
+  const full = el('a', { class: 'cert-modal__img', href: CERTIFICATES[0].image, target: '_blank', rel: 'noopener', 'aria-label': 'Abrir a imagem em tamanho real, em outra aba', hidden: true }, img, el('span', { class: 'show__hint', 'aria-hidden': 'true' }, icon('zoom')));
   const slow = el('p', {}, 'Carregando o certificado…');
   const waiting = el('div', { class: 'cert-modal__wait' }, icon('certificado'), slow, el('i', { 'aria-hidden': 'true' }));
   const fail = el('div', { class: 'cert-modal__fail', hidden: true }, icon('alerta'), el('p', {}, 'A imagem não carregou. Pode ser a conexão. Confira a internet e tente de novo.'), el('button', { class: 'btn btn--quiet btn--small', type: 'button', on: { click: () => fetchImage(true) } }, icon('tentar'), 'Tentar de novo'));
   const status = el('p', { class: 'cert-modal__note', role: 'status' });
-  const link = el('a', { class: 'btn btn--main', target: '_blank', rel: 'noopener noreferrer' });
+  const link = el('a', { class: 'btn btn--main', href: LINKEDIN_LIST, target: '_blank', rel: 'noopener noreferrer' });
   const dialog = el('dialog', { class: 'cert-modal', id: 'certificado', 'aria-labelledby': 'certTitulo' },
     el('div', { class: 'cert-modal__top' }, el('span', { class: 'cert__icon', 'aria-hidden': 'true' }, icon('certificado')), el('div', {}, title, meta), el('button', { class: 'round', type: 'button', 'aria-label': 'Fechar certificado', on: { click: () => dialog.close() } }, icon('close'))),
     el('div', { class: 'cert-modal__view' }, waiting, full, fail),

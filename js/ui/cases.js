@@ -31,17 +31,23 @@ export function initCases({ audio, motion, arthx, animation, onError, onLayout }
       const { mount } = await DEMOS[name]();
       const stage = el('div', { class: `demo demo--${name}`, role: 'group', 'aria-label': `Demonstração: ${one.name}` });
       const demo = mount(stage, { audio, motion, arthx, animation });
-      const screen = $('.view__screen', view);
       /** Um botão só, que diz para onde leva: da demonstração para a tela do sistema, e de volta. */
       const swap = el('button', { class: 'btn btn--quiet btn--small view__switch', type: 'button', on: { click: () => pick(view.dataset.show === 'demo' ? 'tela' : 'demo') } });
       const pick = (id, sound = true) => {
+        const before = swap.getBoundingClientRect().top;
         view.dataset.show = id;
-        stage.hidden = id !== 'demo';
-        screen.hidden = id === 'demo';
         swap.textContent = id === 'demo' ? 'Ver a tela' : 'Testar aqui';
         swap.setAttribute('aria-label', id === 'demo' ? `Ver a tela do ${one.name}` : `Testar o ${one.name} aqui`);
-        if (sound) audio.play('toque');
+        if (!sound) return;
+        // No celular as duas têm alturas diferentes: o botão continua debaixo do dedo.
+        const moved = swap.getBoundingClientRect().top - before;
+        if (Math.abs(moved) > 1) scrollBy({ top: moved, behavior: 'instant' });
+        audio.play('toque');
       };
+      // Com a demonstração no lugar, a captura só é baixada por quem mostrar que vai vê-la.
+      const shot = $('.view__screen img', view), src = shot.getAttribute('src'), load = () => { if (!shot.hasAttribute('src')) shot.src = src; };
+      if (!shot.complete) shot.removeAttribute('src');
+      for (const t of ['pointerenter', 'focus', 'click']) swap.addEventListener(t, load);
       view.append(stage, swap);
       pick('demo', false);
       return { ...demo, demo, pick, stage };

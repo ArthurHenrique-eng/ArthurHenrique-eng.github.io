@@ -88,7 +88,7 @@ const card = (k, one) => `          <span class="anchor" id="${one.id}"></span>
             </div>
             <div class="card__shot">
               <div class="view" data-view="${one.demo}">
-                <div class="view__screen">${shot(one)}</div>
+                <figure class="view__screen"><figcaption class="view__note"><strong>A tela do ${esc(one.name)}</strong> ${esc(one.screen)}</figcaption>${shot(one)}</figure>
               </div>
             </div>
             ${caseOf(one)}
@@ -151,7 +151,7 @@ const flow = (k) => `      <section class="sec ai" id="ia" data-host="ia" aria-l
       </section>`;
 
 const tech = (k) => `      <section class="sec tech" id="tecnologias" data-host="tecnologias" aria-labelledby="t-tec">
-        <div class="trail" id="trilho" aria-hidden="true">${TECHS.map((t) => `<span>${k.ic(t.icon)}${t.name}</span>`).join('')}</div>
+        <div class="trail" id="trilho" aria-hidden="true">${TECHS.map((t) => `<span data-name="${t.name}">${k.ic(t.icon)}</span>`).join('')}</div>
         <header class="sec__head">
           <div class="perch perch--tech-head" aria-hidden="true"></div>
           <h2 class="title" id="t-tec">Tecnologias</h2>
@@ -252,7 +252,7 @@ const talk = (k) => `      <section class="sec talk" id="contato" data-host="con
             <ul class="channels">
               ${[row(k, CHANNELS.whatsapp, whatsapp()), row(k, CHANNELS.linkedin), row(k, CHANNELS.github), row(k, CHANNELS.instagram), row(k, CHANNELS.lattes)].join('\n              ')}
             </ul>
-            <div class="acts acts--small">
+            <div class="acts">
               <a class="btn btn--quiet btn--small" href="${VCARD_FILE}" download="arthur-barbosa.vcf" data-vcard>${k.ic('contato')}Salvar na agenda</a>
               <button class="btn btn--quiet btn--small" type="button" data-share="site" hidden>${k.ic('compartilhar')}<span>Compartilhar</span></button>
             </div>

@@ -32,7 +32,7 @@ export function initFlow({ audio, motion, arthx, onStep }) {
   const title = el('h3'), count = el('p', { class: 'flow__count' }), who = el('dl', { class: 'flow__who' });
   const back = el('button', { class: 'btn btn--quiet btn--small', type: 'button', on: { click: () => step(-1) } }, icon('left'), 'Etapa anterior');
   const next = el('button', { class: 'btn btn--small', type: 'button', on: { click: () => step(1) } }, 'Próxima etapa', icon('right'));
-  const stage = el('div', { class: 'flow__stage', role: 'tabpanel', id: 'etapaPainel', tabIndex: 0 }, el('div', { class: 'flow__top' }, title, count), who, el('div', { class: 'acts flow__walk' }, back, next));
+  const stage = el('div', { class: 'flow__stage', role: 'tabpanel', id: 'etapaPainel', tabIndex: 0 }, el('div', { class: 'flow__top' }, title, count), who, el('div', { class: 'acts' }, back, next));
   let at = -1;
   const line = (glyph, name, text, lock) => el('div', { class: lock ? 'is-lock' : null }, el('dt', {}, icon(glyph), name), el('dd', {}, text));
   const show = (to, quiet) => {

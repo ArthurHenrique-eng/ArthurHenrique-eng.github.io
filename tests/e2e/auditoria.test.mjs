@@ -327,6 +327,15 @@ test('18. som recusado pelo navegador vira uma explicação, não um botão mudo
   await p.context().close();
 });
 
+test('18. aparelho sem WebGL não baixa a biblioteca 3D nem as peças, e não registra erro', async () => {
+  const p = await site.open('index.html', { ...DESKTOP, gl: false, init: () => { const get = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (kind, ...rest) { return /webgl/.test(kind) ? null : get.call(this, kind, ...rest); }; } });
+  await p.waitForTimeout(2500);
+  const heavy = await p.evaluate(() => performance.getEntriesByType('resource').map(e => e.name).filter(n => /vendor\/three|\.glb|actor-3d/.test(n)));
+  assert.deepEqual(heavy, []); assert.deepEqual(p.problems, []);
+  assert.ok(await p.locator('.stage img').first().isVisible(), 'o Arthx segue em imagem');
+  await p.context().close();
+});
+
 test('19. voltar pelo navegador leva o foco à parte que ficou na tela', async () => {
   const p = await site.open();
   await p.click('.island__links a:has-text("Projetos")'); await settled(p);

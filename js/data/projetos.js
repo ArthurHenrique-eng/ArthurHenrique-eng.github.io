@@ -28,6 +28,7 @@ export const PROJECTS = [
     learned: 'Conteúdo de saúde precisa mostrar a fonte e dizer se um profissional já revisou.',
     next: 'Aumentar o número de fichas revisadas por profissionais.',
     alt: 'Human3D com o esqueleto humano em 3D no centro da tela',
+    screen: 'O esqueleto humano em 3D, no centro da tela.',
     demo: 'human3d',
     says: [
       'Livro não gira. Eu giro.',
@@ -56,6 +57,7 @@ export const PROJECTS = [
     learned: 'Regra em dois lugares vira erro: um teste confere se página e servidor fazem a mesma conta.',
     next: 'Continuar gratuito e de código aberto nas próximas versões.',
     alt: 'ChurrasPlan, página inicial com a conta de carne, bebidas, carvão e gelo para 14 pessoas',
+    screen: 'A conta de carne, bebidas, carvão e gelo para 14 pessoas.',
     demo: 'churrasco',
     says: [
       'Todo mundo já foi a um churrasco que acabou cedo.',
@@ -84,6 +86,7 @@ export const PROJECTS = [
     learned: 'Estimativa se apresenta como estimativa: uma faixa, e o aviso de que a nota oficial é a do INEP.',
     next: 'Incluir a prova de 2026.',
     alt: 'ENEM TRI, tela inicial dos simulados',
+    screen: 'A entrada dos simulados.',
     demo: 'tri',
     says: [
       'Mesmos acertos, notas diferentes. Estranho? Eu explico.',
@@ -115,6 +118,7 @@ export const PROJECTS = [
     learned: 'Desenhar as classes antes das telas dá ao time um mapa em comum.',
     next: 'A análise por IA só entra na fila: falta o serviço que processa os pedidos.',
     alt: 'Talentix, tela inicial da plataforma de recrutamento',
+    screen: 'A entrada da plataforma de recrutamento.',
     demo: 'talentix',
     says: [
       'Currículo no escuro? Comigo não.',

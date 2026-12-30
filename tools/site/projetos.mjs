@@ -4,7 +4,7 @@ import { actions, caseOf, shot, state } from './pecas.mjs';
 import { LIVE, OPEN, PROJECTS } from '../../js/data/projetos.js';
 import { capital, inWords } from '../../js/data/resumo.js';
 
-const tile = (k, one) => `            <li class="tile${one.tall ? ' tile--tall' : ''}" id="${one.id}" data-project="${one.id}" data-host="${one.id}">
+const tile = (k, one) => `            <li class="tile" id="${one.id}" data-project="${one.id}" data-host="${one.id}">
               <div class="tile__shot">${k.perch('tile')}<div class="screen${one.tall ? ' is-tall' : ''}">${shot(one)}</div></div>
               <div class="tile__text">
                 <h2 class="tile__name">${esc(one.name)}</h2>

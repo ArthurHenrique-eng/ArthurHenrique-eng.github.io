@@ -99,7 +99,8 @@ async function follow() {
 /** Baixa roupas antes da hora. Quem pediu economia de dados só baixa a que vai usar. */
 const ahead = (ids) => { if (!saving) wardrobe.ahead([...new Set(ids.map((id) => (lookFor(id) ?? CONTEXTS[id])?.outfit).filter(Boolean))]); };
 const seats = $$('[data-host]'), order0 = seats.map((s) => s.dataset.host);
-const around = () => { const at = order0.indexOf(spot()); if (at >= 0) later(() => ahead(order0.slice(Math.max(0, at - 1), at + 3))); };
+/** As roupas das partes vizinhas. Na abertura, só a da próxima: quem não rolar não baixa o resto. */
+const around = () => { const at = order0.indexOf(spot()); if (at >= 0) later(() => ahead(at ? order0.slice(at - 1, at + 3) : order0.slice(1, 2))); };
 const near = new Set();
 if (window.IntersectionObserver) {
   const seen = new IntersectionObserver((entries) => {
@@ -250,10 +251,14 @@ if (page === 'inicio') {
 } else setTimeout(() => { if (!busy()) greet(arthx.host); }, 900);   // nas outras páginas ele já está no lugar: cumprimenta de lá
 
 // ---------------------------------------------------------------- Arthx 3D
-let model = null;
+let model = null, able = null;
+/** O aparelho desenha em 3D? Pergunta antes de baixar a biblioteca e as peças. */
+function draws3D() {
+  try { const gl = document.createElement('canvas').getContext('webgl2'); gl?.getExtension('WEBGL_lose_context')?.loseContext(); return Boolean(gl); } catch { return false; }
+}
 /** O modelo entra depois do conteúdo. Com as animações desligadas ele não é baixado: a imagem basta. */
 function bring3D() {
-  if (model || motion.calm || saving || !window.WebGLRenderingContext || down('Arthx')) return model ?? Promise.resolve();
+  if (model || motion.calm || saving || down('Arthx') || !(able ??= draws3D())) return model ?? Promise.resolve();
   model = (async () => {
     const { Actor3D } = await import('./arthx/actor-3d.js');
     const actor = await Actor3D.create({ stage: arthx.stage, motion });

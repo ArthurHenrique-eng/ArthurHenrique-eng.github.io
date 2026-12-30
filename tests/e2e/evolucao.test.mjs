@@ -71,6 +71,27 @@ test('Human3D: a ficha começa preenchida, acompanha a parte escolhida e isola',
   await p.context().close();
 });
 
+test('trocar a demonstração pela tela não move o cartão nem o botão, e a captura aparece inteira', async () => {
+  for (const [width, height] of [[1366, 768], [390, 844]]) {
+    const p = await site.open('index.html', { viewport: { width, height }, hasTouch: width < 900, isMobile: width < 900 });
+    for (const id of ['human3d', 'churrasplan', 'enemtri', 'talentix']) {
+      await jump(p, id); await settled(p);
+      const swap = p.locator(`#${id} + .card .view__switch`); await swap.waitFor(); await swap.scrollIntoViewIfNeeded(); await settled(p);
+      const at = () => p.evaluate((id) => { const c = document.querySelector(`#${id} + .card`), s = c.querySelector('.view__switch').getBoundingClientRect(); return { height: c.offsetHeight, top: Math.round(c.getBoundingClientRect().top), button: Math.round(s.top) }; }, id);
+      for (const turn of ['tela', 'demo']) {
+        const before = await at(); await swap.evaluate(b => b.click()); await p.waitForTimeout(350); const after = await at();
+        assert.ok(Math.abs(after.button - before.button) <= 2, `${width}, ${id}, ${turn}: o botão saiu do lugar, de ${before.button} para ${after.button}`);
+        if (width > 900) assert.deepEqual(after, before, `${width}, ${id}, ${turn}`);
+        if (turn === 'tela' && width > 900) {
+          const cut = await p.evaluate((id) => { const i = document.querySelector(`#${id} + .card .view__screen img`), r = i.getBoundingClientRect(); return (r.width / r.height) / (i.naturalWidth / i.naturalHeight); }, id);
+          assert.ok(cut >= 0.995, `${id}: a captura perde ${Math.round((1 - cut) * 100)}% da largura`);
+        }
+      }
+    }
+    await p.context().close();
+  }
+});
+
 test('ChurrasPlan: a conta da página é a do sistema, com limite, cerveja e aviso', async () => {
   const p = await site.open(); await jump(p, 'churrasplan'); await settled(p);
   const box = p.locator('.grill'), kg = n => n.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });

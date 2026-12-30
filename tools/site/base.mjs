@@ -132,7 +132,10 @@ const top = (scripts) => `<meta charset="UTF-8" />
     <meta name="color-scheme" content="dark" />
     <style>${TRANSITION}</style>`;
 
-/** Página completa, com o Arthx, a cápsula e todos os sistemas. */
+/**
+ * Página completa, com o Arthx, a cápsula e todos os sistemas. Os módulos são pedidos no fim do corpo: em rede lenta,
+ * o estilo, a fonte e o Arthx da abertura chegam antes deles, e a primeira tela não espera por código.
+ */
 export function page(version, { file, id, head, main, data = null, extra = '' }) {
   const k = kit(version, file), map = importmap(version);
   return `<!doctype html>
@@ -150,8 +153,7 @@ export function page(version, { file, id, head, main, data = null, extra = '' })
     <link rel="stylesheet" href="css/partes.css${k.v}" />
     <script defer src="vendor/gsap/gsap.min.js"></script>
     <script defer src="vendor/gsap/ScrollTrigger.min.js"></script>
-    <script type="module" src="js/main.js${k.v}"></script>
-    ${MODULES.filter((f) => !LAZY.test(f)).map((f) => `<link rel="modulepreload" href="${f}${k.v}" />`).join('\n    ')}${data ? `\n    <script type="application/ld+json">${JSON.stringify(data)}</script>` : ''}
+    <script type="module" src="js/main.js${k.v}"></script>${data ? `\n    <script type="application/ld+json">${JSON.stringify(data)}</script>` : ''}
   </head>
   <body data-page="${id}">
     <a class="skip" href="#conteudo">Pular para o conteúdo</a>
@@ -162,6 +164,7 @@ ${main(k)}
     </main>
     ${footer(k)}
     <p class="toast" id="aviso" role="status"></p>
+${MODULES.filter((f) => !LAZY.test(f)).map((f) => `    <link rel="modulepreload" href="${f}${k.v}" fetchpriority="low" />`).join('\n')}
   </body>
 </html>
 `;
