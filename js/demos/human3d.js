@@ -51,7 +51,7 @@ export function mount(root, { audio, arthx, animation }) {
 
   function pick(id) {
     const z = ZONES.find((one) => one.id === id) ?? null;
-    if (z?.id === now) return;
+    if ((z?.id ?? null) === now) return;
     now = z?.id ?? null;
     for (const i of inputs) i.checked = i.value === now;
     for (const h of hits) h.classList.toggle('is-on', h.dataset.zone === now);

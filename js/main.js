@@ -15,6 +15,9 @@ const store = (name) => {
 const session = store('sessionStorage');
 const saving = !!navigator.connection?.saveData;
 const later = (fn, timeout = 2500) => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout }) : setTimeout(fn, 300));
+/** O que só fica pronto no fim. Até lá, chamar qualquer um deles não faz nada, em vez de derrubar quem chamou. */
+let acts = absent(), contact = absent(), certs = absent(), techs = absent(), filter = absent(), assistant = absent(), cases = absent();
+let ambient = absent({ sharing: () => ({ name: 'este site', title: document.title, url: location.href }) }), order = absent({ look: null });
 
 // ------------------------------------------------------------------- base
 const prefs = await load('preferências', () => import('./core/preferences.js'), (m) => new m.Preferences(store('localStorage')), { get: () => undefined });
@@ -136,7 +139,7 @@ function done(kind) {
   arthx.say(lines.DONE[kind], 4);
   if (!engine.behaviour) animation.play('feliz');
 }
-const [acts, ambient, contact] = await Promise.all([
+[acts, ambient, contact] = await Promise.all([
   load('ações', () => import('./ui/acts.js'), (m) => m.initActs({
     audio, motion, theme, nav, onDone: done,
     copy: (kind) => contact.copyKind(kind, null, done),
@@ -153,8 +156,8 @@ function onHome(key, value, there) {
   session.setItem(KEEP[key], value);
   nav.go(key === 'tech' ? 'tecnologias' : 'duvidas');
 }
-const openTech = (id) => onHome('tech', id, () => { nav.go('tecnologias', { focus: false }); techs?.focus(id); });
-const ask = (question) => onHome('ask', question, () => { nav.go('duvidas', { focus: false }); assistant?.ask(question, { focus: true }); });
+const openTech = (id) => onHome('tech', id, () => { nav.go('tecnologias', { focus: false }); techs.focus(id); });
+const ask = (question) => onHome('ask', question, () => { nav.go('duvidas', { focus: false }); assistant.ask(question, { focus: true }); });
 function perform(run, from) {
   if (run.act) acts.run(run.act, from);
   else if (run.go) nav.go(run.go);
@@ -165,7 +168,7 @@ function perform(run, from) {
 
 // ------------------------------------------------------------- conteúdo
 const layout = () => { window.ScrollTrigger?.refresh(); nav.read(); };
-const [certs, techs, filter, order, assistant, cases] = await Promise.all([
+[certs, techs, filter, order, assistant, cases] = await Promise.all([
   load('certificados', () => import('./ui/certificates.js'), (m) => m.initCertificates({ audio, onFilter: layout, onClose: (row) => { if (row && story.look(row, { seconds: 1.1, now: true })) arthx.actor.gesture('nod'); } })),
   load('tecnologias', () => import('./ui/tech.js'), (m) => m.initTech({ audio, motion, onProject: (id, from) => show.open(id, from), onCourse: (id, from) => certs.open(id, from), onPick: (id, chip, panel) => { story.react(chip, panel); if (spot() === 'tecnologias') arthx.say(lines.TECH[id]); } })),
   load('filtro de projetos', () => import('./ui/projects.js'), (m) => m.initProjects({ audio, onChange: () => {
@@ -196,7 +199,6 @@ const [certs, techs, filter, order, assistant, cases] = await Promise.all([
   load('voltar ao topo', () => import('./ui/ambient.js'), (m) => m.initTop({ bus, nav })),
   load('botões de compartilhar', () => import('./ui/ambient.js'), (m) => m.initShare({ page, menu: share })),
 ]);
-for (const b of $$('[data-present]')) { b.hidden = down('apresentação'); b.addEventListener('click', () => show.open(b.dataset.present, b)); }
 
 // Na página de projetos, o Arthx vai até o cartão que a pessoa aponta.
 if (page === 'projetos') for (const tile of $$('.tile')) {

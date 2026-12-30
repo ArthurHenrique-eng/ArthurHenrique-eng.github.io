@@ -75,6 +75,7 @@ const card = (k, one) => `          <span class="anchor" id="${one.id}"></span>
           <article class="card ${KIND[one.id]}" data-project="${one.id}" data-host="${one.id}" aria-labelledby="t-${one.id}">
             <div class="card__text">
               <div class="card__top">
+                ${k.perch('shot')}
                 <h3 class="card__name" id="t-${one.id}">${one.name}</h3>
                 <p class="card__kind">${esc(one.kind)}</p>
               </div>
@@ -86,7 +87,6 @@ const card = (k, one) => `          <span class="anchor" id="${one.id}"></span>
               </div>
             </div>
             <div class="card__shot">
-              ${k.perch('shot')}
               <div class="view" data-view="${one.demo}">
                 <div class="view__screen">${shot(one)}</div>
               </div>

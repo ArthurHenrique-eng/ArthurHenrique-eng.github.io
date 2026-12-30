@@ -1,7 +1,6 @@
 // Cartões dos projetos principais: a demonstração dentro do cartão, o pulo entre "testar" e "ver a tela"
 // e a pilha que para no topo. A demonstração só é baixada quando o cartão está perto.
 import { $, $$, el } from '../core/dom.js';
-import { choices } from './fields.js';
 import { project } from '../data/projetos.js';
 
 const DEMOS = {
@@ -33,16 +32,17 @@ export function initCases({ audio, motion, arthx, animation, onError, onLayout }
       const stage = el('div', { class: `demo demo--${name}`, role: 'group', 'aria-label': `Demonstração: ${one.name}` });
       const demo = mount(stage, { audio, motion, arthx, animation });
       const screen = $('.view__screen', view);
+      /** Um botão só, que diz para onde leva: da demonstração para a tela do sistema, e de volta. */
+      const swap = el('button', { class: 'btn btn--quiet btn--small view__switch', type: 'button', on: { click: () => pick(view.dataset.show === 'demo' ? 'tela' : 'demo') } });
       const pick = (id, sound = true) => {
         view.dataset.show = id;
         stage.hidden = id !== 'demo';
         screen.hidden = id === 'demo';
+        swap.textContent = id === 'demo' ? 'Ver a tela' : 'Testar aqui';
+        swap.setAttribute('aria-label', id === 'demo' ? `Ver a tela do ${one.name}` : `Testar o ${one.name} aqui`);
         if (sound) audio.play('toque');
       };
-      const tabs = choices('O que ver neste cartão', [{ id: 'demo', label: 'Testar aqui' }, { id: 'tela', label: 'Ver a tela' }], { value: 'demo', hidden: true, onPick: pick });
-      tabs.classList.add('view__switch');
-      view.before(tabs);
-      view.append(stage);
+      view.append(stage, swap);
       pick('demo', false);
       return { ...demo, demo, pick, stage };
     })();

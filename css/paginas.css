@@ -49,6 +49,7 @@ main {
     transition: opacity var(--d-cor);
   }
   .titled:hover .linkto,
+  [data-project]:hover .linkto,
   .titled .linkto:is(:focus-visible, :active, .is-ok) {
     opacity: 1;
   }
@@ -462,16 +463,17 @@ main {
   gap: 14px;
   margin-top: clamp(32px, 3.6vw, 60px);
 }
+/* O Arthx senta no nome do projeto; a demonstração fica com a altura toda do cartão. */
 .card {
-  --d-shot: clamp(88px, 8vw, 138px);
-  --in: clamp(22px, 2.5vw, 44px);
+  --name: var(--t-projeto);
+  --d-shot: clamp(84px, 7.6vw, 132px);
+  --room: calc(var(--d-shot) * 0.94);
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
   grid-template-rows: minmax(0, 1fr) auto;
-  gap: clamp(22px, 2.2vw, 36px) clamp(28px, 3.4vw, 60px);
-  align-items: end;
-  padding: var(--in);
+  gap: clamp(20px, 1.9vw, 32px) clamp(28px, 3.4vw, 60px);
+  padding: clamp(22px, 2.5vw, 44px);
   border-radius: var(--r-cartao);
   background: var(--surface);
   transform-origin: 50% 0;
@@ -493,28 +495,39 @@ main {
 .card--c {
   background: color-mix(in srgb, var(--surface-2) 45%, var(--surface-3));
 }
+/* O Human3D é o projeto principal: nome maior e demonstração mais larga. */
+.card--lead {
+  --name: clamp(2.5rem, 5.1vw, 6rem);
+  grid-template-columns: minmax(0, 4.7fr) minmax(0, 8.3fr);
+}
 .card__text,
 .card__body {
   display: grid;
-  gap: 16px;
+  gap: 14px;
   align-content: end;
   justify-items: start;
 }
 .card__top {
+  position: relative;
   display: grid;
   gap: 10px;
   align-content: start;
+  justify-items: start;
+  padding-top: var(--room);
 }
 .card__kind {
   color: var(--accent-text);
   font-weight: 650;
 }
 .card__name {
-  font-size: var(--t-projeto);
+  font-size: var(--name);
   font-weight: 800;
   font-stretch: 103%;
   line-height: 0.96;
   letter-spacing: -0.035em;
+}
+.card--lead .card__name {
+  font-stretch: 116%;
 }
 .card__about {
   max-width: 46ch;
@@ -524,7 +537,18 @@ main {
   color: var(--muted);
 }
 .card .acts {
-  margin-top: 4px;
+  margin-top: 6px;
+}
+.card__top .titled,
+.tile .titled {
+  margin-block: -9px;   /* o botão tem alvo de 44px; a linha continua com a altura do texto */
+}
+.perch--shot {
+  --d: var(--d-shot);
+  top: calc(var(--room) + 0.04em);
+  left: calc(var(--d) * -0.34);
+  font-size: var(--name);
+  transform: translateY(-77.5%);
 }
 
 /* Situação: publicação, natureza e código, cada um na sua frase. */
@@ -552,30 +576,20 @@ main {
   color: var(--accent-text);
 }
 
-/* Lugar para ele e o chapéu, dentro do cartão. */
 .card__shot {
+  display: grid;
+  min-width: 0;
+}
+.view {
   position: relative;
-  padding-top: calc(var(--d-shot) * 1.16);
-}
-.perch--shot {
-  --d: var(--d-shot);
-  top: calc(var(--d-shot) * 1.16);
-  right: 4%;
-  transform: translate(14%, -77.5%);
-}
-.card--b .perch--shot {
-  right: auto;
-  left: 4%;
-  transform: translate(-14%, -77.5%);
+  display: grid;
+  min-width: 0;
 }
 .view__switch {
   position: absolute;
-  top: calc(var(--d-shot) * 1.16 - 56px);
-  left: 0;
-}
-.card--b .view__switch {
-  right: 0;
-  left: auto;
+  z-index: 2;
+  top: clamp(10px, 1.2vw, 20px);
+  right: clamp(10px, 1.2vw, 20px);
 }
 .view__screen,
 .screen {
@@ -589,25 +603,30 @@ main {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: 50% 0;
 }
 .screen.is-tall img {
   object-fit: contain;
 }
+/* O fundo da captura, para a folha clara do Human3D não ganhar tarja escura. */
+.view[data-view="human3d"] .view__screen {
+  background: var(--paper);
+}
 
-/* O estudo de caso: cinco frases, na mesma linha de base dos dois lados. */
+/* O estudo de caso: cinco frases curtas, uma embaixo de cada rótulo. */
 .case {
   grid-column: 1 / -1;
   align-self: start;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 18px clamp(18px, 2vw, 34px);
-  padding-top: clamp(18px, 1.7vw, 28px);
+  gap: 16px clamp(18px, 2vw, 34px);
+  padding-top: clamp(16px, 1.5vw, 26px);
   border-top: 1px solid var(--seam);
   font-size: var(--t-apoio);
-  line-height: 1.45;
+  line-height: 1.42;
 }
 .case dt {
-  margin-bottom: 3px;
+  margin-bottom: 2px;
   font-weight: 650;
 }
 .case dd {
@@ -615,41 +634,53 @@ main {
   text-wrap: pretty;
 }
 
-/* O Human3D é o projeto principal: nome de ponta a ponta e a demonstração maior. */
-.card--lead .card__name {
-  font-size: var(--t-titulo);
-  font-stretch: 118%;
-}
 @media (min-width: 901px) {
   .deck {
     /* Todos com a altura do mais alto: na pilha, um cobre o outro inteiro. */
     grid-template-rows: repeat(4, 0 1fr);
   }
-  .card--lead {
-    grid-template-columns: minmax(0, 4.5fr) minmax(0, 8.5fr);
-    grid-template-rows: auto minmax(0, 1fr) auto;
+  .view {
+    /* Cabe na janela junto com o texto e o estudo de caso. */
+    min-height: clamp(400px, 100svh - 304px, 520px);
   }
-  .card--lead .card__text {
-    display: contents;
+  .view__screen {
+    position: absolute;
+    inset: 0;
+    aspect-ratio: auto;
   }
-  .card--lead .card__top {
-    grid-column: 1 / -1;
+  /* Ao lado dele, e não por cima: ali fica a borda do cartão ou o fim da parte anterior. */
+  :is(.card, .study) .say {
+    left: 80%;
+    bottom: auto;
+    top: 48%;
+    max-width: 13.5rem;
+    text-align: left;
+    transform: translate(-14px, -50%) scale(0.6);
+    transform-origin: 0 50%;
   }
-  .card--lead .card__shot {
-    align-self: stretch;
-    display: grid;
-    padding-top: 0;
+  :is(.card, .study) .say.is-on {
+    transform: translate(0, -50%);
   }
-  .card--lead .view {
-    align-self: end;
+  :is(.card, .study) .say::after {
+    left: -8px;
+    top: calc(50% - 7px);
+    width: 9px;
+    height: 14px;
+    margin: 0;
+    clip-path: polygon(100% 0, 100% 100%, 0 50%);
   }
-  .card--lead .perch--shot {
-    --d: clamp(96px, 9vw, 152px);
-    top: 0;
-    right: 6%;
+}
+/* Notebook baixo: aperta as folgas, e o cartão inteiro cabe debaixo da cápsula. */
+@media (min-width: 901px) and (max-height: 820px) {
+  .card {
+    row-gap: 14px;
+    padding-block: 20px;
   }
-  .card--lead .view__switch {
-    top: -56px;
+  .card :is(.card__text, .card__body) {
+    gap: 11px;
+  }
+  .card .case {
+    padding-top: 13px;
   }
 }
 @media (min-width: 901px) and (max-width: 1239px) {
@@ -666,36 +697,35 @@ main {
   }
 }
 @media (max-width: 900px) {
+  /* Uma coluna: nome, demonstração, texto, estudo de caso. */
   .card,
   .card--b {
+    --name: clamp(2rem, 10.4vw, 3.5rem);
+    --d-shot: 92px;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: none;
-    gap: 22px;
+    gap: 20px;
     padding: 20px;
-    padding-top: 104px;
   }
-  .deck .anchor {
-    scroll-margin-top: calc(var(--clear) + 40px);
+  .card__text {
+    display: contents;
+  }
+  .card__top {
+    order: 1;
   }
   .card__shot {
-    order: -1;
-    display: grid;
-    gap: 14px;
-    padding-top: 0;
+    order: 2;
   }
-  .card .perch--shot {
-    top: 0;
+  .card__body {
+    order: 3;
+  }
+  .card .case {
+    order: 4;
   }
   .view__switch {
     position: static;
-    order: 2;
-  }
-  .card--b .card__text {
-    order: 0;
-  }
-  .card__name,
-  .card--lead .card__name {
-    font-size: clamp(1.875rem, 10vw, 3.5rem);
+    justify-self: start;
+    margin-top: 12px;
   }
   /* Rótulo e frase na mesma linha: cinco itens sem dobrar a altura do cartão. */
   .case {
@@ -1093,6 +1123,7 @@ div.tech__list {
   display: grid;
   grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
   gap: clamp(32px, 5vw, 88px);
+  margin-top: calc(var(--gap-sec) + clamp(96px, 8.6vw, 140px));   /* ele e o capelo cabem em cima do título */
 }
 .study__side {
   --d: clamp(112px, 10vw, 164px);

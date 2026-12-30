@@ -19,8 +19,9 @@ export function initGlow({ motion }) {
   const move = () => {
     waiting = false;
     if (motion.calm) return;
-    glow.style.transform = `translate3d(${x - GLOW / 2}px, ${y - GLOW / 2}px, 0)`;
-    inner.style.transform = `translate3d(${GLOW / 2 - x}px, ${GLOW / 2 - y}px, 0)`;   // a estampa fica parada; quem anda é a janela
+    const r = base.getBoundingClientRect(), left = x - r.left - GLOW / 2, top = y - r.top - GLOW / 2;   // o fundo anda com a rolagem
+    glow.style.transform = `translate3d(${left}px, ${top}px, 0)`;
+    inner.style.transform = `translate3d(${-left}px, ${-top}px, 0)`;   // a estampa fica parada; quem anda é a janela
   };
   addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse' || motion.calm) return;
@@ -60,15 +61,23 @@ export function sharing(id, page = 'inicio') {
 }
 
 /** Um botão discreto ao lado de cada título de seção e no pé de cada projeto. */
+/** Põe o botão na mesma linha do texto. Mudar o título de lugar no documento derruba o foco: ele volta em seguida. */
+function beside(text, button) {
+  const row = el('div', { class: 'titled' }), focused = document.activeElement === text;
+  text.replaceWith(row);
+  row.append(text, button);
+  if (focused) text.focus({ preventScroll: true });
+}
 export function initShare({ page, menu }) {
   for (const title of $$('main .title')) {
     const id = title.closest('[data-section]')?.dataset.section ?? title.closest('section[id]')?.id;
     if (!id || !destination(id)) continue;
-    title.after(el('button', { class: 'round round--small linkto', type: 'button', 'aria-label': `Compartilhar: ${title.textContent.trim()}`, on: { click: (e) => menu.open(sharing(id, page), e.currentTarget) } }, icon('link')));
+    const link = el('button', { class: 'round round--small linkto', type: 'button', 'aria-label': `Compartilhar: ${title.textContent.trim()}`, on: { click: (e) => menu.open(sharing(id, page), e.currentTarget) } }, icon('link'));
+    beside(title, link);
   }
   for (const card of $$('main [data-project]')) {
-    const id = card.dataset.project, acts = $('.acts', card);
-    acts?.append(el('button', { class: 'round round--small', type: 'button', 'aria-label': `Compartilhar ${project(id).name}`, on: { click: (e) => menu.open(sharing(id, page), e.currentTarget) } }, icon('compartilhar')));
+    const id = card.dataset.project, kind = $('.card__kind', card);
+    if (kind) beside(kind, el('button', { class: 'round round--small linkto', type: 'button', 'aria-label': `Compartilhar ${project(id).name}`, on: { click: (e) => menu.open(sharing(id, page), e.currentTarget) } }, icon('compartilhar')));
   }
   for (const b of $$('[data-share="site"]')) { b.hidden = false; b.addEventListener('click', () => menu.open(sharing('inicio'), b)); }
 }

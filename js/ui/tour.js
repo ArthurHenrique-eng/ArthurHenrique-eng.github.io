@@ -21,7 +21,7 @@ export class GuidedTour {
     this.status = el('div', { class: 'tour__text', role: 'status' }, this.count, this.text);
     this.fill = el('i');
     this.back = el('button', { class: 'btn btn--quiet', type: 'button', on: { click: () => this.#step('back') } }, icon('left'), 'Anterior');
-    this.next = el('button', { class: 'btn', type: 'button', on: { click: () => this.#step('next') } }, 'Próximo');
+    this.next = el('button', { class: 'btn btn--main', type: 'button', on: { click: () => this.#step('next') } }, 'Próximo');
     this.quit = el('button', { class: 'btn btn--quiet tour__stop', type: 'button', on: { click: () => this.stop() } }, 'Parar');
     this.bar = el('section', { class: 'tour', 'aria-label': 'Visita guiada', hidden: true }, el('div', { class: 'tour__track', 'aria-hidden': 'true' }, this.fill), this.status, el('div', { class: 'acts' }, this.quit, this.back, this.next));
     document.body.append(this.bar);

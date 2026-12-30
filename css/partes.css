@@ -340,6 +340,16 @@
 .demo h4:focus {
   outline: none;
 }
+@media (min-width: 901px) {
+  /* O canto de cima à direita é do botão que troca a demonstração pela tela. */
+  .exam__tag,
+  .exam h4,
+  .grill__people,
+  .match__side h4,
+  .bones__sheet h4 {
+    padding-right: 7.5rem;
+  }
+}
 
 /* Human3D: o esqueleto fica na folha clara do próprio produto. */
 .demo--human3d {
@@ -354,15 +364,16 @@
 .bones__view {
   position: relative;
   overflow: hidden;
-  height: clamp(380px, 58svh, 560px);
+  min-height: 380px;
   border-radius: var(--r-tela);
   background: var(--paper);
 }
 .bones__plane {
-  position: relative;
+  position: absolute;
+  inset: 14px 0;
   height: calc(100% - 28px);
   aspect-ratio: 677 / 1751;
-  margin: 14px auto;
+  margin-inline: auto;
   transition: transform 0.8s var(--settle);
 }
 .bones__plane img {
@@ -429,6 +440,7 @@
 .grill {
   display: grid;
   grid-template-columns: minmax(0, 6fr) minmax(0, 7fr);
+  grid-template-rows: minmax(0, 1fr) auto;
   gap: 18px clamp(20px, 2.6vw, 44px);
 }
 .grill__form {
@@ -589,12 +601,13 @@
 /* ENEM TRI: a bolha do cartão-resposta, do tamanho de um dedo. */
 .exam {
   display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
   gap: 16px;
 }
 .exam__stage {
   display: grid;
-  gap: 14px;
-  align-content: start;
+  gap: 16px;
+  align-content: center;
   min-height: 19rem;
 }
 .exam__tag {
@@ -602,9 +615,18 @@
   font-weight: 650;
 }
 .exam__text {
+  max-width: 46ch;
+  font-size: var(--t-frase);
+  font-weight: 500;
+  line-height: 1.32;
+  letter-spacing: -0.012em;
+}
+.exam h4 + .exam__text {
   max-width: 60ch;
   font-size: var(--t-controle);
+  font-weight: 400;
   line-height: 1.5;
+  letter-spacing: 0;
 }
 .exam__options {
   display: grid;
@@ -614,11 +636,12 @@
 .exam__option {
   display: grid;
   justify-items: center;
-  gap: 8px;
-  padding: 12px 6px 11px;
+  gap: 9px;
+  padding: 16px 6px 14px;
   border: 0;
   border-radius: var(--r-campo);
   background: var(--surface-2);
+  font-size: var(--t-controle);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   transition:
@@ -633,8 +656,8 @@
 .exam__bubble {
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 42px;
+  height: 42px;
   border-radius: var(--r-bola);
   box-shadow: inset 0 0 0 2px var(--control);
   font-weight: 750;
@@ -744,6 +767,7 @@
 .match {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+  grid-template-rows: minmax(0, 1fr) auto;
   gap: 18px clamp(20px, 2.6vw, 44px);
 }
 .match__skills {
@@ -851,9 +875,6 @@
   .grill,
   .match {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .bones__view {
-    height: 380px;
   }
   .bones__sheet {
     min-height: 0;

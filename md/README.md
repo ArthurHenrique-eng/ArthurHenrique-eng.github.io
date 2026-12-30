@@ -21,7 +21,7 @@ Depois, abra `http://localhost:8080`. No WAMP, basta a pasta estar em `www`.
 O GitHub Pages publica a branch `main`. Tudo que entra nela vai ao ar em um ou dois minutos. Se mudar CSS, JavaScript ou o script do início das páginas, rode o comando abaixo com um número novo. Ele troca a versão nas três páginas, para quem já visitou receber os arquivos novos, e refaz os códigos da política de segurança. Sem isso, o navegador bloqueia o script do início.
 
 ```bash
-node tools/versao.mjs 20261230-1
+node tools/gerar.mjs 20261230-3
 ```
 
 ## Como está organizado
@@ -41,7 +41,7 @@ node tools/versao.mjs 20261230-1
 | `assets/icons/sprite.svg` | Todos os ícones e logotipos, em um arquivo só |
 | `vendor/` | GSAP 3.15.1 e Three.js 0.188.0, servidos pelo próprio site |
 | `tests/` | Testes de regras e testes no navegador |
-| `tools/versao.mjs` | Troca a versão dos arquivos antes de publicar |
+| `tools/gerar.mjs` | Gera as páginas a partir de `js/data` e troca a versão dos arquivos antes de publicar |
 
 ### Quem faz o quê
 
