@@ -1,7 +1,7 @@
 // O Arthx parado de verdade, e o Arthx acompanhando a leitura sem atropelar a pessoa.
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
-import { DESKTOP, lab, settled } from './apoio.mjs';
+import { DESKTOP, PHONE, lab, settled } from './apoio.mjs';
 
 let site;
 before(async () => { site = await lab(); });
@@ -140,3 +140,81 @@ test('as etapas do trabalho se preenchem com a leitura e ficam cheias com movime
   assert.equal(await p.evaluate(() => document.querySelector('.steps').classList.contains('is-live')), false);
   await p.context().close();
 });
+
+// Enquanto o site sobe, partes acima mudam de altura (no celular, uns 2000 px). O Chrome costuma segurar a rolagem sozinho;
+// com `overflow-anchor: none` ele se comporta como navegador que não segura.
+const NOTEBOOK = { viewport: { width: 1292, height: 673 } };       // a janela de um notebook de 1366 px, com as barras do Chrome
+/** Abre a página inicial com um arquivo preso na rede, leva `mark` ao meio da tela e solta. `read` olha a página antes e depois. */
+async function lateBoot(options, late, mark, read, anchor = 'auto') {
+  let free; const gate = new Promise((r) => { free = r; }), p = await site.open('404.html', { ...options, plain: true });
+  await p.route(late, async (r) => { await gate; await r.continue().catch(() => {}); });
+  await p.goto(`${site.base}index.html`, { waitUntil: 'commit' }); await p.locator('footer').first().waitFor();
+  if (late.includes('demos')) await p.waitForFunction(() => document.documentElement.dataset.ready === '1'); await p.waitForTimeout(900);
+  await p.evaluate(([mark, anchor]) => { document.documentElement.style.overflowAnchor = anchor; document.querySelector(mark).scrollIntoView({ block: 'center', behavior: 'instant' }); }, [mark, anchor]); await p.waitForTimeout(250);
+  const before = await p.evaluate(read, mark); free();
+  await p.waitForFunction(() => document.documentElement.dataset.ready === '1' && document.querySelectorAll('.demo').length === 4, null, { timeout: 20_000 }); await p.waitForTimeout(900);
+  const after = await p.evaluate(read, mark); await p.context().close();
+  return { before, after };
+}
+const topOf = (mark) => Math.round(document.querySelector(mark).getBoundingClientRect().top);
+// No rodapé, o meio da tela está nas perguntas, que viram o assistente: ali o ponto é o equivalente, não o mesmo.
+const MARKS = { '#ia h2': 4, '#formacao .schools h3': 4, '#contato h2': 4, footer: 40 };
+for (const [name, late] of [['o site inteiro chega', '**/js/main.js*'], ['as demonstrações chegam', '**/js/demos/**']]) for (const anchor of ['auto', 'none']) {
+  test(`rede lenta: quem já desceu continua no mesmo ponto quando ${name} (${anchor === 'auto' ? 'com' : 'sem'} ajuda do navegador)`, async () => {
+    const wrong = [];
+    for (const [device, options] of Object.entries({ celular: PHONE, notebook: NOTEBOOK })) for (const [mark, slack] of Object.entries(MARKS)) {
+      const { before, after } = await lateBoot(options, late, mark, topOf, anchor);
+      if (Math.abs(after - before) > slack) wrong.push(`${device}, ${mark}: andou ${after - before} px`);
+    }
+    assert.deepEqual(wrong, []);
+  });
+}
+test('rede lenta: quem lia a lista das etapas com IA continua nela quando ela vira a linha interativa', async () => {
+  for (const options of [PHONE, NOTEBOOK]) for (const nth of [2, 6, 10]) {
+    const { after } = await lateBoot(options, '**/js/main.js*', `.flow__list li:nth-child(${nth}) h3`, () => { const r = document.querySelector('#fluxo').getBoundingClientRect(); return { covers: r.top < innerHeight / 2 && r.bottom > innerHeight / 2, live: document.querySelector('#fluxo').className, top: Math.round(r.top), bottom: Math.round(r.bottom) }; });
+    assert.ok(after.covers && /is-live/.test(after.live), `etapa ${nth}: ${JSON.stringify(after)}`);
+  }
+});
+
+test('rede lenta: quem clica num destino enquanto o site sobe chega nele e fica', async () => {
+  const LATE = ['flow', 'tech', 'certificates', 'order', 'assistant', 'hero'];   // cada um muda a altura da página acima do destino; o primeiro, em até 2600 px
+  for (const [device, options] of Object.entries({ celular: PHONE, notebook: NOTEBOOK })) for (const [pause, gap] of [[0, 0], [350, 0], [2500, 0], [100, 450]]) {
+    const free = {}, p = await site.open('404.html', { ...options, plain: true });
+    for (const name of LATE) { const gate = new Promise((r) => { free[name] = r; }); await p.route(`**/js/ui/${name}.js*`, async (r) => { await gate; await r.continue().catch(() => {}); }); }
+    await p.goto(`${site.base}index.html`, { waitUntil: 'commit' }); await p.waitForFunction(() => document.querySelector('.deck .card[style*="--h"]')); await p.waitForTimeout(300);
+    await p.locator('.hero a[data-go="contato"]').first().click(); await p.waitForTimeout(pause); for (const name of LATE) { free[name](); if (gap) await p.waitForTimeout(gap); }
+    await p.waitForFunction(() => document.documentElement.dataset.ready === '1' && document.querySelectorAll('.demo').length === 4); await p.waitForTimeout(2200);
+    const off = await p.evaluate(() => { const t = document.querySelector('#contato'); return Math.round(t.getBoundingClientRect().top - parseFloat(getComputedStyle(t).scrollMarginTop)); });
+    assert.ok(Math.abs(off) <= 4, `${device}, ${pause} ms e depois ${gap} ms: parou a ${off} px do destino`); await p.context().close();
+  }
+});
+test('rede lenta: com uma janela aberta, a página de trás continua no mesmo ponto', async () => {
+  for (const anchor of ['auto', 'none']) {
+    let free; const gate = new Promise((r) => { free = r; }), p = await site.open('404.html', { ...PHONE, plain: true });
+    await p.route('**/js/demos/**', async (r) => { await gate; await r.continue().catch(() => {}); });
+    await p.goto(`${site.base}index.html`, { waitUntil: 'commit' }); await p.waitForFunction(() => document.documentElement.dataset.ready === '1'); await p.waitForTimeout(400);
+    await p.evaluate((anchor) => { document.documentElement.style.overflowAnchor = anchor; document.querySelector('#contato h2').scrollIntoView({ block: 'center', behavior: 'instant' }); }, anchor); await p.waitForTimeout(500);
+    const before = await p.evaluate(topOf, '#contato h2'); await p.keyboard.press('Control+k'); await p.waitForSelector('dialog[open]'); free();
+    await p.waitForFunction(() => document.querySelectorAll('.demo').length === 4); await p.waitForTimeout(500); await p.keyboard.press('Escape'); await p.waitForFunction(() => !document.querySelector('dialog[open]')); await p.waitForTimeout(500);
+    const after = await p.evaluate(topOf, '#contato h2'); assert.ok(Math.abs(after - before) <= 4, `${anchor}: andou ${after - before} px`); await p.context().close();
+  }
+});
+
+// O navegador devolve a altura em pixels numa página que ainda vai mudar de tamanho: a pessoa caía até 2300 px longe de onde estava.
+for (const how of ['recarregar', 'voltar de outra página']) {
+  test(`${how} devolve a pessoa ao mesmo ponto`, async () => {
+    const wrong = [], ready = (p) => p.waitForFunction(() => document.documentElement.dataset.ready === '1' && (document.body.dataset.page !== 'inicio' || document.querySelectorAll('.demo').length === 4));
+    for (const [device, options] of Object.entries({ celular: PHONE, notebook: NOTEBOOK })) for (const [url, mark, seen] of [
+      ['index.html', '#talentix', '#projetos'], ['index.html', '#prompt', '#prompt'], ['index.html#contato', '#formacao .schools li:nth-child(2) h3', '#formacao .schools li:nth-child(2) h3'], ['index.html', '#contato .channels', '#contato .channels'], ['projetos.html', '.tile:nth-of-type(6)', '.tile:nth-of-type(6)'],
+    ]) {
+      const p = await site.open(url, options); await ready(p); await p.waitForTimeout(500);
+      await p.evaluate((mark) => document.querySelector(mark).scrollIntoView({ block: 'center', behavior: 'instant' }), mark); await p.waitForTimeout(700);
+      const before = await p.evaluate(topOf, seen);
+      if (how === 'recarregar') await p.reload(); else { await p.goto(`${site.base}experiencias.html`); await ready(p); await p.goBack(); }
+      await ready(p); await p.waitForTimeout(900);
+      const after = await p.evaluate(topOf, seen); if (Math.abs(after - before) > 4) wrong.push(`${device}, ${url}, ${mark}: ${after - before} px`);
+      assert.deepEqual(p.problems, []); await p.context().close();
+    }
+    assert.deepEqual(wrong, []);
+  });
+}

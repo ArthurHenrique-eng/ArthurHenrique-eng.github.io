@@ -267,6 +267,8 @@ Tudo nasce da bola e da cápsula: pílulas nos controles, 28 px na ilha, até 44
 
 **Rolagem.** O Arthx pousa em cada seção enquanto a pessoa lê, já vestido, e olha para o que importa. A roupa da próxima parte é baixada a uma tela de distância, menos para quem pediu economia de dados. Acima de 1500 px por segundo ele espera a rolagem acalmar e pula uma vez só. Menu aberto, apresentação, certificado e navegação por link sempre ganham da rolagem.
 
+**A pessoa não sai do lugar.** As partes interativas mudam a altura da página enquanto o site sobe, uns 2000 px no celular. Toda mudança dessas passa por `inPlace` (`js/core/dom.js`): o que está no meio da janela continua no mesmo ponto. Recarregar ou voltar de outra página devolve a pessoa ao bloco em que ela estava, não à altura em pixels.
+
 **Voo.** Ele nunca passa atrás da cápsula nem some. Quando o poleiro sobe para trás dela, ele encolhe por cima e entra.
 
 **Repouso.** Parado, ele só respira e pisca, sem tremer. O olhar ignora movimentos pequenos do mouse, e os gestos espontâneos têm de 10 a 24 segundos entre um e outro. Depois de um tempo sem uso ele cochila onde estiver, com a roupa da parte, e acorda no primeiro movimento.

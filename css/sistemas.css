@@ -554,7 +554,9 @@
 }
 
 /* -------------------------------------------------- palco do Arthx */
+/* Ele muda de lugar o tempo todo: o navegador não pode usá-lo de referência para segurar a rolagem. */
 .stage {
+  overflow-anchor: none;
   position: absolute;
   left: 0;
   top: 0;

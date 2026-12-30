@@ -1,6 +1,6 @@
 // Cartões dos projetos principais: a demonstração dentro do cartão, o pulo entre "testar" e "ver a tela"
 // e a pilha que para no topo. A demonstração só é baixada quando o cartão está perto.
-import { $, $$, el } from '../core/dom.js';
+import { $, $$, el, inPlace } from '../core/dom.js';
 import { project } from '../data/projetos.js';
 
 const DEMOS = {
@@ -49,8 +49,7 @@ export function initCases({ audio, motion, arthx, animation, onError, onLayout }
       const load = () => { if (!shot.hasAttribute('src')) for (const [name, value] of from) shot.setAttribute(name, value); };
       if (!shot.complete) for (const [name] of from) shot.removeAttribute(name);
       for (const t of ['pointerenter', 'focus', 'click']) swap.addEventListener(t, load);
-      view.append(stage, swap);
-      pick('demo', false);
+      inPlace(() => { view.append(stage, swap); pick('demo', false); fit(); });
       return { ...demo, demo, pick, stage };
     })();
     live.set(view, task);
