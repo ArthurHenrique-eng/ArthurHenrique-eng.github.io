@@ -1165,20 +1165,13 @@ html:not(.js) :is(.needs-js, .tech__mark) {
     grid-template-columns: minmax(0, 1fr);
     row-gap: 150px;
   }
-  .perch--work {
-    top: auto;
-    right: 0;
-    bottom: 0;
+  /* Os dois na mesma linha da grade: o Arthx senta na borda de cima do cartão. */
+  .perch--work,
+  .steps {
+    grid-row: 2;
   }
   .perch--work {
-    position: relative;
-    grid-row: 2;
-    justify-self: end;
-    width: var(--s);
-    height: 0;
-    margin-bottom: -150px;
-    transform: translate(8%, calc(var(--s) * -0.775));
-    bottom: auto;
+    right: 0;
   }
 }
 

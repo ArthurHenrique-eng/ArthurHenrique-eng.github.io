@@ -75,6 +75,16 @@ test('descer e subir a página: ele passa por todas as seções, em ordem, sem e
   await p.context().close();
 });
 
+test('todo lugar onde o Arthx pousa tem espaço para ele, do celular à tela larga', async () => {
+  for (const [width, height] of [[390, 844], [768, 1024], [1024, 768], [1440, 900]]) for (const url of ['index.html', 'projetos.html', 'experiencias.html']) {
+    const p = await site.open(url, { viewport: { width, height } });
+    const spots = await p.evaluate(() => [...document.querySelectorAll('[data-perch]')].map(el => { const r = el.getBoundingClientRect(), mid = r.left + r.width / 2; return { host: el.closest('[data-host]')?.dataset.host ?? el.className, w: r.width, h: r.height, inside: mid > 0 && mid < innerWidth }; }));
+    assert.ok(spots.length > 0);
+    for (const s of spots) assert.ok(s.w > 90 && Math.abs(s.w - s.h) < 1 && s.inside, `${url} ${width}px, ${s.host}: ${s.w.toFixed(0)} x ${s.h.toFixed(0)}`);
+    await p.context().close();
+  }
+});
+
 test('na pilha de projetos a seção muda uma vez por cartão, sem ir e voltar', async () => {
   const p = await site.open();
   const seen = await p.evaluate(async () => {
