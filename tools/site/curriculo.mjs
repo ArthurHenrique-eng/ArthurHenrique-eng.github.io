@@ -6,6 +6,7 @@ import { LIVE, PROJECTS } from '../../js/data/projetos.js';
 import { CERTIFICATES, SCHOOL_NAMES, TOTAL } from '../../js/data/certificados.js';
 import { TECHS, TOOLS, proof } from '../../js/data/tecnologias.js';
 import { listed } from '../../js/data/resumo.js';
+import { RESUME, mail, whatsapp } from '../../js/data/mensagens.js';
 
 export const PDF = 'assets/curriculo-arthur-barbosa.pdf';
 const short = (url) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
@@ -33,8 +34,8 @@ export const curriculo = (version) => plainPage(version, {
         <p class="sheet__role">${esc(PERSON.role)}</p>
         <ul class="sheet__contact">
           <li>${esc(PERSON.city)}</li>
-          <li><a href="https://wa.me/${PHONE.digits}">${PHONE.shown}</a></li>
-          <li><a href="mailto:${EMAIL}">${EMAIL}</a></li>
+          <li><a href="${esc(whatsapp(RESUME.message))}">${PHONE.shown}</a></li>
+          <li><a href="${esc(mail(RESUME))}">${EMAIL}</a></li>
           <li><a href="${CHANNELS.linkedin.url}">${short(CHANNELS.linkedin.url)}</a></li>
           <li><a href="${CHANNELS.github.url}">${short(CHANNELS.github.url)}</a></li>
           <li><a href="${SITE}">${short(SITE)}</a></li>

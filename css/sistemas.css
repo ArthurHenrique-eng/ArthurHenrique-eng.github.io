@@ -480,16 +480,43 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+/* No celular o painel fica curto: cores em uma fila, os dois interruptores lado a lado e o volume só com o som ligado. */
 @media (max-width: 480px) {
+  .island__panel {
+    gap: 14px;
+  }
   .panel__set {
-    grid-template-columns: minmax(0, 1fr);
+    gap: 12px 8px;
   }
   .panel__acts {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .panel__act {
+    padding-inline: 12px;
+  }
   .swatches__row {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .swatches label {
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    padding: 9px 0 8px;
+    border-radius: var(--r-campo);
+    font-size: var(--t-rotulo);
+  }
+  .sound,
+  .panel__motion {
+    display: contents;
+  }
+  .sound input,
+  .panel__set .panel__note {
+    order: 1;
+    grid-column: 1 / -1;
+  }
+  .sound input:disabled {
+    display: none;
   }
 }
 /* Sem JavaScript, a cápsula é uma barra de links comum. */

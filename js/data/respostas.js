@@ -109,7 +109,7 @@ const TOPICS = [
     links: [go('todas-experiencias', 'Ver o percurso'), go('experiencia', 'Ver o freelance')],
   },
   {
-    id: 'equipe', words: ['equipe', 'time', 'grupo', 'colaborac', 'em conjunto'],
+    id: 'equipe', words: ['equipe', 'em time', 'um time', 'em grupo', 'colaborac', 'em conjunto'],
     text: 'Sim. O Talentix foi feito em equipe no curso técnico. No histórico do repositório, as entregas dele são a API em Python, o diagrama de classes, o login e o painel do candidato.',
     links: [go('talentix', 'Ver o Talentix'), out(PROJECTS.find((one) => one.id === 'talentix').roleLink.url, 'Ver as entregas dele')],
   },
@@ -127,7 +127,7 @@ const TOPICS = [
     id: 'arthx', ask: 'Quem é o Arthx?',
     words: ['arthx', 'mascote', 'quem e voce', 'bolinha', 'bola vermelha', 'personagem', 'figurino', 'roupa'],
     text: 'Sou eu: o mascote deste portfólio, uma bola vermelha em 3D. Troco de roupa conforme o assunto, abro o mapa do site e respondo perguntas.',
-    links: [{ act: 'provador', label: 'Trocar a minha roupa' }, { act: 'visita', label: 'Fazer a visita guiada' }],
+    links: [{ act: 'provador', label: 'Vestir o Arthx' }, { act: 'visita', label: 'Fazer a visita guiada' }],
   },
   {
     id: 'robo', words: ['voce e uma ia', 'voce e ia', 'voce e um robo', 'robo', 'e humano', 'e gente', 'modelo de linguagem', 'como voce funciona', 'como funciona o assistente'],

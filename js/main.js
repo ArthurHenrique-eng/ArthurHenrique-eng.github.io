@@ -78,6 +78,7 @@ const soon = (fn) => setTimeout(fn, 0);
 
 // ------------------------------------------------------- página e Arthx
 /** Partes sem lugar próprio para ele: o Arthx fica na vizinha. */
+const FIRST = { inicio: 'inicio', projetos: 'todos-projetos', experiencias: 'todas-experiencias' };
 const HOST = { resumo: 'sobre', projetos: 'human3d', certificados: 'formacao', duvidas: 'contato' };
 let section = null, started = false, travelling = false, trip = 0;
 const spot = () => HOST[section] ?? section;
@@ -128,8 +129,10 @@ bus.on('nav:end', async () => {
 bus.on('arthx:poke', () => { if (!busy()) openMap($('#ilhaArthx')); });
 let hovered = -Infinity;
 bus.on('arthx:hover', () => { if (busy() || engine.behaviour || performance.now() - hovered < 2600) return; hovered = performance.now(); animation.play('feliz'); });
+/** A frase de cada parte, uma vez só. Nas outras páginas ele fala na chegada e fica quieto nos cartões: seriam nove falas seguidas. */
+const greet = (host) => { if (page !== 'inicio' && host !== FIRST[page]) return; const line = lines.lineFor(host, visit.path); if (line) arthx.sayOnce(host, line); };
 bus.on('arthx:land', () => { if (page === 'inicio' && !busy()) motion.dip(arthx.perch); });
-bus.on('arthx:land', ({ host }) => { if (page !== 'inicio' || busy() || tour.isOn === true) return; const line = lines.lineFor(host, visit.path); if (line) arthx.sayOnce(host, line); });
+bus.on('arthx:land', ({ host }) => { if (!busy() && tour.isOn !== true) greet(host); });
 bus.on('theme:accent', (accent) => { if (started) arthx.say(lines.ACCENT[accent]); });
 for (const w of ['radial', 'show', 'dress']) { bus.on(`${w}:open`, () => { trip++; engine.stop(); }); bus.on(`${w}:close`, () => { if (!motion.calm) engine.start(); soon(() => { story.pending = true; story.settle(); }); }); }
 bus.on('motion:change', (calm) => { if (calm) engine.stop(); else { engine.start(); bring3D(); } });
@@ -157,7 +160,7 @@ function onHome(key, value, there) {
   session.setItem(KEEP[key], value);
   nav.go(key === 'tech' ? 'tecnologias' : 'duvidas');
 }
-const openTech = (id) => onHome('tech', id, () => { nav.go('tecnologias', { focus: false }); techs.focus(id); });
+const openTech = (id) => onHome('tech', id, () => { nav.go('tecnologias', { focus: false, at: techs.at }); techs.focus(id); });
 const ask = (question) => onHome('ask', question, () => { nav.go('duvidas', { focus: false }); assistant.ask(question, { focus: true }); });
 function perform(run, from) {
   if (run.act) acts.run(run.act, from);
@@ -172,7 +175,7 @@ function perform(run, from) {
 const layout = () => { window.ScrollTrigger?.refresh(true); nav.read(); };
 [certs, techs, filter, order, assistant, cases] = await Promise.all([
   load('certificados', () => import('./ui/certificates.js'), (m) => m.initCertificates({ audio, onFilter: layout, onClose: (row) => { if (row && story.look(row, { seconds: 1.1, now: true })) arthx.actor.gesture('nod'); } })),
-  load('tecnologias', () => import('./ui/tech.js'), (m) => m.initTech({ audio, motion, onProject: (id, from) => show.open(id, from), onCourse: (id, from) => certs.open(id, from), onPick: (id, chip, panel) => { story.react(chip, panel); if (spot() === 'tecnologias') arthx.say(lines.TECH[id]); } })),
+  load('tecnologias', () => import('./ui/tech.js'), (m) => m.initTech({ audio, motion, nav, arthx, onProject: (id, from) => show.open(id, from), onCourse: (id, from) => certs.open(id, from), onPick: (id, chip, panel) => { story.react(chip, panel); if (spot() === 'tecnologias') arthx.say(lines.TECH[id]); } })),
   load('filtro de projetos', () => import('./ui/projects.js'), (m) => m.initProjects({ audio, onChange: () => {
     layout();
     const h = arthx.hosts.get(arthx.host);
@@ -223,7 +226,6 @@ for (const t of ['pointerdown', 'pointermove', 'keydown', 'scroll', 'touchstart'
 awake();
 
 // ------------------------------------------------------------- começar
-const FIRST = { inicio: 'inicio', projetos: 'todos-projetos', experiencias: 'todas-experiencias' };
 nav.settle();                                                     // as partes interativas mudaram a altura da página
 nav.watch();
 {
@@ -245,7 +247,7 @@ if (page === 'inicio') {
   else if (waiting.tech) openTech(waiting.tech);
   else if (waiting.ask) ask(waiting.ask);
   else await load('abertura', () => import('./ui/hero.js'), (m) => m.opening({ motion, arthx, audio, session, hint }));
-}
+} else setTimeout(() => { if (!busy()) greet(arthx.host); }, 900);   // nas outras páginas ele já está no lugar: cumprimenta de lá
 
 // ---------------------------------------------------------------- Arthx 3D
 let model = null;

@@ -60,7 +60,6 @@ export function sharing(id, page = 'inicio') {
   return { name: id === 'inicio' || !name ? 'este site' : name, title: one ? `${one.name}, projeto de ${PERSON.name}` : id === 'inicio' || !name ? `Portfólio de ${PERSON.name}` : `${name}, no portfólio de ${PERSON.name}`, url: addressOf(file, hash) };
 }
 
-/** Um botão discreto ao lado de cada título de seção e no pé de cada projeto. */
 /** Põe o botão na mesma linha do texto. Mudar o título de lugar no documento derruba o foco: ele volta em seguida. */
 function beside(text, button) {
   const row = el('div', { class: 'titled' }), focused = document.activeElement === text;
@@ -68,6 +67,7 @@ function beside(text, button) {
   row.append(text, button);
   if (focused) text.focus({ preventScroll: true });
 }
+/** Um botão discreto ao lado de cada título de seção e do tipo de cada projeto. */
 export function initShare({ page, menu }) {
   for (const title of $$('main .title')) {
     const id = title.closest('[data-section]')?.dataset.section ?? title.closest('section[id]')?.id;

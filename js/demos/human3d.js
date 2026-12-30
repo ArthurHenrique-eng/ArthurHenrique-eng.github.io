@@ -32,16 +32,33 @@ export function frame(boxes) {
 }
 
 const SRC = 'assets/img/optimized/human3d-esqueleto.webp';
+/** Até onde, em pixels, um toque fora ainda vale para a parte mais próxima. */
+const REACH = 56;
 
 export function mount(root, { audio, arthx, animation }) {
   const image = () => el('img', { src: SRC, width: 677, height: 1751, alt: '', loading: 'lazy', decoding: 'async', draggable: false });
   const lit = el('div', { class: 'bones__lit', hidden: true }, image());
   const hits = ZONES.map((z) => z.boxes.map((b) => {
-    const spot = el('button', { class: 'bones__spot', type: 'button', tabIndex: -1, 'aria-hidden': 'true', 'data-zone': z.id, on: { click: () => pick(z.id) } });
+    const spot = el('i', { class: 'bones__spot', 'data-zone': z.id });
     Object.assign(spot.style, { left: `${b[0]}%`, top: `${b[1]}%`, width: `${b[2] - b[0]}%`, height: `${b[3] - b[1]}%` });
     return spot;
   })).flat();
   const plane = el('div', { class: 'bones__plane' }, el('div', { class: 'bones__base' }, image()), lit, hits);
+  // O dedo é maior que um osso: o toque vale para a parte mais próxima. Por teclado e leitor de tela, os nomes ao lado fazem o mesmo.
+  const nearest = ({ clientX: x, clientY: y }) => {
+    let id = null, least = REACH;
+    for (const h of hits) {
+      const r = h.getBoundingClientRect(), far = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom));
+      if (far < least) { least = far; id = h.dataset.zone; }
+    }
+    return id;
+  };
+  const near = (id) => { for (const h of hits) h.classList.toggle('is-near', h.dataset.zone === id); };
+  const view = el('div', { class: 'bones__view', 'aria-hidden': 'true', on: {
+    click: (e) => { const id = nearest(e); if (id) pick(id); },
+    pointermove: (e) => { if (e.pointerType === 'mouse') near(nearest(e)); },
+    pointerleave: () => near(null),
+  } }, plane);
   const name = el('h4'), text = el('p'), tag = el('p', { class: 'bones__tag' });
   const alone = el('button', { class: 'btn btn--quiet btn--small', type: 'button', 'aria-pressed': 'false', disabled: true, on: { click: () => isolate(!root.hasAttribute('data-alone')) } }, icon('isolar'), 'Isolar');
   const whole = el('button', { class: 'btn btn--quiet btn--small', type: 'button', disabled: true, on: { click: () => pick(null) } }, icon('corpo'), 'Corpo inteiro');
@@ -82,12 +99,12 @@ export function mount(root, { audio, arthx, animation }) {
     if (!quiet) audio.play(on ? 'ligar' : 'fechar');
   }
   for (const label of $$('.bones__pick', set)) {
-    label.addEventListener('pointerenter', () => hits.forEach((h) => h.classList.toggle('is-near', h.dataset.zone === label.dataset.zone)));
-    label.addEventListener('pointerleave', () => hits.forEach((h) => h.classList.remove('is-near')));
+    label.addEventListener('pointerenter', () => near(label.dataset.zone));
+    label.addEventListener('pointerleave', () => near(null));
   }
   root.classList.add('bones');
   root.append(
-    el('div', { class: 'bones__view' }, plane),
+    view,
     el('div', { class: 'bones__side' }, el('div', { class: 'bones__sheet', role: 'status' }, name, text, tag), el('div', { class: 'acts bones__acts' }, alone, whole), set));
   now = undefined;
   pick(null);

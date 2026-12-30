@@ -3,7 +3,7 @@
 
 /** Ao chegar a cada parte. `recrutador` e `projeto` valem quando a pessoa escolheu um caminho na abertura. */
 export const SECTIONS = {
-  sobre: { recrutador: 'O resumo ali embaixo já sai pronto para copiar.', projeto: 'É com ele que você vai conversar.' },
+  sobre: { padrao: 'Ele é o da foto. Eu sou a parte redonda.', recrutador: 'O resumo ali embaixo já sai pronto para copiar.', projeto: 'É com ele que você vai conversar.' },
   human3d: { padrao: 'Escolha uma parte do corpo. Eu conto o resto.', recrutador: 'React na tela, Three.js no 3D, PHP e PostgreSQL por trás.', projeto: 'Um sistema deste tamanho também começou com uma conversa.' },
   churrasplan: { padrao: 'Mexa nos números. Eu cuido da brasa.', recrutador: 'Aqui o código está aberto. Pode conferir a conta.', projeto: 'Ferramenta pequena, problema real. Dá para fazer a sua.' },
   enemtri: { padrao: 'Prova é comigo. Responda a questão.', recrutador: 'A parte difícil é explicar a nota. Veja a régua.' },
@@ -11,8 +11,11 @@ export const SECTIONS = {
   ia: { padrao: 'Hipótese, teste e evidência.', recrutador: 'Clique em uma etapa e veja quem decide.' },
   tecnologias: { padrao: 'Escolha uma. Eu mostro a prova.' },
   formacao: { padrao: 'Eu só uso o capelo. Quem estuda é ele.' },
+  experiencia: { padrao: 'Primeiro o combinado por escrito. Depois o código.', recrutador: 'Falta a primeira vaga na área. Pode ser a sua.' },
   briefing: { padrao: 'Me conta. Eu organizo.', recrutador: 'É uma vaga? Vá direto para o contato.' },
   contato: { padrao: 'Manda uma mensagem!', recrutador: 'A mensagem de vaga já vai começada.', projeto: 'Se preferir, comece pelo briefing.' },
+  'todos-projetos': { padrao: 'Filtre à vontade. Eu mudo de cartão junto.' },
+  'todas-experiencias': { padrao: 'Tudo em ordem, e sem enfeite.' },
 };
 export const lineFor = (host, path) => SECTIONS[host]?.[path] ?? SECTIONS[host]?.padrao ?? null;
 

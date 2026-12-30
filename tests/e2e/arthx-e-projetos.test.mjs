@@ -1,6 +1,7 @@
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { DESKTOP, PHONE, lab, settled } from './apoio.mjs';
+import { stops } from '../../js/data/visita.js';
 
 let site;
 before(async () => { site = await lab(); });
@@ -10,7 +11,7 @@ const jump = (p, id) => p.evaluate(i => document.getElementById(i).scrollIntoVie
 
 test('no 3D, cada seção veste o figurino certo e o Arthx pousa nela', async () => {
   const p = await site.open('index.html', { ...DESKTOP, gl: true });
-  const expected = [['sobre', 'casual', 'casual'], ['human3d', 'cientista', 'human3d'], ['churrasplan', 'casual', 'churrasplan'], ['enemtri', 'estudante', 'enemtri'], ['talentix', 'executivo', 'talentix'], ['tecnologias', 'programador', 'developer'], ['formacao', 'estudante', 'student'], ['experiencia', 'executivo', 'executive'], ['contato', 'social', 'contact']];
+  const expected = [['sobre', 'casual', 'casual'], ['human3d', 'cientista', 'human3d'], ['churrasplan', 'casual', 'churrasplan'], ['enemtri', 'estudante', 'enemtri'], ['talentix', 'executivo', 'talentix'], ['ia', 'cientista', 'scientist'], ['tecnologias', 'programador', 'developer'], ['formacao', 'estudante', 'student'], ['experiencia', 'executivo', 'executive'], ['briefing', 'executivo', 'developer'], ['contato', 'social', 'contact']];
   for (const [id, personality, outfit] of expected) {
     await jump(p, id);
     await p.waitForFunction(([i, o]) => site.engine.state.context === i && site.wardrobe.current === o && !site.arthx.flight && document.querySelector(`[data-host="${i}"] .stage`), [id, outfit]);
@@ -97,18 +98,25 @@ test('a apresentação cabe inteira em janela baixa, com as setas à mostra', as
   await p.context().close();
 });
 
-test('a visita guiada passa por seis paradas no ritmo da pessoa', async () => {
-  const p = await site.open('projetos.html');
-  await p.click('#ilhaMenu'); await p.click('#visita');
-  await p.waitForURL('**/index.html');
-  await p.waitForFunction(() => document.documentElement.dataset.ready === '1' && !document.querySelector('.tour').hidden);
-  await p.evaluate(async () => { window.site = (await import(document.querySelector('script[type=module]').src)).portfolio; });
-  for (const id of ['human3d', 'churrasplan', 'enemtri', 'talentix', 'tecnologias', 'contato']) {
+// Decisão de 30/12/2026: a visita deixou de ser só de projetos e virou do site inteiro (item 9 da auditoria).
+// O caminho completo no computador, com as cores, está em auditoria.test.mjs. Aqui é no celular, para quem quer um projeto.
+test('a visita guiada passa por todas as paradas no ritmo da pessoa, também no celular', async () => {
+  const p = await site.open('index.html', PHONE);
+  await p.evaluate(() => site.visit.choose('projeto'));
+  await p.evaluate(() => site.tour.start());
+  const list = stops('projeto').map(s => s.id);
+  assert.ok(list.includes('briefing') && !stops('recrutador').some(s => s.id === 'briefing'), 'o briefing só entra na visita de quem quer um projeto');
+  for (const id of list) {
     await settled(p);
     assert.equal(await p.evaluate(() => site.engine.state.context), id);
-    const r = await p.evaluate(() => { const b = document.querySelector('.tour').getBoundingClientRect(); return b.bottom <= innerHeight && b.left >= 0 && b.right <= innerWidth; });
-    assert.ok(r, `${id}: barra na tela`);
-    await p.click('.tour .acts button:last-child');
+    const r = await p.evaluate(() => {
+      const tour = document.querySelector('.tour'), b = tour.getBoundingClientRect(), stage = document.querySelector('.stage').getBoundingClientRect();
+      return { bar: b.bottom <= innerHeight && b.left >= 0 && b.right <= innerWidth, touch: Math.min(...[...tour.querySelectorAll('button')].map(n => n.getBoundingClientRect().height)), him: site.arthx.tucked === 0 || stage.top + stage.height * 0.787 <= b.top + 2 };
+    });
+    assert.ok(r.bar, `${id}: barra na tela`);
+    assert.ok(r.touch >= 44, `${id}: alvo de ${r.touch}px`);
+    assert.ok(r.him, `${id}: o Arthx não fica atrás da barra`);
+    await p.click('.tour .btn--main');
   }
   assert.equal(await p.evaluate(() => document.querySelector('.tour').hidden), true);
   await p.context().close();

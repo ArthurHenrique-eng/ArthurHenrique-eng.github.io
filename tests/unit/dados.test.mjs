@@ -131,7 +131,7 @@ test('O assistente responde com os dados do site, sem confundir assuntos', () =>
     'Você tem experiência com Java?': 'tecnologia:java', 'sabe javascript?': 'tecnologia:js', 'quais projetos usam Python?': 'tecnologia:python',
     'quais projetos estão no ar': 'no-ar', 'Quanto custa um site?': 'preco', 'preciso de um site para minha loja': 'freelance',
     'ele usa IA?': 'ia', 'você é uma IA?': 'robo', 'me fala do human 3d': 'projeto:human3d', 'onde ele mora?': 'lugar', 'fala inglês?': 'idiomas',
-    'tem vaga para estágio?': 'disponibilidade', 'quando ele se forma?': 'formacao', 'ele sabe C#?': 'tecnologia:csharp', oi: 'oi',
+    'tem vaga para estágio?': 'disponibilidade', 'quando ele se forma?': 'formacao', 'ele sabe C#?': 'tecnologia:csharp', oi: 'oi', 'ele já trabalhou em time?': 'equipe', 'qual o melhor time do mundo?': 'fora',
   };
   for (const [q, id] of Object.entries(ids)) assert.equal(answer(q).id, id, q);
   assert.match(answer('certificados').text, /14 certificados e 926 horas/);

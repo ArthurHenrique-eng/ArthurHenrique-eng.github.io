@@ -27,7 +27,7 @@ export class RadialMenu {
     this.hint = el('span');
     this.say = el('p', { class: 'radial__say', 'aria-hidden': 'true' }, this.name, this.hint);
     this.live = el('p', { class: 'sr', role: 'status' });
-    this.acts = el('div', { class: 'radial__acts' }, el('button', { class: 'btn btn--quiet btn--small', type: 'button', on: { click: (e) => { this.close({ leave: true }).then(() => onFitting(e)); } } }, icon('roupa'), 'Trocar a roupa dele'));
+    this.acts = el('div', { class: 'radial__acts' }, el('button', { class: 'btn btn--quiet btn--small', type: 'button', on: { click: (e) => { this.close({ leave: true }).then(() => onFitting(e)); } } }, icon('roupa'), 'Vestir o Arthx'));
     this.groups = AREAS.map(([id, name]) => el('div', { class: 'radial__group', role: 'group', 'aria-label': name, 'data-area': id },
       el('p', { class: 'radial__cat', 'aria-hidden': 'true' }, name), this.items.filter((_, i) => i >= CORNERS.length && this.options[i].area === id)));
     this.first = el('div', { class: 'radial__mains', role: 'group', 'aria-label': 'Principais' }, this.items.slice(0, CORNERS.length));

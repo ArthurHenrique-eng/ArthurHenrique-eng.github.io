@@ -126,7 +126,7 @@ export class Island {
       el('div', { class: 'panel__set' }, this.#colors(), this.#sound(), this.#motionToggle()),
       el('div', { class: 'panel__acts' },
         act('visita', 'Visita guiada', { id: 'visita' }, (from) => this.onTour(from)),
-        act('roupa', 'Trocar a roupa do Arthx', { id: 'provadorAbrir' }, (from) => this.onFitting(from)),
+        act('roupa', 'Vestir o Arthx', { id: 'provadorAbrir' }, (from) => this.onFitting(from)),
         act('atalhos', 'Atalhos do teclado', { id: 'atalhosAbrir', class: 'panel__act only-keys' }, (from) => this.onHelp(from))),
       el('nav', { class: 'panel__go', 'aria-label': 'Atalhos' }, el('ul', {}, SHORT.map((id) => link(id)), HIDDEN_LINKS.map((id) => link(id, true)))),
     );

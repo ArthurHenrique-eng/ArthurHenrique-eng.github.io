@@ -25,6 +25,7 @@ export class GuidedTour {
     this.quit = el('button', { class: 'btn btn--quiet tour__stop', type: 'button', on: { click: () => this.stop() } }, 'Parar');
     this.bar = el('section', { class: 'tour', 'aria-label': 'Visita guiada', hidden: true }, el('div', { class: 'tour__track', 'aria-hidden': 'true' }, this.fill), this.status, el('div', { class: 'acts' }, this.quit, this.back, this.next));
     document.body.append(this.bar);
+    addEventListener('resize', () => { if (this.isOn) this.#room(); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.isOn && !e.defaultPrevented && !$('dialog[open]')) { e.preventDefault(); this.stop(); } });
     bus.on('nav:start', ({ dest }) => { if (this.isOn && !this.leading) this.stop({ why: dest.kind === 'link' || dest.kind === 'mail' ? null : 'Visita encerrada. Para recomeçar, abra os ajustes na cápsula do topo.', leave: true }); });
     const query = new URLSearchParams(location.search);
@@ -40,11 +41,13 @@ export class GuidedTour {
     this.plan = new Itinerary(stops(this.visit.path));
     this.bar.hidden = false;
     document.documentElement.classList.add('has-tour');
-    document.documentElement.style.setProperty('--tour-h', `${this.bar.offsetHeight}px`);
     this.#show();
     this.next.focus({ preventScroll: true });
     this.bus.emit('tour:start');
   }
+
+  /** Reserva no fim da página a altura que a barra tem com o texto de agora, para ela não cobrir o rodapé. */
+  #room() { document.documentElement.style.setProperty('--tour-h', `${this.bar.offsetHeight}px`); }
 
   #step(way) {
     if (way === 'next' && this.plan.isLast) { this.stop({ done: true }); return; }
@@ -59,6 +62,7 @@ export class GuidedTour {
     this.fill.style.transform = `scaleX(${((at + 1) / list.length).toFixed(4)})`;
     this.back.disabled = at === 0;
     this.next.textContent = isLast ? 'Concluir' : 'Próximo';
+    this.#room();
     this.engine.setContext(stop.id, { priority: 'presentation' });
     this.leading = true;
     try { this.nav.go(stop.id, { focus: false }); } finally { this.leading = false; }

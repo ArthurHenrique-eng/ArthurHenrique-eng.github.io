@@ -46,6 +46,7 @@ export class ProjectPresentation {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
       if (e.key === 'ArrowRight') this.turn(1);
       if (e.key === 'ArrowLeft') this.turn(-1);
+      if (e.key === 'Tab') this.#land();                               // quem usa o teclado não espera a entrada: tudo aparece na hora
     });
     for (const b of $$('[data-present]')) { b.hidden = false; b.addEventListener('click', () => this.open(b.dataset.present, b)); }
   }
@@ -146,8 +147,10 @@ export class ProjectPresentation {
     if (this.motion.calm) return;
     const { gsap } = this.motion, parts = [...this.chapter.children];
     gsap.killTweensOf(parts);
-    gsap.fromTo(parts, { x: 44 * way, opacity: 0.35 }, { x: 0, opacity: 1, duration: 0.42, ease: 'assenta', delay, stagger: { each: 0.03, ease: 'power2.out' }, clearProps: 'all' });
+    this.entry = gsap.fromTo(parts, { x: 44 * way, opacity: 0.35 }, { x: 0, opacity: 1, duration: 0.42, ease: 'assenta', delay, stagger: { each: 0.03, ease: 'power2.out' }, clearProps: 'all' });
   }
+
+  #land() { this.tl?.progress(1); this.entry?.progress(1); }
 
   /** Vai a um capítulo deste projeto. */
   go(at) {

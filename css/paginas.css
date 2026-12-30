@@ -15,7 +15,7 @@ main {
   gap: 16px;
   max-width: 56rem;
 }
-.sec__head p {
+.sec__head > p {
   max-width: 46ch;
   color: var(--muted);
   font-size: var(--t-lead);
@@ -676,7 +676,7 @@ main {
   }
 }
 /* A fala fica ao lado dele, e não por cima: ali fica a borda do cartão ou o fim da parte anterior. */
-:is(.card, .study) .stage .say {
+:is(.about, .card, .study, .tech) .stage .say {
   left: 80%;
   bottom: auto;
   top: 48%;
@@ -685,10 +685,10 @@ main {
   transform: translate(-14px, -50%) scale(0.6);
   transform-origin: 0 50%;
 }
-:is(.card, .study) .stage .say.is-on {
+:is(.about, .card, .study, .tech) .stage .say.is-on {
   transform: translate(0, -50%);
 }
-:is(.card, .study) .stage .say::after {
+:is(.about, .card, .study, .tech) .stage .say::after {
   left: -8px;
   top: calc(50% - 7px);
   width: 9px;
@@ -696,7 +696,7 @@ main {
   margin: 0;
   clip-path: polygon(100% 0, 100% 100%, 0 50%);
 }
-.study .stage .say {
+:is(.about, .study, .tech) .stage .say {
   max-width: min(13.5rem, 100vw - 2 * var(--gutter) - 12.5rem);   /* ali ele é maior */
 }
 /* Notebook baixo: aperta as folgas, e o cartão inteiro cabe debaixo da cápsula. */
@@ -1016,6 +1016,11 @@ div.tech__list {
   left: 0;
   transform: translate(-16%, -77.5%);
 }
+/* O segundo lugar dele nesta parte, só em uma coluna: sentado no título, com o trilho passando por trás. */
+.perch--tech-head,
+.tech__again {
+  display: none;
+}
 .tech__proof {
   display: grid;
   gap: 18px;
@@ -1052,6 +1057,9 @@ div.tech__list {
   border-block: 1px solid var(--line);
 }
 .tech__part h4 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   color: var(--muted);
   font-size: var(--t-apoio);
   font-weight: 600;
@@ -1070,7 +1078,11 @@ div.tech__list {
   text-align: left;
   transition: color var(--d-cor);
 }
+.tech__part button span {
+  text-wrap: balance;
+}
 .tech__part button small {
+  flex: none;
   margin-left: auto;
   color: var(--muted);
   font-size: var(--t-rotulo);
@@ -1120,6 +1132,27 @@ div.tech__list {
   .perch--tech {
     top: 176px;
     transform: translate(-10%, -77.5%);
+  }
+  .tech .sec__head {
+    position: relative;
+  }
+  .perch--tech-head {
+    --d: 108px;
+    display: block;
+    left: calc(var(--d) * -0.2);
+    top: 0.13em;
+    transform: translateY(-77.5%);
+    font-size: 2.625rem;
+  }
+  .tech__side {
+    scroll-margin-top: calc(var(--clear) - 34px);
+  }
+  .tech__pick {
+    scroll-margin-top: calc(var(--clear) + 20px);
+  }
+  .tech__again {
+    display: inline-flex;
+    justify-self: start;
   }
 }
 @media (max-width: 560px) {
@@ -1559,7 +1592,8 @@ div.tech__list {
 @media (max-width: 900px) {
   .work__grid {
     grid-template-columns: minmax(0, 1fr);
-    row-gap: 150px;
+    row-gap: 128px;
+    margin-top: 28px;
   }
   /* Os dois na mesma linha da grade: o Arthx senta na borda de cima do cartão. */
   .perch--work,
@@ -1568,6 +1602,29 @@ div.tech__list {
   }
   .perch--work {
     right: 0;
+  }
+  /* Ele fica à direita e os botões logo acima: a fala vai para o lado livre, o esquerdo. */
+  .work .stage .say {
+    right: 80%;
+    left: auto;
+    top: 48%;
+    bottom: auto;
+    max-width: min(17rem, 100vw - 2 * var(--gutter) - 11rem);
+    text-align: left;
+    transform: translate(14px, -50%) scale(0.6);
+    transform-origin: 100% 50%;
+  }
+  .work .stage .say.is-on {
+    transform: translate(0, -50%);
+  }
+  .work .stage .say::after {
+    right: -8px;
+    left: auto;
+    top: calc(50% - 7px);
+    width: 9px;
+    height: 14px;
+    margin: 0;
+    clip-path: polygon(0 0, 0 100%, 100% 50%);
   }
 }
 
@@ -1910,10 +1967,7 @@ div.tech__list {
 }
 @media (max-width: 900px) {
   .seat {
-    margin-top: 172px;
-  }
-  .tools + .seat {
-    margin-top: 208px;
+    margin-top: 208px;   /* ele e a fala, sem encostar no texto de cima */
   }
   .perch--page {
     --d: 140px;

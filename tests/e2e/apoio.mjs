@@ -22,8 +22,8 @@ export async function lab() {
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=user-gesture-required'] });
   return {
     base,
-    /** Abre uma página. Sem `gl`, o 3D é bloqueado e o Arthx fica em imagem: é o caminho dos aparelhos sem WebGL. */
-    async open(url = 'index.html', { gl = false, first = false, js = true, ...options } = DESKTOP) {
+    /** Abre uma página. Sem `gl`, o 3D é bloqueado e o Arthx fica em imagem: é o caminho dos aparelhos sem WebGL. `plain` é para as páginas sem o Arthx (currículo e 404). `init` roda na página antes de tudo. */
+    async open(url = 'index.html', { gl = false, first = false, js = true, plain = false, init = null, ...options } = DESKTOP) {
       const context = await browser.newContext({ locale: 'pt-BR', javaScriptEnabled: js, ...options }), page = await context.newPage();
       page.setDefaultTimeout(15_000);
       page.problems = [];
@@ -33,8 +33,9 @@ export async function lab() {
       if (!gl) await page.route('**/vendor/three/**', r => r.abort());
       await page.route(u => !u.href.startsWith(base) && /^https?:/.test(u.protocol), r => r.fulfill({ status: 200, contentType: 'text/html', body: '<title>externo</title>' }));
       if (!first && js) await page.addInitScript(() => sessionStorage.setItem('arthx-abertura', '1'));
+      if (init) await page.addInitScript(init);
       await page.goto(base + url);
-      if (js) {
+      if (js && !plain) {
         await page.waitForFunction(() => document.documentElement.dataset.ready === '1');
         await page.evaluate(async () => { const src = document.querySelector('script[type=module]').src; window.site = (await import(src)).portfolio; });
         if (gl) await page.waitForFunction(() => document.querySelector('.stage.is-3d'), null, { timeout: 45_000 });

@@ -384,6 +384,7 @@
   min-height: 380px;
   border-radius: var(--r-tela);
   background: var(--paper);
+  cursor: pointer;
 }
 .bones__plane {
   position: absolute;
@@ -413,11 +414,7 @@
 }
 .bones__spot {
   position: absolute;
-  padding: 0;
-  border: 0;
   border-radius: var(--r-linha);
-  background: none;
-  cursor: pointer;
   transition: background-color var(--d-cor);
 }
 .bones__spot.is-near:not(.is-on) {

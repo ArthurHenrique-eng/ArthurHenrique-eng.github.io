@@ -39,7 +39,7 @@
   margin-top: 16px;
   color: var(--muted);
 }
-.sheet__contact li {
+.sheet__contact :is(li, a) {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -133,6 +133,14 @@
   color: var(--muted);
   font-size: var(--t-apoio);
 }
+/* No toque, o endereço de cada projeto também vira um alvo de 44 px. */
+@media screen and (pointer: coarse) {
+  .sheet h3 a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
 @media (max-width: 760px) {
   .sheet > section,
   .sheet dl > div,
@@ -204,7 +212,7 @@
     gap: 1.5pt 16pt;
     margin: 0;
   }
-  .sheet__contact li {
+  .sheet__contact :is(li, a) {
     min-height: 0;
   }
   .sheet a {

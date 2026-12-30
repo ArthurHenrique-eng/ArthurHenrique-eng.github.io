@@ -12,9 +12,10 @@ export function pickTechs({ query = '', level = '' } = {}) {
   return TECHS.filter((t) => found(`${t.name} ${GROUPS[t.group]}`, query) && (!level || proof(t.id).levels.includes(level)));
 }
 
-export function initTech({ audio, motion, onProject, onCourse, onPick }) {
+export function initTech({ audio, motion, nav, arthx, onProject, onCourse, onPick }) {
   const box = $('#tecEscolha'), panel = $('#provas');
   if (!box || !panel) return null;
+  const side = panel.parentElement, stacked = matchMedia('(max-width: 900px)');
   let choice = { query: '', level: '' }, picked = null;
   const chips = new Map();
   const search = searchBox('Buscar tecnologia', 'Buscar tecnologia', (query) => { choice = { ...choice, query }; apply(); });
@@ -57,6 +58,7 @@ export function initTech({ audio, motion, onProject, onCourse, onPick }) {
       block('Cursos', 'certificado', p.courses.map((c) => el('button', { type: 'button', on: { click: (e) => onCourse(c.id, e.currentTarget) } }, el('span', {}, c.name), el('small', {}, c.hours ? `${c.hours} h` : ''), icon('right'))),
         said && `${said}. É a carga completa ${p.courses.length > 1 ? 'dos cursos' : 'do curso'}, não só a parte de ${p.name}.`),
       missing && el('div', { class: 'tech__part tech__gap' }, el('h4', {}, icon('trava'), 'O que falta'), el('p', {}, missing.have), el('p', {}, missing.next)),
+      el('button', { class: 'btn btn--quiet btn--small tech__again', type: 'button', on: { click: again } }, icon('topo'), 'Escolher outra'),
     ].filter(Boolean));
   }
   function pick(id, { quiet = false } = {}) {
@@ -67,9 +69,28 @@ export function initTech({ audio, motion, onProject, onCourse, onPick }) {
     status.textContent = `${proof(id).name}: ${summary(id)}`;
     audio.play('toque');
     if (!motion.calm) motion.gsap.fromTo(panel, { scaleY: 0.94, scaleX: 1.02 }, { scaleX: 1, scaleY: 1, duration: 0.8, ease: 'arthx', transformOrigin: '50% 0', clearProps: 'transform' });
-    onPick?.(id, chips.get(id).chip, panel);
+    const input = chips.get(id).input, tapped = stacked.matches && !input.matches(':focus-visible');   // com as setas do teclado a página não anda
+    if (tapped) nav.scrollTo(side).then(() => onPick?.(id, side, panel)); else onPick?.(id, chips.get(id).chip, panel);
   }
+  function again() {
+    audio.play('toque');
+    chips.get(picked).input.focus({ preventScroll: true });
+    nav.scrollTo(box);
+  }
+
+  // Em uma coluna só a ficha fica longe do título. O Arthx recebe a pessoa no título e desce para a ficha quando ela chega à tela.
+  const top = $('.perch--tech-head'), beside = $('.perch--tech');
+  let near = false;
+  const seat = () => { if (top && beside) arthx.moveHost?.('tecnologias', stacked.matches && !near ? top : beside); };
+  if (window.IntersectionObserver) new IntersectionObserver(([e]) => { near = e.isIntersecting || e.boundingClientRect.top < 0; seat(); }, { rootMargin: '0px 0px -45% 0px' }).observe(side);
+  stacked.addEventListener('change', seat);
   panel.hidden = false;
   fill(TECHS[0].id);
-  return { pick, focus(id) { pick(id, { quiet: true }); chips.get(id)?.input.focus({ preventScroll: true }); }, get picked() { return picked; } };
+  return {
+    pick,
+    /** Para onde rolar quando alguém pede uma tecnologia de fora daqui: em uma coluna, direto para a ficha. */
+    get at() { return stacked.matches ? side : null; },
+    focus(id) { pick(id, { quiet: true }); if (stacked.matches) nav.focus(panel); else chips.get(id)?.input.focus({ preventScroll: true }); },
+    get picked() { return picked; },
+  };
 }

@@ -39,8 +39,8 @@ export class Navigation {
 
   isHere(d) { return d.kind === 'top' || ((d.kind === 'section' || d.kind === 'page') && d.page === this.file); }
 
-  /** Vai a um destino. Devolve false se ele não existir. Com `focus: false`, quem chamou cuida do foco. */
-  go(id, { focus = true } = {}) {
+  /** Vai a um destino. Devolve false se ele não existir. Com `focus: false`, quem chamou cuida do foco. `at` é um ponto dentro do destino. */
+  go(id, { focus = true, at = null } = {}) {
     const d = destination(id);
     if (!d) return false;
     if (!this.isHere(d)) {
@@ -52,7 +52,7 @@ export class Navigation {
     const target = d.hash && d.hash !== 'inicio' ? this.#target(d.hash) : null;
     const url = target ? `#${d.hash}` : location.pathname + location.search;
     if (location.hash !== (target ? `#${d.hash}` : '')) history.pushState(null, '', url);
-    this.#travel(d, target, focus ? target ?? $('main') : null);
+    this.#travel(d, at ?? target, focus ? target ?? $('main') : null);
     return true;
   }
 

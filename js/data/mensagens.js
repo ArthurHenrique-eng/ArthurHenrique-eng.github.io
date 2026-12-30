@@ -9,6 +9,12 @@ export const GENERAL = {
 
 export const forIntent = (id) => (INTENTS[id] ? { subject: INTENTS[id].subject, message: INTENTS[id].message } : GENERAL);
 
+/** Quem abre um canal pelo currículo já chega falando de vaga. */
+export const RESUME = {
+  subject: 'Vaga para Arthur Barbosa',
+  message: 'Olá, Arthur! Vi seu currículo no portfólio e quero conversar sobre uma vaga.',
+};
+
 export const forProject = (one) => ({
   subject: `Projeto parecido com ${one.name}`,
   message: `Olá, Arthur! Vi o projeto ${one.name} no seu portfólio e quero conversar sobre ${one.similar}.`,

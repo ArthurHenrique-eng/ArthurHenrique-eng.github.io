@@ -153,6 +153,7 @@ const flow = (k) => `      <section class="sec ai" id="ia" data-host="ia" aria-l
 const tech = (k) => `      <section class="sec tech" id="tecnologias" data-host="tecnologias" aria-labelledby="t-tec">
         <div class="trail" id="trilho" aria-hidden="true">${TECHS.map((t) => `<span>${k.ic(t.icon)}${t.name}</span>`).join('')}</div>
         <header class="sec__head">
+          <div class="perch perch--tech-head" aria-hidden="true"></div>
           <h2 class="title" id="t-tec">Tecnologias</h2>
           <p>O que já usei em produto, em equipe, em curso e em estudo. Curso não é experiência, então cada uma mostra a própria prova.</p>
         </header>
