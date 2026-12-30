@@ -364,7 +364,7 @@
     min-height: 44px;
   }
   .bones__side {
-    padding-top: 52px;   /* a ficha usa a largura toda, abaixo do botão */
+    padding-top: calc(var(--corner) + 44px);   /* a ficha usa a largura toda, abaixo do botão */
   }
 }
 
@@ -1341,6 +1341,32 @@
   top: 0;
   right: 4%;
   transform: translateY(-77.5%);
+}
+/* No celular o texto fica logo acima dele: a fala vai para o lado de dentro. */
+@media (max-width: 900px) {
+  .order__grid {
+    margin-top: 156px;
+  }
+  .order__grid .stage .say {
+    left: auto;
+    right: 86%;
+    bottom: auto;
+    top: 48%;
+    max-width: min(13.5rem, 100vw - 2 * var(--gutter) - 12.5rem);
+    transform: translate(14px, -50%) scale(0.6);
+    transform-origin: 100% 50%;
+  }
+  .order__grid .stage .say.is-on {
+    transform: translate(0, -50%);
+  }
+  .order__grid .stage .say::after {
+    left: 100%;
+    top: calc(50% - 7px);
+    width: 9px;
+    height: 14px;
+    margin: 0 0 0 -1px;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
 }
 .order__card {
   display: grid;

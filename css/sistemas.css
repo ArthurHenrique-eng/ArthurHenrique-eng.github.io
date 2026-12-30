@@ -1275,11 +1275,41 @@ dialog::backdrop {
     align-items: start;
     align-content: start;
     width: calc(100vw - 24px);
-    margin-top: 64px;
-    padding: 84px 20px 24px;
+    margin-top: 58px;
+    margin-bottom: 4px;
+    padding: 76px 20px 20px;
   }
   .show__chapter {
-    min-height: 14rem;
+    min-height: 12rem;
+  }
+  /* As setas de projeto não somem abaixo da dobra. */
+  .show__bar {
+    position: sticky;
+    z-index: 3;
+    bottom: 0;
+    padding-top: 8px;
+    background: var(--bg);
+  }
+  /* Com chapéu, a fala em cima dele sairia da tela: ela vai para o lado. */
+  .show .stage .say {
+    left: 80%;
+    bottom: auto;
+    top: 48%;
+    max-width: min(13.5rem, 100vw - 12rem);
+    text-align: left;
+    transform: translate(-14px, -50%) scale(0.6);
+    transform-origin: 0 50%;
+  }
+  .show .stage .say.is-on {
+    transform: translate(0, -50%);
+  }
+  .show .stage .say::after {
+    left: -8px;
+    top: calc(50% - 7px);
+    width: 9px;
+    height: 14px;
+    margin: 0;
+    clip-path: polygon(100% 0, 100% 100%, 0 50%);
   }
   .show__close {
     position: fixed;
