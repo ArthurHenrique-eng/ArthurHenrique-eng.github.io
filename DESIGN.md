@@ -217,11 +217,11 @@ Só a **Archivo** variável, hospedada no site. O eixo de largura (62 a 125) é 
 
 - Margem `gutter` e conteúdo `--wide`: 66% da janela, com mínimo de 1200 e máximo de 1520 px. **Decisão (30/12/2026):** em notebook, de 1280 a 1440 px, o mínimo vale e o conteúdo ocupa de 83 a 91% da tela. Os 66% só aparecem de 1820 px para cima. Com menos que isso as demonstrações e as duas colunas não cabem com texto legível.
 - **O site é desenhado para o zoom de 100%.** Os tamanhos usam `clamp()` com mínimo e máximo, conferidos de 320 a 2560 px. Não use `zoom` nem `transform: scale()` na página para corrigir tamanho.
-- A primeira tela é o nome em uma linha, com o Arthx entre as palavras. Embaixo ficam a descrição curta, os dois caminhos ("Sou recrutador" e "Quero um projeto"), as duas ações e a disponibilidade. No celular o nome vira duas linhas, com ele no meio.
+- A primeira tela é o nome em uma linha, com o Arthx entre as palavras. Embaixo, à esquerda, ficam a descrição curta e a disponibilidade; à direita, os dois caminhos ("Sou recrutador" e "Quero um projeto") e as ações. Entre a cápsula e o nome há sempre espaço para a fala, e escolher um caminho não tira o nome do lugar. No celular o nome vira duas linhas, com ele no meio, e a fala sai por cima da primeira palavra.
 - **Projetos principais** formam uma pilha de quatro cartões, com o Talentix entre eles: cada cartão gruda sob a ilha e o próximo cobre o anterior. No celular e em telas baixas, a pilha vira uma lista comum. Todos têm a mesma reserva de espaço para o Arthx, sentado no nome.
 - Em cada cartão, a **demonstração** ocupa o lado da tela e um botão troca por ela a captura do sistema, inteira e com legenda. A troca não muda a altura do cartão.
 - **Poleiro** (`.perch`) é o lugar onde o Arthx pousa. `--d` é o diâmetro do corpo, e o palco mede `--d / 0.486`. A base do corpo fica a 78,7% da altura do palco, então sentar em uma borda é `translateY(-77.5%)`. Ele pousa em algo que existe, e o acessório precisa caber dentro da margem.
-- O balão fala ao lado dele, nunca por cima de texto, de botão ou da cápsula. Um teste mede isso em todas as partes, no computador e no celular.
+- O balão fala ao lado dele, nunca por cima de texto, de botão ou da cápsula. Um teste mede isso em todas as partes, no computador e no celular. Se a rolagem deixou o Arthx perto da cápsula, o balão desce até 28 px; se nem assim couber, ele fica quieto. A caixa tem a largura da frase.
 - Quebras: 900 px (cartões em uma coluna), 760 px (ilha compacta), 520 px. Celular deitado mantém duas colunas.
 
 ## Elevation & Depth

@@ -599,6 +599,7 @@
   text-align: center;
   text-wrap: balance;
   opacity: 0;
+  translate: 0 var(--drop, 0px);   /* o tanto que desce para não entrar embaixo da cápsula */
   transform: translate(calc(-50% + var(--shift, 0px)), 14px) scale(0.6);
   transform-origin: calc(50% - var(--shift, 0px)) 100%;
   transition:

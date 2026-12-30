@@ -22,7 +22,10 @@ const hero = (k) => `      <section class="hero" id="inicio" data-host="inicio" 
           ${k.perch('hero', '<img class="hero__still" id="arthxInicial" src="assets/arthx/arthx-base.webp" width="800" height="800" alt="" fetchpriority="high" />')}
         </div>
         <div class="hero__foot">
-          <p class="hero__lede"><span>Desenvolvedor full stack em formação no SENAC Minas.</span> <span>Construo do banco de dados à interface, e três sistemas meus já estão no ar.</span></p>
+          <div class="hero__intro">
+            <p class="hero__lede"><span>Desenvolvedor full stack em formação no SENAC Minas.</span> <span>Construo do banco de dados à interface, e três sistemas meus já estão no ar.</span></p>
+            <p class="hero__status">${k.ic('local')}<span>${LOOKING.short}. ${LOOKING.place}.</span></p>
+          </div>
           <div class="hero__side">
             <div class="paths" id="caminhos" role="group" aria-label="O que você procura?">
               ${Object.entries(PATHS).map(([id, p]) => k.go(p.go, p.label, { cls: 'paths__one', attrs: `data-choose="${id}"` })).join('\n              ')}
@@ -31,7 +34,6 @@ const hero = (k) => `      <section class="hero" id="inicio" data-host="inicio" 
             <div class="acts" id="chamadas">
               ${DEFAULT_ACTS.map(k.act).join('\n              ')}
             </div>
-            <p class="hero__status">${k.ic('local')}<span>${LOOKING.short}. ${LOOKING.place}.</span></p>
           </div>
         </div>
       </section>`;
@@ -46,7 +48,7 @@ const strip = (k) => {
 const about = (k) => `      <section class="sec about" id="sobre" data-host="sobre" aria-labelledby="t-sobre">
         <div class="about__photo">
           ${k.perch('photo')}
-          <div class="about__frame"><img src="${PERSON.photo}" width="1000" height="1333" alt="Arthur em sua mesa de trabalho, de camisa preta, com o notebook aberto" loading="lazy" decoding="async" /></div>
+          <div class="about__frame"><img src="${PERSON.photo}" srcset="${PERSON.photoSmall} 640w, ${PERSON.photo} 1000w" sizes="(max-width: 900px) min(105vw - 42px, 504px), 454px" width="1000" height="1333" alt="Arthur em sua mesa de trabalho, de camisa preta, com o notebook aberto" loading="lazy" decoding="async" /></div>
         </div>
         <div class="about__text">
           <h2 class="title" id="t-sobre">Sobre mim</h2>
@@ -90,7 +92,7 @@ const card = (k, one) => `          <span class="anchor" id="${one.id}"></span>
             </div>
             <div class="card__shot">
               <div class="view" data-view="${one.demo}">
-                <figure class="view__screen"><figcaption class="view__note"><strong>A tela do ${esc(one.name)}</strong> ${esc(one.screen)}</figcaption>${shot(one)}</figure>
+                <figure class="view__screen"><figcaption class="view__note"><strong>A tela do ${esc(one.name)}</strong> ${esc(one.screen)}</figcaption>${shot(one, '(max-width: 560px) calc(160vw - 128px), (max-width: 900px) calc(100vw - 80px), min(53vw, 880px)')}</figure>
               </div>
             </div>
             ${caseOf(one)}

@@ -45,8 +45,9 @@ export function initCases({ audio, motion, arthx, animation, onError, onLayout }
         audio.play('toque');
       };
       // Com a demonstração no lugar, a captura só é baixada por quem mostrar que vai vê-la.
-      const shot = $('.view__screen img', view), src = shot.getAttribute('src'), load = () => { if (!shot.hasAttribute('src')) shot.src = src; };
-      if (!shot.complete) shot.removeAttribute('src');
+      const shot = $('.view__screen img', view), from = ['srcset', 'src'].map((name) => [name, shot.getAttribute(name)]);
+      const load = () => { if (!shot.hasAttribute('src')) for (const [name, value] of from) shot.setAttribute(name, value); };
+      if (!shot.complete) for (const [name] of from) shot.removeAttribute(name);
       for (const t of ['pointerenter', 'focus', 'click']) swap.addEventListener(t, load);
       view.append(stage, swap);
       pick('demo', false);

@@ -38,7 +38,7 @@ test('a política de segurança libera só o início e o importmap da página', 
 
 test('todo arquivo e toda âncora citados existem', () => {
   for (const p of ALL) {
-    for (const [, url] of full[p].matchAll(/(?:src|href|data-image|data-zoom)="([^"]+)"/g)) {
+    for (const [, url] of full[p].matchAll(/\s(?:src|href|data-image|data-zoom)="([^"]+)"/g)) {
       if (/^(https?:|mailto:|tel:|data:)/.test(url)) continue;
       const [path, hash] = url.split('#'), file = path.split('?')[0].replace(/^\//, '') || (url.startsWith('/') ? 'index.html' : p);
       assert.ok(existsSync(fileURLToPath(new URL(file, root))), `${p}: ${url}`);
@@ -48,6 +48,16 @@ test('todo arquivo e toda âncora citados existem', () => {
     assert.equal(new Set(ids).size, ids.length, `${p}: ids repetidos`);
   }
   for (const d of DESTINATIONS.filter(d => d.hash)) assert.ok(html[d.page].includes(`id="${d.hash}"`), d.id);
+});
+
+test('a foto e as capturas vêm em duas larguras, e cada arquivo mede o que a página diz', () => {
+  const wide = (file) => { const b = readFileSync(new URL(file, root)), kind = b.toString('latin1', 12, 16); return kind === 'VP8X' ? b.readUIntLE(24, 3) + 1 : kind === 'VP8L' ? (b.readUInt32LE(21) & 0x3fff) + 1 : b.readUInt16LE(26) & 0x3fff; };
+  const sets = PAGES.flatMap((p) => [...html[p].matchAll(/<img[^>]+srcset="([^"]+)"[^>]*>/g)]);
+  assert.equal(sets.length, 4 + 8 + 1, 'quatro no início, oito em projetos (a do Sistema Python já é pequena) e a foto');
+  for (const [tag, set] of sets) {
+    assert.match(tag, /sizes="[^"]+"/);
+    for (const one of set.split(', ')) { const [file, width] = one.split(' '); assert.equal(`${wide(file)}w`, width, file); }
+  }
 });
 
 test('os projetos principais vêm na ordem pedida e o Talentix fica à parte', () => {

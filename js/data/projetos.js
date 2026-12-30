@@ -244,12 +244,12 @@ export const OTHERS = PROJECTS.filter((one) => !one.main);
 export const LIVE = PROJECTS.filter((one) => one.live);
 export const OPEN = PROJECTS.filter((one) => one.code);
 
-// Imagens de cada projeto: a do cartão, com 1760 px (nítida também em tela de alta densidade), e a de zoom,
-// com o tamanho original da captura. O zoom só é baixado quando a pessoa amplia.
+// Imagens de cada projeto: a do cartão, com 1760 px (nítida também em tela de alta densidade) ou 1100 px (celular
+// e telas comuns), e a de zoom, com o tamanho original da captura. O zoom só é baixado quando a pessoa amplia.
 export const shots = (one) =>
   one.tall
     ? { card: 'assets/img/optimized/python.webp', width: 1260, height: 1500, zoom: 'assets/img/optimized/python.webp' }
-    : { card: `assets/img/optimized/${one.id}-1760.webp`, width: 1760, height: 1100, zoom: `assets/img/optimized/${one.id}-zoom.webp` };
+    : { card: `assets/img/optimized/${one.id}-1760.webp`, small: `assets/img/optimized/${one.id}-1100.webp`, width: 1760, height: 1100, zoom: `assets/img/optimized/${one.id}-zoom.webp` };
 
 /** As três situações de um projeto, sempre na mesma ordem e com as mesmas palavras. */
 export function situation(one) {

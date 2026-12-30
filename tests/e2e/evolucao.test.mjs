@@ -11,7 +11,7 @@ import { OUTFITS, RARE } from '../../js/data/figurinos.js';
 import { LIVE, OPEN, PROJECTS } from '../../js/data/projetos.js';
 import { pitchText, vcard } from '../../js/data/resumo.js';
 import { CONTEXTS } from '../../js/arthx/personality-engine.js';
-import { SECTIONS, lineFor } from '../../js/data/falas.js';
+import { ACCENT, NAME, PATH, PATH_OFF, SECTIONS, lineFor } from '../../js/data/falas.js';
 import { estimate } from '../../js/demos/churrasco.js';
 import { ranking } from '../../js/demos/talentix.js';
 
@@ -108,6 +108,27 @@ test('trocar a demonstração pela tela não move o cartão nem o botão, e a ca
     }
     await p.context().close();
   }
+});
+
+test('a captura baixada é a do tamanho da tela de quem vê, e a escondida espera', async () => {
+  // No celular a captura é recortada em um quadrado: ela é desenhada mais larga do que a caixa, e a conta tem de saber disso.
+  const screen = (width, height, deviceScaleFactor) => ({ viewport: { width, height }, deviceScaleFactor });
+  for (const [name, options, file] of [['monitor comum', screen(1440, 900, 1), 1100], ['alta densidade', screen(1440, 900, 2), 1760], ['celular simples', screen(360, 740, 2), 1100], ['celular de tela fina', screen(390, 844, 3), 1760], ['tablet', screen(768, 1024, 2), 1100]]) {
+    const p = await site.open('projetos.html', options), img = p.locator('#enemtri .screen > img');
+    await img.scrollIntoViewIfNeeded(); await p.waitForFunction(() => document.querySelector('#enemtri .screen > img').currentSrc);
+    assert.match(await img.evaluate((e) => e.currentSrc), new RegExp(`enemtri-${file}\\.webp`), name);
+    const { need, said } = await img.evaluate((e) => { const need = Math.max(e.offsetWidth, e.offsetHeight * 1.6), probe = document.createElement('i'); const rule = e.sizes.split(/, (?![^(]*\))/).find((s) => !s.startsWith('(') || matchMedia(s.slice(0, s.indexOf(')') + 1)).matches); probe.style.cssText = `position:absolute;width:${rule.replace(/^\([^)]*\) /, '')}`; document.body.append(probe); return { need, said: probe.offsetWidth }; });
+    assert.ok(Math.abs(said / need - 1) < 0.12, `${name}: a página diz ${said} px e desenha ${Math.round(need)} px`);
+    await p.context().close();
+  }
+  const p = await site.open('index.html'), asked = []; p.on('request', (r) => { if (/talentix-\d+\.webp/.test(r.url())) asked.push(r.url()); });
+  await p.evaluate(() => site.cases.show('talentix')); const img = p.locator('[data-project="talentix"] .view__screen img');
+  if (!(await img.evaluate((e) => e.complete && e.currentSrc))) {
+    assert.deepEqual(await img.evaluate((e) => [e.getAttribute('src'), e.getAttribute('srcset')]), [null, null], 'escondida, ela não tem endereço para baixar');
+    await p.locator('[data-project="talentix"] .view__switch').click(); await p.waitForFunction(() => document.querySelector('[data-project="talentix"] .view__screen img').naturalWidth > 0);
+    assert.equal(asked.length, 1, 'uma captura só'); assert.match(asked[0], /talentix-1100\.webp/);
+  }
+  await p.context().close();
 });
 
 test('ChurrasPlan: a conta da página é a do sistema, com limite, cerveja e aviso', async () => {
@@ -429,6 +450,22 @@ test('página não encontrada: funciona de um endereço fundo e devolve a pessoa
   await p.context().close();
 });
 
+/** O que o balão cobre quando ele diz uma frase: texto, botão, a cápsula ou a borda da tela. Lista vazia é o certo. */
+const covering = (p, line) => p.evaluate(async (line) => {
+  site.arthx.hush(); site.arthx.say(line, 60); await new Promise(r => setTimeout(r, 700));
+  const a = document.querySelector('.stage .say').getBoundingClientRect(), hits = [];
+  const cross = (b) => { const l = Math.max(a.left, b.left), r = Math.min(a.right, b.right), t = Math.max(a.top, b.top), m = Math.min(a.bottom, b.bottom); return r - l > 2 && m - t > 2 && [(l + r) / 2, (t + m) / 2]; };
+  // Só conta o que está à vista: no baralho, o cartão da frente esconde o texto dos de trás.
+  const seen = (e, b) => { const at = cross(b); if (!at) return false; const top = document.elementsFromPoint(...at).find(n => !n.closest('.stage')); return top && (e.contains(top) || (top.contains(e) && getComputedStyle(e).pointerEvents === 'none')); };
+  const skip = (e) => e.closest('.stage, dialog, script, style, .sr, [aria-hidden="true"]:not(.hero__word *)') || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (walk.nextNode()) { const n = walk.currentNode, e = n.parentElement; if (!n.data.trim() || skip(e)) continue; const r = document.createRange(); r.selectNodeContents(n); if ([...r.getClientRects()].some(b => seen(e, b))) hits.push(n.data.trim().slice(0, 50)); }
+  for (const e of document.querySelectorAll('a, button, input, select, textarea')) if (!skip(e) && seen(e, e.getBoundingClientRect())) hits.push(e.textContent.trim().slice(0, 50) || e.id);
+  if (cross(document.querySelector('.island__bar').getBoundingClientRect())) hits.push('a cápsula');
+  if (a.left < 0 || a.right > innerWidth + 0.5) hits.push('a borda da tela');
+  return hits;
+}, line);
+
 test('a fala dele nunca cobre texto, botão ou a cápsula, no celular e no notebook', async () => {
   for (const [width, height] of [[390, 844], [1366, 768]]) {
     const p = await site.open('index.html', { viewport: { width, height }, hasTouch: width < 900, isMobile: width < 900 });
@@ -436,25 +473,47 @@ test('a fala dele nunca cobre texto, botão ou a cápsula, no celular e no noteb
       await p.evaluate((id) => site.nav.go(id, { focus: false }), id);
       await p.waitForFunction((id) => site.arthx.host === id && !site.arthx.flight, id);
       for (const line of new Set([null, 'recrutador', 'projeto'].map(path => lineFor(id, path)))) {
-        const covered = await p.evaluate(async (line) => {
-          site.arthx.hush(); site.arthx.say(line, 60); await new Promise(r => setTimeout(r, 700));
-          const a = document.querySelector('.stage .say').getBoundingClientRect(), hits = [];
-          const cross = (b) => { const l = Math.max(a.left, b.left), r = Math.min(a.right, b.right), t = Math.max(a.top, b.top), m = Math.min(a.bottom, b.bottom); return r - l > 2 && m - t > 2 && [(l + r) / 2, (t + m) / 2]; };
-          // Só conta o que está à vista: no baralho, o cartão da frente esconde o texto dos de trás.
-          const seen = (e, b) => { const at = cross(b); if (!at) return false; const top = document.elementsFromPoint(...at).find(n => !n.closest('.stage')); return top && (e.contains(top) || (top.contains(e) && getComputedStyle(e).pointerEvents === 'none')); };
-          const skip = (e) => e.closest('.stage, dialog, script, style, .sr, [aria-hidden="true"]') || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true });
-          const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-          while (walk.nextNode()) { const n = walk.currentNode, e = n.parentElement; if (!n.data.trim() || skip(e)) continue; const r = document.createRange(); r.selectNodeContents(n); if ([...r.getClientRects()].some(b => seen(e, b))) hits.push(n.data.trim().slice(0, 50)); }
-          for (const e of document.querySelectorAll('a, button, input, select, textarea')) if (!skip(e) && seen(e, e.getBoundingClientRect())) hits.push(e.textContent.trim().slice(0, 50) || e.id);
-          if (cross(document.querySelector('.island__bar').getBoundingClientRect())) hits.push('a cápsula');
-          if (a.left < 0 || a.right > innerWidth + 0.5) hits.push('a borda da tela');
-          return hits;
-        }, line);
-        assert.deepEqual(covered, [], `${width}: ${id}, "${line}"`);
+        assert.deepEqual(await covering(p, line), [], `${width}: ${id}, "${line}"`);
       }
     }
     await p.context().close();
   }
+});
+
+test('na abertura a fala cabe entre a cápsula e o nome, e escolher um caminho não mexe no nome', async () => {
+  for (const [width, height] of [[1292, 723], [1366, 768], [1440, 900], [1280, 640], [1024, 768], [390, 844], [768, 1024], [360, 740], [844, 390]]) {
+    const p = await site.open('index.html', { viewport: { width, height }, hasTouch: width < 900, isMobile: width < 900 });
+    const name = () => p.evaluate(() => Math.round(document.querySelector('.hero__name').getBoundingClientRect().top)), still = await name();
+    for (const [path, lines] of [[null, [...NAME, ...Object.values(ACCENT), PATH_OFF]], ['recrutador', [PATH.recrutador]], ['projeto', [PATH.projeto]]]) {
+      if (path) { await p.click(`[data-choose="${path}"]`); await p.waitForFunction((o) => site.wardrobe.current === o, PATHS[path].outfit); await p.waitForTimeout(500); }
+      assert.equal(await name(), still, `${width}x${height}: o nome andou ao escolher ${path}`);
+      for (const line of lines) assert.deepEqual(await covering(p, line), [], `${width}x${height}: ${path ?? 'sem caminho'}, "${line}"`);
+    }
+    await p.context().close();
+  }
+});
+
+test('perto da cápsula a fala desce um pouco; se nem assim couber, ele fica quieto', async () => {
+  const p = await site.open('index.html', { viewport: { width: 1292, height: 723 } }), line = PATH.projeto;
+  await p.click('[data-choose="projeto"]'); await p.waitForFunction((o) => site.wardrobe.current === o, PATHS.projeto.outfit); await p.waitForTimeout(500);
+  const on = () => p.evaluate(() => document.querySelector('.stage .say').classList.contains('is-on'));
+  const roll = async (y) => { await p.evaluate((y) => scrollTo({ top: y, behavior: 'instant' }), y); await p.waitForTimeout(250); };
+  assert.deepEqual(await covering(p, line), []); assert.ok(await on());
+  await roll(24); assert.equal(await on(), false, 'a página rolou e levou a fala para baixo da cápsula: ele para de falar');
+  assert.deepEqual(await covering(p, line), [], 'a 24 px ela ainda cabe, um pouco mais baixa'); assert.ok(await on());
+  await roll(70); await p.evaluate((l) => site.arthx.say(l, 60), line); assert.equal(await on(), false, 'a 70 px ela não cabe');
+  await roll(0); assert.deepEqual(await covering(p, line), []); assert.ok(await on());
+  await p.context().close();
+});
+
+test('o balão tem a largura da frase, também quando ela quebra em duas linhas', async () => {
+  const p = await site.open('index.html', PHONE);
+  for (const line of [PATH.projeto, 'Oi.', 'Uma frase comprida o bastante para quebrar em duas linhas no celular.']) {
+    await covering(p, line);
+    const spare = await p.evaluate(() => { const b = document.querySelector('.stage .say'), r = document.createRange(); r.selectNodeContents(b); return b.getBoundingClientRect().width - r.getBoundingClientRect().width; });
+    assert.ok(spare > 24 && spare < 40, `"${line}": sobram ${Math.round(spare)} px`);
+  }
+  await p.context().close();
 });
 
 test('na página de projetos a tela do produto desliza de leve com a rolagem, e fica parada no movimento reduzido', async () => {
