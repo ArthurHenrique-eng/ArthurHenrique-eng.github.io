@@ -19,7 +19,7 @@ const named = (p) => `aria-label="${p.link}: ${p.name}"`;
 const hero = (k) => `      <section class="hero" id="inicio" data-host="inicio" aria-labelledby="titulo">
         <div class="hero__stage">
           <h1 class="hero__name" id="titulo"><span class="hero__word hero__word--a">${PERSON.first}</span> <span class="hero__word hero__word--b">${PERSON.last}</span></h1>
-          ${k.perch('hero', '<img class="hero__still" id="arthxInicial" src="assets/arthx/arthx-base.webp" width="800" height="800" alt="" fetchpriority="high" />')}
+          ${k.perch('hero', '<img class="hero__still" id="arthxInicial" src="assets/arthx/arthx-base.webp" width="800" height="800" alt="" fetchpriority="high" decoding="sync" />')}
         </div>
         <div class="hero__foot">
           <div class="hero__intro">

@@ -22,11 +22,13 @@ export class ArthxController {
   constructor({ bus, motion, audio, actorFor, home, bar }) {
     Object.assign(this, { bus, motion, audio, home, bar });
     this.island = bar?.closest('.island') ?? bar;
-    this.img = $('#arthxInicial') ?? el('img', { src: 'assets/arthx/arthx-base.webp', width: 800, height: 800, alt: '' });
+    const still = $('#arthxInicial'), seat = still?.parentElement;
+    this.img = still ?? el('img', { src: 'assets/arthx/arthx-base.webp', width: 800, height: 800, alt: '' });
     this.img.classList.remove('hero__still');
     this.hit = el('div', { class: 'stage__hit' });
     this.bubble = el('p', { class: 'say' });
     this.stage = el('div', { class: 'stage', 'aria-hidden': 'true' }, this.img, this.hit, this.bubble);
+    seat?.append(this.stage);                                         // no lugar da imagem, na mesma hora: em aparelho lento, o resto do site ainda leva segundos para subir
     this.actor = actorFor(this.stage, this.img);
     this.hosts = new Map($$('[data-host]').map(h => [h.dataset.host, { id: h.dataset.host, perch: $('[data-perch]', h) }]).filter(([, h]) => h.perch));
     this.said = new Set();
