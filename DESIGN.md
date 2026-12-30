@@ -271,7 +271,7 @@ Tudo nasce da bola e da cápsula: pílulas nos controles, 28 px na ilha, até 44
 
 **Voo.** Ele nunca passa atrás da cápsula nem some. Quando o poleiro sobe para trás dela, ele encolhe por cima e entra.
 
-**Repouso.** Parado, ele só respira e pisca, sem tremer. O olhar ignora movimentos pequenos do mouse, e os gestos espontâneos têm de 10 a 24 segundos entre um e outro. Depois de um tempo sem uso ele cochila onde estiver, com a roupa da parte, e acorda no primeiro movimento.
+**Repouso.** Parado, ele só respira e pisca, sem tremer. Ao abrir a página, os olhos já são do mouse: a olhada para o conteúdo é só para quem chega rolando. O olhar ignora movimentos pequenos do mouse, e os gestos espontâneos têm de 10 a 24 segundos entre um e outro. Depois de um tempo sem uso ele cochila onde estiver, com a roupa da parte, e acorda no primeiro movimento.
 
 **Falas.** Uma por parte, uma vez por visita. Na página de projetos ele fala só na chegada, para não repetir nove vezes. Mudam com o caminho, a tecnologia e a cor escolhida.
 

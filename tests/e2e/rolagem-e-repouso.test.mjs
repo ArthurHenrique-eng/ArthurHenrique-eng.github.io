@@ -54,6 +54,15 @@ test('o olhar segue o mouse, ignora o tremor da mão e volta ao mouse depois de 
   await p.context().close();
 });
 
+test('ao abrir, os olhos já são do mouse; a olhada para o conteúdo é só para quem chega rolando', async () => {
+  const p = await site.open();
+  assert.equal(await p.evaluate(() => { window.seen = []; const a = site.arthx, glance = a.glance.bind(a); a.glance = (t, s) => { const did = glance(t, s); if (did) window.seen.push(t.className); return did; }; return Boolean(a.glancing); }), false, 'ninguém rolou: ele não começa preso a um título');
+  await p.mouse.move(720, 500);
+  for (let i = 0; i < 14; i++) { await p.mouse.wheel(0, 40); await p.waitForTimeout(60); }
+  await p.waitForFunction(() => window.seen.includes('proof'));
+  await p.context().close();
+});
+
 test('descer e subir a página: ele passa por todas as seções, em ordem, sem erro', async () => {
   const p = await site.open();
   await p.evaluate(() => { window.path = []; site.bus.on('arthx:land', ({ host }) => window.path.push(host)); });

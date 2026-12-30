@@ -38,9 +38,10 @@ export class ScrollStory {
     ST.addEventListener('scrollEnd', this.end);
     this.ctx = this.motion.gsap.context(() => {
       ST.create({ start: 0, end: 'max', onUpdate: self => { this.speed = Math.abs(self.getVelocity()); this.settle(); } });
-      // quem está chegando por baixo ganha uma olhada antes do pulo
-      for (const h of $$('[data-host]')) ST.create({ trigger: h, start: 'top 90%', onEnter: () => this.look($('h1, h2, h3', h) ?? h, { seconds: 0.9 }) });
-      for (const b of $$(BEATS)) ST.create({ trigger: b, start: 'top 60%', end: 'bottom 40%', onToggle: self => { if (self.isActive) this.look(b); } });
+      // Quem está chegando por baixo ganha uma olhada antes do pulo. Chegar é rolar: ao abrir a página, o que já
+      // está na tela não prende o olho dele, que é do mouse.
+      for (const h of $$('[data-host]')) ST.create({ trigger: h, start: 'top 90%', onEnter: () => { if (this.speed) this.look($('h1, h2, h3', h) ?? h, { seconds: 0.9 }); } });
+      for (const b of $$(BEATS)) ST.create({ trigger: b, start: 'top 60%', end: 'bottom 40%', onToggle: self => { if (self.isActive && this.speed) this.look(b); } });
     });
   }
   stop() {
