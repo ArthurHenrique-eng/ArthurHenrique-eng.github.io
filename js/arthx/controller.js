@@ -61,6 +61,14 @@ export class ArthxController {
     this.hop(h.perch, options);
     return true;
   }
+  /** Troca o poleiro de uma seção. Se o Arthx está nele, pula para o novo. */
+  moveHost(id, perch, options) {
+    const h = this.hosts.get(id);
+    if (!h || h.perch === perch) return;
+    const here = this.host === id && this.perch === h.perch;
+    h.perch = perch;
+    if (here) this.hop(perch, options);
+  }
   goHome(options) { const h = this.hosts.get(this.host) ?? this.hosts.values().next().value; if (h) this.hop(h.perch, options); }
 
   rect() { return this.stage.getBoundingClientRect(); }
