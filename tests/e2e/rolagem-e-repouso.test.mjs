@@ -227,3 +227,13 @@ for (const how of ['recarregar', 'voltar de outra página']) {
     assert.deepEqual(wrong, []);
   });
 }
+
+// Notebook comum no zoom de 100%: sobram cerca de 590 px de altura, e a pilha de cartões tem de continuar.
+test('a pilha de projetos anima também em 1348x591', async () => {
+  const p = await site.open('index.html', { viewport: { width: 1348, height: 591 } });
+  await p.waitForFunction(() => document.querySelector('.deck > .card[style*="--h"]'));
+  assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector('.deck > .card')).position), 'sticky');
+  await p.evaluate(() => scrollTo({ top: document.querySelectorAll('.deck > .card')[1].getBoundingClientRect().top + scrollY - 80, behavior: 'instant' }));
+  await p.waitForFunction(() => new DOMMatrix(getComputedStyle(document.querySelector('.deck > .card')).transform).a < 0.97);
+  await p.context().close();
+});

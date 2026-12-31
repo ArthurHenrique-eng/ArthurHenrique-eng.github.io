@@ -60,7 +60,7 @@ export class MotionSystem {
       }
       gsap.fromTo('.watermark', { y: 0 }, { y: 140, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: true } });
       const mm = gsap.matchMedia();
-      mm.add('(min-width: 901px) and (min-height: 620px)', () => {
+      mm.add('(min-width: 901px) and (min-height: 550px)', () => {
         for (const [word, x] of [['.hero__word--a', -26], ['.hero__word--b', 26]]) if ($(word)) gsap.fromTo(word, { x: 0 }, { x, ease: 'none', immediateRender: false, scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom 30%', scrub: true } });
         const cards = $$('.deck .card');
         cards.slice(0, -1).forEach((card, i) => gsap.to(card, {
