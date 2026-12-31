@@ -1,6 +1,6 @@
 // A página inicial.
 import { esc, page } from './base.mjs';
-import { actions, brief, certificates, schools, shot, story } from './pecas.mjs';
+import { actions, certificates, schools, shot, status, story } from './pecas.mjs';
 import { CHANNELS, EMAIL, JOBS, LOOKING, PERSON, PHONE, SITE, STEPS } from '../../js/data/pessoa.js';
 import { ACADEMIC, LIVE, MAIN, OTHERS, PROJECTS } from '../../js/data/projetos.js';
 import { TOTAL } from '../../js/data/certificados.js';
@@ -78,11 +78,13 @@ const card = (k, one) => `          <span class="anchor" id="${one.id}"></span>
               <div class="card__top">
                 ${k.perch('shot')}
                 <h3 class="card__name" id="t-${one.id}">${one.name}</h3>
+                <p class="card__kind">${esc(one.kind)}</p>
               </div>
               <div class="card__body">
                 <p class="card__about">${esc(one.short)}</p>
-                ${brief(one)}
-                ${actions(k, one)}
+                ${status(k, one)}
+                <p class="stack"><span class="sr">Tecnologias: </span>${esc(one.stack.join(', '))}</p>
+                ${actions(k, one, '', 'btn btn--quiet')}
               </div>
             </div>
             <div class="card__shot">
@@ -145,13 +147,15 @@ const tech = (k) => `      <section class="sec tech" id="tecnologias" data-host=
       </section>`;
 
 const study = (k) => `      <section class="sec study" id="formacao" data-host="formacao" aria-labelledby="t-form">
-        <header class="sec__head">
+        <div class="study__side">
           ${k.perch('study')}
           <h2 class="title" id="t-form">Formação</h2>
-        </header>
-        ${schools(k)}
-        <div class="certs__wrap" id="certificados" data-section="certificados">
-          ${certificates(k)}
+        </div>
+        <div class="study__main">
+          ${schools(k)}
+          <div class="certs__wrap" id="certificados" data-section="certificados">
+            ${certificates(k)}
+          </div>
         </div>
       </section>`;
 

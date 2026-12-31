@@ -374,9 +374,9 @@ html:not(.js) .needs-js {
   inset: 0;
   background: var(--text);
   opacity: var(--marks);
-  -webkit-mask: linear-gradient(90deg, #000, rgb(0 0 0 / 0.25) 24% 76%, #000), url("../assets/brand/marca-dagua.svg") 50% 0 / 720px 720px;
+  -webkit-mask: linear-gradient(90deg, #000, rgb(0 0 0 / 0.25) 24% 76%, #000), url("../assets/brand/marca-dagua.svg?v=2") 50% 0 / 368px 368px;
   -webkit-mask-composite: source-in;
-  mask: linear-gradient(90deg, #000, rgb(0 0 0 / 0.25) 24% 76%, #000), url("../assets/brand/marca-dagua.svg") 50% 0 / 720px 720px;
+  mask: linear-gradient(90deg, #000, rgb(0 0 0 / 0.25) 24% 76%, #000), url("../assets/brand/marca-dagua.svg?v=2") 50% 0 / 368px 368px;
   mask-composite: intersect;
 }
 .watermark__glow {
@@ -402,8 +402,8 @@ html:not(.js) .needs-js {
   width: 100vw;
   height: calc(100vh + 320px);
   background: var(--accent-text);
-  -webkit-mask: url("../assets/brand/marca-dagua.svg") 50% 0 / 720px 720px;
-  mask: url("../assets/brand/marca-dagua.svg") 50% 0 / 720px 720px;
+  -webkit-mask: url("../assets/brand/marca-dagua.svg?v=2") 50% 0 / 368px 368px;
+  mask: url("../assets/brand/marca-dagua.svg?v=2") 50% 0 / 368px 368px;
 }
 :root[data-motion="calmo"] .watermark__glow {
   display: none;
