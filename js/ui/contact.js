@@ -1,6 +1,6 @@
 // Contato: a intenção da visita, copiar, salvar na agenda e a mensagem rápida.
 // O site não tem servidor. Ele escreve a mensagem e abre o aplicativo da pessoa, que confere e envia por lá.
-import { $, $$, el, icon, toast } from '../core/dom.js';
+import { $, $$, el, icon, reveal, toast } from '../core/dom.js';
 import { copyText } from '../core/share.js';
 import { choices, confirm } from './fields.js';
 import { EMAIL, INTENTS, PHONE } from '../data/pessoa.js';
@@ -38,7 +38,7 @@ export async function copyKind(kind, button, onDone) {
     return true;
   }
   const page = kind === 'resumo' && $('.pitch__rows');
-  if (page) { getSelection().selectAllChildren(page); toast('O navegador bloqueou a cópia. Deixei o texto selecionado: copie pelo teclado ou pelo menu.'); }
+  if (page) { reveal(page); getSelection().selectAllChildren(page); toast('O navegador bloqueou a cópia. Deixei o texto selecionado: copie pelo teclado ou pelo menu.'); }
   else toast(`O navegador bloqueou a cópia. Anote: ${one.text()}`);
   return false;
 }

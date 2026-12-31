@@ -16,8 +16,8 @@ export function lastCall(one, path) {
 }
 
 export class ProjectPresentation {
-  constructor({ bus, motion, audio, engine, arthx, animation, nav, visit }) {
-    Object.assign(this, { bus, motion, audio, engine, arthx, animation, nav, visit });
+  constructor({ bus, motion, audio, engine, arthx, animation, nav, visit, onShare }) {
+    Object.assign(this, { bus, motion, audio, engine, arthx, animation, nav, visit, onShare });
     this.perch = el('div', { class: 'perch perch--show', 'aria-hidden': 'true' });
     this.img = el('img', { alt: '' });
     this.screen = el('span', { class: 'show__screen' }, this.img);
@@ -69,7 +69,7 @@ export class ProjectPresentation {
     this.audio.play('toque');
     if (!this.motion.calm) await wait(170);
     if (run !== this.run) return false;
-    const a = this.#card(id)?.getBoundingClientRect();
+    const a = [this.#card(id), $(`[data-project="${id}"] .view`)].map((n) => n?.getBoundingClientRect()).find((r) => r?.width);   // no cartão com demonstração, a captura está recolhida
     this.#project(id);
     this.modal.open(from);
     this.dialog.scrollTop = 0;
@@ -122,7 +122,7 @@ export class ProjectPresentation {
       c.end && el('div', { class: 'acts' }, lastCall(one, this.visit.path).map((a, i) => el('a', {
         class: i ? 'btn btn--quiet' : 'btn btn--main', href: a.url ?? `index.html#${a.go}`, target: a.go ? null : '_blank', rel: a.go ? null : 'noopener noreferrer',
         on: a.go && { click: (e) => { e.preventDefault(); this.modal.leave(); this.nav.go(a.go); } },
-      }, a.label, a.go ? null : icon('out')))),
+      }, a.label, a.go ? null : icon('out'))), el('button', { class: 'quiet-link', type: 'button', 'data-share': one.id, on: { click: (e) => this.onShare?.(one.id, e.currentTarget) } }, icon('compartilhar'), 'Compartilhar')),
     ].filter(Boolean));
     this.back.disabled = at === 0;
     const following = this.ids[(this.ids.indexOf(this.id) + 1) % this.ids.length];
@@ -186,7 +186,7 @@ export class ProjectPresentation {
     this.bus.emit('show:open', { id });
     this.#tell();
     if (this.motion.calm) return;
-    this.tl?.kill();
+    this.tl?.progress(1);                                              // a abertura pode estar no meio: ela termina antes de a troca começar
     this.tl = this.motion.gsap.timeline().fromTo([this.zoom, this.name, this.kind], { x: 60 * way, opacity: 0.35 }, { x: 0, opacity: 1, duration: 0.5, ease: 'assenta', stagger: 0.04, clearProps: 'all' });
     this.#enter(way, 0.06);
   }

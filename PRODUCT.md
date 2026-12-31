@@ -34,6 +34,9 @@ Um técnico em formação com três sistemas próprios no ar (Human3D, o princip
 - Páginas: `index.html` (principal), `projetos.html` (os nove projetos, com busca e filtros), `experiencias.html` (experiência completa e linha do percurso), `curriculo.html` (currículo imprimível, com PDF) e `404.html`.
 - O site é conduzido pelo Arthx, mascote 3D do Arthur. Sem WebGL, ele aparece em imagem; sem JavaScript, o conteúdo e os links continuam.
 - Comportamentos a preservar: Dynamic Island em todas as páginas, menu radial, apresentação dos projetos, visita guiada, demonstrações, provador, busca (Ctrl ou Cmd + K), assistente de perguntas, montador de briefing, modal de certificados, cópia do e-mail, navegação por teclado, metadados de SEO/OG.
+- **Fundo preto ou branco**: quem visita escolhe no painel da ilha, separado da cor de destaque. O preto é o padrão. Decisão do Arthur em 30/12/2026, no lugar da regra antiga de só ter modo escuro. Vale em todas as páginas e fica salva no navegador.
+- **Primeira vista limpa** (Arthur, 30/12/2026): cada parte mostra o principal, e o detalhe abre em um clique. Recolher não é remover.
+- **IA no meu fluxo** mostra só o fluxo de dez etapas (Arthur, 30/12/2026).
 - **Caminhos do visitante**: "Sou recrutador" e "Quero um projeto" mudam ordem, ênfase, falas e mensagens de contato. Nunca escondem conteúdo.
 - **Mensagens prontas**: todo botão de contato abre o canal com uma mensagem coerente com a origem (vaga, projeto parecido, orçamento, currículo). Nada é enviado sozinho.
 - **Briefing**: gerado no navegador. Nome, contato, endereço e mensagem livre não ficam guardados.
@@ -72,4 +75,4 @@ Um técnico em formação com três sistemas próprios no ar (Human3D, o princip
 
 ## Accessibility & Inclusion
 
-Navegável por teclado e por leitor de tela, contraste AA nas quatro cores de destaque, alvos de toque de 44 px, `prefers-reduced-motion` respeitado de ponta a ponta e texto de pelo menos 13 px. Sem JavaScript, sem WebGL e sem GSAP, o conteúdo essencial continua completo.
+Navegável por teclado e por leitor de tela, contraste AA nas quatro cores de destaque e nos dois fundos, alvos de toque de 44 px, `prefers-reduced-motion` respeitado de ponta a ponta e texto de pelo menos 13 px. Sem JavaScript, sem WebGL e sem GSAP, o conteúdo essencial continua completo.

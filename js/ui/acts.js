@@ -34,6 +34,7 @@ export function initActs({ audio, motion, theme, nav, copy, here, windows, onDon
       toast(await audio.enable() ? 'Som ligado' : 'O navegador não liberou o som. Toque na página e tente de novo pelos ajustes.');
     },
   };
-  for (const { id, label } of theme.accents ?? []) acts[`cor-${id}`] = () => { theme.setAccent(id); toast(`Cor de destaque: ${label ?? id}`); };
+  for (const { id, label } of theme.accents ?? []) acts[`cor-${id}`] = () => { theme.setAccent(id); toast(`Cor de destaque: ${theme.nameOf?.(id) ?? label ?? id}`); };
+  for (const { id, label } of theme.backgrounds ?? []) acts[`fundo-${id}`] = () => { theme.setBackground(id); toast(`Fundo ${label.toLowerCase()}`); };
   return { run(name, from) { acts[name]?.(from); }, has: (name) => name in acts };
 }

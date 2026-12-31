@@ -52,11 +52,11 @@ test('2. o voo passa por cima da cápsula, nunca atrás, e não rouba clique del
 });
 
 test('2. chegando à cápsula ele encolhe em cima da borda e entra; não vira um ponto solto', async () => {
-  const p = await site.open();
-  await jump(p, 'tecnologias'); await settled(p);                  // o poleiro dali passa por baixo da cápsula; os outros saem pelo lado
+  const p = await site.open('index.html', PHONE);                  // no celular a cápsula ocupa a largura toda: o poleiro passa por baixo dela; no computador sai pelo lado
+  await jump(p, 'tecnologias'); await p.waitForFunction(() => site.arthx.host === 'tecnologias'); await settled(p);
   const sizes = await p.evaluate(async () => {
     const out = [];
-    for (let i = 0; i < 60; i++) { scrollBy({ top: 14, behavior: 'instant' }); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); if (site.arthx.host !== 'tecnologias') break; out.push(site.arthx.tucked); }
+    for (let i = 0; i < 60; i++) { scrollBy({ top: 8, behavior: 'instant' }); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); if (site.arthx.host !== 'tecnologias') break; out.push(site.arthx.tucked); }
     return out;
   });
   assert.ok(sizes.some(k => k > 0 && k < 1), 'encolhe aos poucos');

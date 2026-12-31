@@ -60,10 +60,12 @@ export function initProjects({ audio, onChange }) {
     kinds.pick('');
     apply();
     audio.play('fechar');
+    more.open = true;
     search.input.focus({ preventScroll: true });
   }
   nothing(empty, { title: 'Nenhum projeto combina com isso', text: 'A busca olha nome, problema, solução e tecnologias. Tente uma palavra só ou tire um filtro.', onClear: clear });
-  box.replaceChildren(el('div', { class: 'tools__top' }, search, el('label', { class: 'tools__order' }, 'Ordem', order)), langs, kinds, el('div', { class: 'tools__end' }, status, reset));
+  const more = el('details', { class: 'fold', id: 'filtroMais' }, el('summary', {}, 'Filtrar'), el('div', { class: 'tools__in' }, el('div', { class: 'tools__top' }, search, el('label', { class: 'tools__order' }, 'Ordem', order)), langs, kinds));
+  box.replaceChildren(more, el('div', { class: 'tools__end' }, status, reset));   // o filtro ativo continua escrito fora da gaveta
   box.hidden = false;
   apply();
   return {

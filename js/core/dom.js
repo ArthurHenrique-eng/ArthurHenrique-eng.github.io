@@ -40,6 +40,9 @@ export function toast(message) {
   toastTimer = setTimeout(() => box.classList.remove('is-on'), 4000);
 }
 
+/** Abre o que estiver recolhido em volta de um elemento, e ele mesmo se for recolhível. */
+export function reveal(node) { for (let d = node?.closest('details'); d; d = d.parentElement?.closest('details')) d.open = true; }
+
 /** Texto para busca: sem acento, sem maiúscula. */
 export const fold = (text) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 export const wait = (ms) => new Promise((done) => { setTimeout(done, ms); });

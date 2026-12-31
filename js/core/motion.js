@@ -1,5 +1,6 @@
 // Motion System: GSAP, ScrollTrigger e a mola do Arthx em um lugar só.
 // Tudo aqui é enfeite de algo que já está visível: sem GSAP, a página continua completa.
+// Nenhuma animação do site muda a fonte, a largura, o peso ou o espaço de um texto: só opacidade e transformação.
 import { $, $$, el } from './dom.js';
 
 /** Resposta de uma mola amortecida, de 0 a 1. Mesmos números do corpo do Arthx. */
@@ -35,20 +36,16 @@ export class MotionSystem {
   #sync() {
     const root = document.documentElement;
     if (this.calm) root.dataset.motion = 'calmo'; else if (this.system.matches) root.dataset.motion = 'ligado'; else delete root.dataset.motion;
-    if (this.calm) this.stopScroll(); else if (this.started) this.startScroll();
+    if (this.calm) { this.stopScroll(); this.#finish(); } else if (this.started) this.startScroll();
     this.bus.emit('motion:change', this.calm);
   }
 
-  /** Títulos que se alargam, nome que se abre, números que contam, etapas que se preenchem, trilho e pilha dos projetos. */
+  /** Nome que se abre, números que contam, etapas que se preenchem, trilho e pilha dos projetos. */
   startScroll() {
     this.started = true;
     if (this.calm || this.ctx) return;
     const { gsap } = this, ST = window.ScrollTrigger;
     this.ctx = gsap.context(() => {
-      for (const title of $$('.title')) {
-        if (title.getBoundingClientRect().top < innerHeight * 0.9) continue;
-        ST.create({ trigger: title, start: 'top 88%', once: true, onEnter: () => this.widen(title) });
-      }
       const lists = $$('.steps');
       for (const list of lists) this.#steps(list, ST);
       const photo = $('.about__frame img');
@@ -75,6 +72,11 @@ export class MotionSystem {
     });
   }
   stopScroll() { this.ctx?.revert(); this.ctx = null; }
+
+  /** Quem desliga as animações no meio de uma delas vê o fim na hora: nada fica pela metade. */
+  #finish() {
+    for (const t of this.gsap?.globalTimeline.getChildren(true, true, false) ?? []) if (!t.scrollTrigger && t.targets().every((n) => n instanceof Element)) t.progress(1);
+  }
 
   /** Número da faixa de prova: sobe de zero ao valor, uma vez. O texto da página é sempre o valor certo;
    *  o que sobe é um desenho por cima dele, que o leitor de tela não lê. */
@@ -115,27 +117,6 @@ export class MotionSystem {
     });
     if (seat) this.gsap.from([seat, perch], { y: '+=7', duration: 0.7, ease: 'arthx', overwrite: true, clearProps: 'transform' });
   }
-  /** Abre a largura da letra. As quebras de linha ficam presas para nada pular. */
-  widen(title) {
-    if (this.calm || title.dataset.wide) return;
-    title.dataset.wide = '1';
-    const text = title.textContent, node = title.firstChild, range = document.createRange(), lines = [];
-    if (title.childNodes.length !== 1 || node.nodeType !== 3) return;
-    let top = null;
-    for (const m of text.matchAll(/\S+\s*/g)) {
-      range.setStart(node, m.index); range.setEnd(node, m.index + m[0].trimEnd().length);
-      const y = Math.round(range.getBoundingClientRect().top);
-      if (y !== top) { lines.push(''); top = y; }
-      lines[lines.length - 1] += m[0];
-    }
-    title.replaceChildren(...lines.map(l => { const s = document.createElement('span'); s.style.cssText = 'display:block;white-space:nowrap'; s.textContent = l; return s; }));
-    const state = { w: 62 }, end = parseFloat(getComputedStyle(title).fontStretch) || 118;
-    this.gsap.to(state, {
-      w: end, duration: 0.95, ease: 'arthx',
-      onUpdate: () => { title.style.fontStretch = `${Math.min(125, state.w).toFixed(1)}%`; },
-      onComplete: () => { title.textContent = text; title.style.fontStretch = ''; },
-    });
-  }
 
   /** Muda o tamanho de uma caixa com mola: mede, aplica a mudança, mede de novo. */
   morph(box, change, { ease = 'assenta', duration = 0.6 } = {}) {
@@ -150,7 +131,7 @@ export class MotionSystem {
     return new Promise(done => this.gsap.fromTo(box, { width: a.width, height: a.height }, {
       width: b.width, height: b.height, duration, ease, clearProps: 'width,height',
       onComplete: () => { box.classList.remove('is-morphing'); done(); },
-      onInterrupt: done,
+      onInterrupt: () => { box.style.width = box.style.height = ''; box.classList.remove('is-morphing'); done(); },
     }));
   }
 }

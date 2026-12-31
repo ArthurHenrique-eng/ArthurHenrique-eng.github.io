@@ -7,12 +7,12 @@ import { ACADEMIC, MAIN, PROJECTS, situation } from '../data/projetos.js';
 import { TECHS, summary } from '../data/tecnologias.js';
 import { CERTIFICATES, SCHOOL_NAMES } from '../data/certificados.js';
 
-const COLORS = [['vermelho', 'Cor vermelha'], ['coral', 'Cor coral'], ['amarelo', 'Cor amarela'], ['branco', 'Cor branca']];
+const COLORS = [['vermelho', 'Cor vermelha'], ['coral', 'Cor coral'], ['amarelo', 'Cor amarela'], ['branco', 'Cor branca', 'Cor grafite']];
 /** Sem nada digitado, a lista mostra só o que mais se procura. */
 const ESSENTIAL = ['ir:projetos', 'projeto:human3d', 'acao:resumo', 'acao:curriculo', 'ir:briefing', 'ir:contato', 'acao:email', 'acao:visita', 'acao:perguntar', 'acao:provador'];
 
 /** Tudo o que a busca conhece. `run` diz o que fazer; quem faz é o main.js. */
-export function commands({ calm = false, sound = false } = {}) {
+export function commands({ calm = false, sound = false, light = false } = {}) {
   const featured = [...MAIN, ...ACADEMIC].map((p) => p.id);
   const act = (name, label, glyph, hint, words = '') => ({ id: `acao:${name}`, group: 'Ações', label, icon: glyph, hint, words, run: { act: name } });
   return [
@@ -30,7 +30,9 @@ export function commands({ calm = false, sound = false } = {}) {
     act('animacoes', calm ? 'Ligar animações' : 'Desligar animações', 'movimento', calm ? 'O Arthx volta a pular' : 'Tudo parado e completo', 'movimento reduzido'),
     act('som', sound ? 'Desligar o som' : 'Ligar o som', sound ? 'som' : 'mudo', sound ? 'Silêncio total' : 'Sons curtos, em volume baixo', 'audio volume'),
     act('atalhos', 'Ver atalhos do teclado', 'atalhos', 'Lista curta', 'ajuda teclas'),
-    ...COLORS.map(([id, label]) => act(`cor-${id}`, label, 'cor', 'Muda o destaque do site', `trocar cor destaque tema ${id}`)),
+    act('fundo-preto', 'Fundo preto', 'fundo', 'O site no escuro', 'tema escuro dark modo noturno'),
+    act('fundo-branco', 'Fundo branco', 'fundo', 'O site no claro', 'tema claro light modo diurno'),
+    ...COLORS.map(([id, label, pale]) => act(`cor-${id}`, (light && pale) || label, 'cor', 'Muda o destaque do site', `trocar cor destaque ${id}`)),
     ...DESTINATIONS.filter((d) => !featured.includes(d.id) && d.id !== 'curriculo' && d.id !== 'resumo').map((d) => ({ id: `ir:${d.id}`, group: 'Ir para', label: d.label, icon: d.icon, hint: d.hint, words: d.where ?? '', run: { go: d.id } })),
     ...PROJECTS.map((p) => ({ id: `projeto:${p.id}`, group: 'Projetos', label: p.name, icon: featured.includes(p.id) ? DESTINATIONS.find((d) => d.id === p.id).icon : 'pasta', hint: situation(p).filter((s) => s.on).map((s) => s.label).join(', '), words: `${p.kind} ${p.stack.join(' ')}`, run: { project: p.id } })),
     ...TECHS.map((t) => ({ id: `tec:${t.id}`, group: 'Tecnologias', label: t.name, icon: t.icon, hint: summary(t.id), words: 'tecnologia', run: { tech: t.id } })),

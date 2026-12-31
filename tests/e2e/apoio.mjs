@@ -46,6 +46,9 @@ export async function lab() {
   };
 }
 
+/** Abre uma parte recolhida, pelo nome dela, como a pessoa faz. Se já está aberta, fica. */
+export const unfold = async (page, id) => { if (!(await page.locator(id).evaluate((n) => n.open))) await page.click(`${id} > summary`); };
+
 /** Espera a página e o Arthx pararem. */
 export const settled = async page => { await page.evaluate(() => { window.calmFor = 0; }); await page.waitForFunction(() => {
   const y = Math.round(scrollY), same = window.lastY === y && !window.site.arthx.flight && document.querySelector('.island').dataset.state !== 'navegando' && !document.querySelector('.is-morphing');

@@ -1,7 +1,7 @@
-// IA no meu fluxo: as dez etapas viram uma linha com o Arthx pulando de estação em estação, e o prompt
-// de exemplo vira um texto em que cada trecho conta para que serve. Sem JavaScript, tudo está na lista.
+// IA no meu fluxo: as dez etapas viram uma linha com o Arthx pulando de estação em estação.
+// Sem JavaScript, tudo está na lista.
 import { $, el, icon } from '../core/dom.js';
-import { FLOW, PROMPT } from '../data/ia.js';
+import { FLOW } from '../data/ia.js';
 
 /** Abas com setas, Home e End. `onPick(at)` recebe a posição escolhida. */
 function tabs(list, buttons, onPick) {
@@ -66,29 +66,4 @@ export function initFlow({ audio, motion, arthx, onStep }) {
   stations.forEach((b, i) => { b.setAttribute('aria-selected', String(!i)); b.tabIndex = i ? -1 : 0; });
   show(0, true);
   return { go: (to) => go(to, false), get at() { return at; } };
-}
-
-/** O prompt de exemplo como um texto só: escolher um trecho mostra o que ele faz. */
-export function initPrompt({ audio, motion, onPick }) {
-  const list = $('#prompt .prompt__parts');
-  if (!list) return null;
-  const why = el('div', { class: 'prompt__why', id: 'promptPorque', role: 'tabpanel', tabIndex: 0 }), name = el('h4'), text = el('p');
-  why.append(name, text);
-  const parts = PROMPT.parts.map((p) => el('button', { class: 'prompt__quote', type: 'button', role: 'tab', id: `trecho-${p.id}`, 'aria-controls': 'promptPorque' }, el('b', {}, p.name), el('span', {}, p.quote)));
-  const paper = el('div', { class: 'prompt__paper', role: 'tablist', 'aria-label': 'Partes do prompt', 'aria-orientation': 'vertical' }, parts);
-  let ready = false;
-  const go = tabs(paper, parts, (at) => {
-    const p = PROMPT.parts[at];
-    why.setAttribute('aria-labelledby', parts[at].id);
-    name.textContent = p.name;
-    text.textContent = p.why;
-    if (!ready) return;
-    audio.play('toque');
-    if (!motion.calm) motion.gsap.fromTo(why, { scaleY: 0.92, scaleX: 1.02 }, { scaleX: 1, scaleY: 1, duration: 0.7, ease: 'arthx', transformOrigin: '50% 0', clearProps: 'transform' });
-    onPick?.(p, parts[at]);
-  });
-  list.replaceWith(el('div', { class: 'prompt__live' }, paper, why));
-  go(0, false);
-  ready = true;
-  return { go };
 }

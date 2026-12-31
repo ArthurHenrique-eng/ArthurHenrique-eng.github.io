@@ -63,7 +63,7 @@ test('a foto e as capturas vêm em duas larguras, e cada arquivo mede o que a p�
 test('os projetos principais vêm na ordem pedida e o Talentix fica à parte', () => {
   const ids = [...html['index.html'].matchAll(/data-project="([^"]+)"/g)].map(m => m[1]);
   assert.deepEqual(ids, ['human3d', 'churrasplan', 'enemtri', 'talentix']);
-  assert.match(html['index.html'], /Projeto acadêmico integrador/);
+  assert.match(html['index.html'], /Projeto acadêmico em equipe/);
 });
 
 test('links externos novos abrem protegidos', () => {

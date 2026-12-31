@@ -1,6 +1,6 @@
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
-import { DESKTOP, PHONE, lab } from './apoio.mjs';
+import { DESKTOP, PHONE, lab, settled, unfold } from './apoio.mjs';
 import { CERTIFICATES, LINKEDIN_LIST, SCHOOL_NAMES, certificate } from '../../js/data/certificados.js';
 import { TECHS, coursesWith, projectsWith } from '../../js/data/tecnologias.js';
 import { KINDS, LANGS, pickProjects } from '../../js/ui/projects.js';
@@ -28,9 +28,9 @@ test('o som começa desligado, só liga com um clique e obedece ao volume', asyn
 
 /** Onde a cor de destaque precisa aparecer, com a propriedade e o papel da cor. */
 const PAINTED = {
-  'index.html': [['.hero .btn--main::before', 'backgroundColor', '--accent'], ['.paths__ball', 'backgroundColor', '--accent'], ['.card__kind', 'color', '--accent-text'], ['.tech__one input:checked + .tech__face', 'backgroundColor', '--accent-soft'], ['.tech__one input:checked + .tech__face .ic', 'color', '--accent-text'], ['.school--now .school__state', 'color', '--accent-text'], ['.cert__icon', 'color', '--accent-text'], ['.cert__go', 'color', '--accent-text'], ['.form .btn--main::before', 'backgroundColor', '--accent'], ['.island__where', 'color', '--accent-text']],
-  'projetos.html': [['#filtro .choice input:checked + span', 'backgroundColor', '--accent'], ['.tile .card__kind', 'color', '--accent-text'], ['.island__links [aria-current]', 'backgroundColor', '--accent-soft']],
-  'experiencias.html': [['.job .btn--main::before', 'backgroundColor', '--accent']],
+  'index.html': [['.paths__ball', 'backgroundColor', '--accent'], ['.fold > summary::after', 'borderBottomColor', '--accent-text'], ['.tech__one input:checked + .tech__face', 'backgroundColor', '--accent-soft'], ['.tech__one input:checked + .tech__face .ic', 'color', '--accent-text'], ['.school--now .school__state', 'color', '--accent-text'], ['.cert__go', 'color', '--accent-text'], ['.talk__main .btn--main::before', 'backgroundColor', '--accent'], ['.island__where', 'color', '--accent-text']],
+  'projetos.html': [['#filtro .choice input:checked + span', 'backgroundColor', '--accent'], ['.island__links [aria-current]', 'backgroundColor', '--accent-soft']],
+  'experiencias.html': [['.line__stop.is-now .line__dot', 'backgroundColor', '--accent']],
 };
 test('as quatro cores: valem nas três páginas, sobrevivem a recarregar e pintam o que é interativo', async () => {
   const p = await site.open(), seen = new Set();
@@ -48,13 +48,13 @@ test('as quatro cores: valem nas três páginas, sobrevivem a recarregar e pinta
   };
   for (const color of ['coral', 'amarelo', 'branco', 'vermelho']) {
     await p.goto(`${site.base}index.html`); await p.waitForFunction(() => document.documentElement.dataset.ready === '1');
-    await p.click('#ilhaMenu'); await p.click(`.swatches input[value=${color}]`); await p.keyboard.press('Escape');
+    await p.click('#ilhaMenu'); await p.click(`.swatches input[name=cor][value=${color}]`); await p.keyboard.press('Escape');
     seen.add(await paint(color, 'index.html'));
     await p.reload(); await p.waitForFunction(() => document.documentElement.dataset.ready === '1');
     await paint(color, 'index.html');
     for (const url of ['projetos.html', 'experiencias.html']) { await p.goto(site.base + url); await p.waitForFunction(() => document.documentElement.dataset.ready === '1'); await paint(color, url); }
     await p.click('#ilhaMenu');
-    assert.equal(await p.isChecked(`.swatches input[value=${color}]`), true, `${color}: marcada no painel de outra página`);
+    assert.equal(await p.isChecked(`.swatches input[name=cor][value=${color}]`), true, `${color}: marcada no painel de outra página`);
   }
   assert.equal(seen.size, 4, 'quatro cores diferentes');
   assert.equal(await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--voice').trim()), '#ffc83d');
@@ -67,7 +67,8 @@ test('movimento reduzido: nada anima sozinho e tudo continua funcionando', async
   const long = () => p.evaluate(() => document.getAnimations().filter(a => a.effect.getComputedTiming().duration > 1).length);
   assert.deepEqual([...await p.evaluate(() => [site.motion.calm, site.engine.spontaneous]), await long()], [true, false, 0]);
   await p.click('#ilhaArthx'); await p.click('.radial__item[data-id=contato]');
-  await p.waitForFunction(() => Math.abs(document.getElementById('contato').getBoundingClientRect().top - parseFloat(getComputedStyle(document.getElementById('contato')).scrollMarginTop)) < 4);
+  // O contato é a última parte: com ela inteira na tela, a página pode acabar antes de encostar no topo.
+  await p.waitForFunction(() => { const n = document.getElementById('contato'), top = n.getBoundingClientRect().top - parseFloat(getComputedStyle(n).scrollMarginTop); return Math.abs(top) < 4 || (top > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 4); });
   await p.evaluate(() => document.getElementById('churrasplan').scrollIntoView());
   await p.click('[data-present=churrasplan]');
   assert.equal(await p.textContent('#showNome'), 'ChurrasPlan');
@@ -119,6 +120,7 @@ test('todos os certificados abrem, com o LinkedIn livre desde o começo e o nome
   const p = await site.open();
   const n = await p.locator('[data-certificate]').count(), labels = [];
   assert.equal(n, 14);
+  await p.click('#certTodos');
   for (let i = 0; i < n; i++) {
     const b = p.locator('[data-certificate]').nth(i), one = certificate(await b.getAttribute('data-certificate'));
     await b.click();
@@ -172,6 +174,7 @@ test('certificado que demora diz que está carregando, em voz alta, e desiste de
 test('busca, filtros e ordem dos projetos: a conta, a cápsula e o Arthx acompanham', async () => {
   const p = await site.open('projetos.html');
   const read = () => p.evaluate(() => { const on = [...document.querySelectorAll('.tile:not([hidden])')]; return { ids: on.map(t => t.id), status: document.querySelector('#filtroStatus').textContent, where: document.querySelector('#ilhaOnde').textContent, seen: document.querySelector('.stage').getClientRects().length > 0 }; });
+  await unfold(p, '#filtroMais');
   let tried = 0;
   const [byLang, byKind] = [0, 1].map(i => p.locator('#filtro fieldset').nth(i));
   for (const lang of ['', ...LANGS.map(l => l.id)]) for (const kind of ['', ...KINDS.map(k => k.id)]) {
@@ -195,7 +198,8 @@ test('filtrar relê onde a pessoa está: nada de cápsula presa num cartão esco
   const p = await site.open('projetos.html');
   await p.evaluate(() => document.getElementById('biblioteca').scrollIntoView({ behavior: 'instant', block: 'center' }));
   await p.waitForFunction(() => /Biblioteca/.test(document.querySelector('#ilhaOnde').textContent) && site.arthx.host === 'biblioteca');
-  await p.locator('#filtro fieldset').nth(1).locator('label:has-text("Em equipe")').click({ force: true });
+  await unfold(p, '#filtroMais');
+  await p.locator('#filtro fieldset').nth(1).locator('label:has-text("Em equipe")').click();
   await p.waitForFunction(() => { const tile = [...document.querySelectorAll('.tile:not([hidden])')].map(t => t.querySelector('h2').textContent); return tile.length > 0 && !/Biblioteca/.test(document.querySelector('#ilhaOnde').textContent) && site.engine.state.context !== 'biblioteca' && !site.arthx.flight && site.arthx.stage.getClientRects().length > 0; });
   await p.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
   await p.waitForTimeout(600);
@@ -205,33 +209,32 @@ test('filtrar relê onde a pessoa está: nada de cápsula presa num cartão esco
 });
 
 test('o Arthx e os acessórios não cobrem botões nem títulos', async () => {
-  // Com os acessórios, ele ocupa até 1,42 corpo de altura e 2,14 de largura.
-  const [lista, inicio] = await Promise.all([site.open('projetos.html'), site.open()]);
-  for (const width of [390, 844, 1024, 1292, 1440, 2560]) {
-    await Promise.all([lista, inicio].map(p => p.setViewportSize({ width, height: 800 })));
-    const covered = await lista.evaluate(() => {
-      const perch = document.querySelector('.perch--page').getBoundingClientRect(), ball = perch.width * 0.486;
-      const left = perch.right - ball * 2.14, top = document.querySelector('.seat').getBoundingClientRect().top - ball * 1.42;
-      const filter = [...document.querySelectorAll('#filtro :is(.choice span, .find, select, button), #filtroStatus')].filter(b => { const r = b.getBoundingClientRect(); return r.width && r.right > left && r.bottom > top; });
-      const tiles = [...document.querySelectorAll('.tile')], last = tiles.map(t => t.querySelector('.acts').getBoundingClientRect().bottom);
-      const rows = tiles.filter(t => {
-        const y = t.getBoundingClientRect().top, d = t.querySelector('.perch--tile').getBoundingClientRect().width * 0.486;
-        return last.some(b => b < y && b > y - d * 1.42);
-      });
-      return [...filter, ...rows.map(t => t.querySelector('h2'))].map(n => n.textContent);
+  // Com os acessórios, ele ocupa até 1,42 corpo de altura e 2,14 de largura. Os pés ficam a 77,5% do poleiro.
+  const pages = await Promise.all(['projetos.html', 'experiencias.html', 'index.html'].map((url) => site.open(url)));
+  for (const width of [390, 844, 1024, 1292, 1440, 2560]) for (const p of pages) {
+    await p.setViewportSize({ width, height: 800 }); await p.waitForTimeout(120);
+    const covered = await p.evaluate(() => {
+      const out = [], text = (n) => { const g = document.createRange(), up = parseFloat(getComputedStyle(n).fontSize) * 0.19; g.selectNodeContents(n); return [...g.getClientRects()].map((b) => ({ left: b.left, right: b.right, bottom: b.bottom, width: b.width, top: b.top + up })); };   // do topo da caixa ao topo da maiúscula
+      for (const perch of document.querySelectorAll('main .perch:not(.perch--hero, .perch--photo)')) {
+        const r = perch.getBoundingClientRect(), ball = r.width * 0.486, mid = r.left + r.width / 2, foot = r.top + r.height * 0.775;
+        const it = { left: mid - ball * 1.07, right: mid + ball * 1.07, top: foot - ball * 1.42, bottom: foot - 3 };   // três pixels: ele pisa no título
+        const over = (b) => b.width && b.left < it.right && b.right > it.left && b.top < it.bottom && b.bottom > it.top;
+        for (const n of document.querySelectorAll('main :is(h1, h2, h3, a, button, summary, select, input)')) {
+          if (n.closest('.stage') || !n.checkVisibility()) continue;
+          const boxes = n.matches('h1, h2, h3') ? text(n) : [n.getBoundingClientRect()];
+          if (boxes.some(over)) out.push(`${perch.className}: ${(n.textContent.trim() || n.id).slice(0, 40)}, ${boxes.filter(over).map((b) => Math.round(Math.min(b.bottom - it.top, it.bottom - b.top)))}px`);
+        }
+      }
+      return out;
     });
-    assert.deepEqual(covered, [], `projetos, ${width}`);
-    const gap = await inicio.evaluate(() => {
-      const p = document.querySelector('.perch--talk').getBoundingClientRect();
-      return p.top + p.height * 0.775 - p.width * 0.486 - document.querySelector('#t-cont').getBoundingClientRect().bottom;
-    });
-    assert.ok(gap > 0, `contato, ${width}: ${gap.toFixed(0)}`);
+    assert.deepEqual(covered, [], `${p.url().split('/').pop()}, ${width}`);
   }
-  await Promise.all([lista, inicio].map(p => p.context().close()));
+  await Promise.all(pages.map(p => p.context().close()));
 });
 
 test('o formulário confere os campos e só prepara o e-mail', async () => {
   const p = await site.open();
+  await unfold(p, '#porEmail');
   await p.click('#formContato [type=submit]');
   assert.equal(await p.evaluate(() => document.activeElement.id), 'fNome');
   assert.match(await p.innerText('#fStatus'), /^Faltam dois ajustes\./);
@@ -248,6 +251,7 @@ test('o formulário confere os campos e só prepara o e-mail', async () => {
 test('copiar avisa quem usa e quem ouve a página', async () => {
   const p = await site.open('index.html', { ...DESKTOP, permissions: ['clipboard-read', 'clipboard-write'] });
   const button = '#contato [data-copy=email]';
+  await unfold(p, '#porEmail');
   await p.click(button);
   await p.waitForFunction(() => /copiado/i.test(document.querySelector('#aviso').textContent));
   assert.equal(await p.evaluate(() => navigator.clipboard.readText()), 'arthurhpb7@gmail.com');
@@ -265,7 +269,7 @@ test('sem JavaScript, o conteúdo e a navegação continuam', async () => {
     const p = await site.open('index.html', { ...device, js: false });
     assert.ok(await p.isVisible('.island a:has-text("Projetos")'));
     assert.equal(await p.getAttribute('.cert__open >> nth=0', 'href'), 'assets/img/certificados/programador-web.webp', 'o certificado abre como imagem');
-    for (const t of ['Human3D', 'Talentix', 'Desenvolvedor freelance', 'Programador Web']) assert.ok(await p.locator(`main :text("${t}")`).first().isVisible(), t);
+    for (const t of ['Human3D', 'Talentix', 'Desenvolvedor freelance', 'Programador Web']) assert.ok(await p.locator(`main :text("${t}"):visible`).count(), t);
     assert.equal(await p.isVisible('#formContato'), false);
     await p.context().close();
   }

@@ -20,6 +20,7 @@ export const PROJECTS = [
     code: null,
     langs: ['js', 'ts', 'php', 'sql'],
     stack: ['React', 'TypeScript', 'Three.js', 'PHP', 'PostgreSQL'],
+    short: 'Atlas de anatomia humana em 3D, em português, com uma ficha de estudo para cada estrutura.',
     about:
       'Atlas de anatomia humana em 3D, em português. A pessoa abre uma parte do corpo, gira, aproxima, isola estruturas e lê a ficha de estudo de cada uma.',
     problem: 'No papel, a anatomia não gira: é difícil ver onde uma estrutura termina.',
@@ -49,6 +50,7 @@ export const PROJECTS = [
     code: `${REPO}/ChurrasPlan`,
     langs: ['python', 'sql', 'js'],
     stack: ['Python', 'FastAPI', 'MySQL', 'JavaScript'],
+    short: 'Calcula carne, bebida e custo do churrasco e divide a conta entre os convidados.',
     about:
       'Calcula a quantidade por convidado, estima o custo, divide a conta e gera uma lista para marcar no mercado. O front-end está na Vercel, e a API em FastAPI, no Render, com MySQL.',
     problem: 'Churrasco no olho sobra ou falta, e a conta fica com quem organizou.',
@@ -78,6 +80,7 @@ export const PROJECTS = [
     code: null,
     langs: ['php'],
     stack: ['PHP'],
+    short: 'Simulados com as provas oficiais do ENEM, corrigidos na hora e com a nota estimada pela TRI.',
     about:
       'Simulados com as provas oficiais do INEP de 2009 a 2025. Abre o caderno em PDF, marca no cartão-resposta digital, corrige pelo gabarito oficial e estima a nota pela TRI em cada área.',
     problem: 'Corrigir prova antiga à mão não diz a nota: o ENEM não conta só acertos.',
@@ -102,12 +105,13 @@ export const PROJECTS = [
     name: 'Talentix',
     main: true,
     academic: true,
-    kind: 'Projeto acadêmico integrador',
+    kind: 'Projeto acadêmico em equipe',
     nature: 'equipe',
     live: null,
     code: 'https://github.com/PROJETO-SENAC-MINAS/Talentix',
     langs: ['python', 'sql', 'js'],
     stack: ['Python', 'FastAPI', 'MySQL', 'JavaScript'],
+    short: 'Plataforma de recrutamento que cruza o perfil de quem se candidata com a vaga.',
     about:
       'Recrutamento com perfis, vagas, candidaturas e uma API organizada em módulos. Feito em equipe no curso técnico do SENAC Minas.',
     note: 'Os números que aparecem na tela são ilustrativos.',
