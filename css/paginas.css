@@ -505,7 +505,7 @@ main {
 .card {
   --name: var(--t-projeto);
   --d-shot: clamp(80px, 6.6vw, 116px);
-  --room: calc(var(--d-shot) * 1.04);
+  --room: calc(var(--d-shot) * 1.1);
   --card-pad: clamp(20px, 2vw, 32px);
   --card-gap: clamp(24px, 2.8vw, 44px);
   position: relative;
@@ -541,10 +541,10 @@ main {
   background: var(--surface);
 }
 /* O Human3D é o projeto principal: nome maior e demonstração mais larga.
-   O nome ocupa a coluna do texto inteira (4,7 de 13 partes) sem entrar na demonstração. */
+   O nome ocupa a coluna do texto inteira (5,2 de 13,2 partes) sem entrar na demonstração. */
 .card--lead {
   --name: calc((min(100vw - 2 * var(--gutter), var(--wide)) - 2 * var(--card-pad) - var(--card-gap)) * 0.052);
-  grid-template-columns: minmax(0, 4.7fr) minmax(0, 8.3fr);
+  grid-template-columns: minmax(0, 5.2fr) minmax(0, 8fr);
 }
 .card__text,
 .card__body {
@@ -591,6 +591,13 @@ main {
 .acts--one {
   gap: 4px 22px;
 }
+/* No cartão os dois botões ficam lado a lado, também na coluna estreita. */
+.card .acts {
+  gap: 8px 10px;
+}
+.card .acts .btn {
+  padding-inline: 1.1em;
+}
 /* O que está guardado em "Problema e solução": o estudo de caso de um lado, a captura do sistema do outro. */
 .card__more {
   grid-column: 1 / -1;
@@ -633,10 +640,14 @@ main {
 }
 .perch--shot {
   --d: var(--d-shot);
-  top: calc(var(--room) - 0.14em);
+  top: calc(var(--room) - 0.24em);
   left: calc(var(--d) * -0.34);
   font-size: var(--name);
   transform: translateY(-77.5%);
+}
+/* O crachá do Talentix desce além do corpo: sem esta folga, ele encosta no "l" do nome. */
+.card[data-project="talentix"] .perch--shot {
+  top: calc(var(--room) - 0.42em);
 }
 
 /* Situação: publicação, natureza e código, cada um na sua frase. */
