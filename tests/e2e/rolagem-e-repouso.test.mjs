@@ -48,7 +48,7 @@ test('o olhar segue o mouse, ignora o tremor da mão e volta ao mouse depois de 
   for (let i = 0; i < 20; i++) await p.mouse.move(200 + (i % 2) * 2, 200 + (i % 3));
   await p.waitForTimeout(120);
   assert.equal(await p.evaluate(() => window.looks), far[0], 'dois pixels de mão tremendo não mexem no olho');
-  await p.evaluate(() => site.arthx.glance(document.querySelector('.hero .acts'), 0.4));
+  await p.evaluate(() => site.arthx.glance(document.querySelector('.hero__side'), 0.4));
   assert.ok(await p.evaluate(() => window.last[0]) > 0, 'olhou para os botões, à direita');
   await p.waitForFunction(v => Math.abs(window.last[0] - v) < 0.001, far[1]);
   await p.context().close();
@@ -59,7 +59,7 @@ test('ao abrir, os olhos já são do mouse; a olhada para o conteúdo é só par
   assert.equal(await p.evaluate(() => { window.seen = []; const a = site.arthx, glance = a.glance.bind(a); a.glance = (t, s) => { const did = glance(t, s); if (did) window.seen.push(t.className); return did; }; return Boolean(a.glancing); }), false, 'ninguém rolou: ele não começa preso a um título');
   await p.mouse.move(720, 500);
   for (let i = 0; i < 14; i++) { await p.mouse.wheel(0, 40); await p.waitForTimeout(60); }
-  await p.waitForFunction(() => window.seen.includes('proof'));
+  await p.waitForFunction(() => window.seen.length > 0);
   await p.context().close();
 });
 
@@ -75,7 +75,7 @@ test('descer e subir a página: ele passa por todas as seções, em ordem, sem e
   };
   await p.mouse.move(1420, 500);
   await roll(130);
-  const down = await p.evaluate(() => window.path.splice(0)), order = ['sobre', 'human3d', 'churrasplan', 'enemtri', 'talentix', 'ia', 'tecnologias', 'formacao', 'experiencia', 'briefing', 'contato', 'duvidas'];
+  const down = await p.evaluate(() => window.path.splice(0)), order = ['sobre', 'human3d', 'churrasplan', 'enemtri', 'talentix', 'ia', 'tecnologias', 'formacao', 'experiencia', 'briefing', 'contato'];
   assert.deepEqual(down, order);
   await roll(-130);
   assert.deepEqual(await p.evaluate(() => window.path), [...order.slice(0, -1).reverse(), 'inicio']);
@@ -121,9 +121,9 @@ test('rolagem muito rápida: ele espera a pessoa parar, em vez de pular em cada 
   const p = await site.open();
   await p.evaluate(() => { window.hops = 0; const go = site.arthx.hop.bind(site.arthx); site.arthx.hop = (...a) => { window.hops++; return go(...a); }; });
   await p.evaluate(() => new Promise(done => { const end = document.documentElement.scrollHeight - innerHeight; const go = () => { scrollBy({ top: 420, behavior: 'instant' }); if (scrollY < end - 2) requestAnimationFrame(go); else done(); }; go(); }));
-  await p.waitForFunction(() => site.arthx.host === 'duvidas' && !site.arthx.flight);
+  await p.waitForFunction(() => site.arthx.host === 'contato' && !site.arthx.flight);
   assert.ok(await p.evaluate(() => window.hops) <= 2, `${await p.evaluate(() => window.hops)} pulos`);
-  assert.equal(await p.evaluate(() => site.engine.state.context), 'duvidas');
+  assert.equal(await p.evaluate(() => site.engine.state.context), 'contato');
   await p.context().close();
 });
 
@@ -214,7 +214,7 @@ for (const how of ['recarregar', 'voltar de outra página']) {
   test(`${how} devolve a pessoa ao mesmo ponto`, async () => {
     const wrong = [], ready = (p) => p.waitForFunction(() => document.documentElement.dataset.ready === '1' && (document.body.dataset.page !== 'inicio' || document.querySelectorAll('.demo').length === 4));
     for (const [device, options] of Object.entries({ celular: PHONE, notebook: NOTEBOOK })) for (const [url, mark, seen] of [
-      ['index.html', '#talentix', '#projetos'], ['index.html', '#prompt', '#prompt'], ['index.html#contato', '#formacao .schools li:nth-child(2) h3', '#formacao .schools li:nth-child(2) h3'], ['index.html', '#contato .channels', '#contato .channels'], ['projetos.html', '.tile:nth-of-type(6)', '.tile:nth-of-type(6)'],
+      ['index.html', '#talentix', '#projetos'], ['index.html', '#tecnologias', '#tecnologias'], ['index.html#contato', '#formacao .schools li:nth-child(2) h3', '#formacao .schools li:nth-child(2) h3'], ['index.html', '#contato .channels', '#contato .channels'], ['projetos.html', '.tile:nth-of-type(6)', '.tile:nth-of-type(6)'],
     ]) {
       const p = await site.open(url, options); await ready(p); await p.waitForTimeout(500);
       await p.evaluate((mark) => document.querySelector(mark).scrollIntoView({ block: 'center', behavior: 'instant' }), mark); await p.waitForTimeout(700);

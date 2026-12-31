@@ -11,9 +11,9 @@ import { EMPTY, STEPS, TYPES, build, featuresFor, missing } from '../../js/data/
 import { FAQ, answer, suggestions } from '../../js/data/respostas.js';
 import { pitchText, vcard } from '../../js/data/resumo.js';
 import { stops } from '../../js/data/visita.js';
-import { FLOW, PROMPT } from '../../js/data/ia.js';
+import * as ia from '../../js/data/ia.js';
 import { CHANNELS, INTENTS } from '../../js/data/pessoa.js';
-import { ACCENTS } from '../../js/core/preferences.js';
+import { ACCENTS, BACKGROUNDS } from '../../js/core/preferences.js';
 import * as falas from '../../js/data/falas.js';
 import { OUTFITS, RARE } from '../../js/data/figurinos.js';
 
@@ -171,16 +171,17 @@ test('A visita passa pelo site inteiro; quem quer um projeto passa também pelo 
 });
 
 test('O fluxo com IA tem as dez etapas do pedido, cada uma com quem faz e a trava', () => {
-  assert.equal(FLOW.length, 10);
-  for (const s of FLOW) for (const k of ['title', 'me', 'ai', 'lock']) assert.ok(s[k]?.length > 3, `${s.id}.${k}`);
-  assert.equal(PROMPT.parts.length, 5);
+  assert.equal(ia.FLOW.length, 10);
+  for (const s of ia.FLOW) for (const k of ['title', 'me', 'ai', 'lock']) assert.ok(s[k]?.length > 3, `${s.id}.${k}`);
+  assert.deepEqual(Object.keys(ia), ['FLOW'], 'a seção tem só o fluxo, por decisão de 30 de dezembro de 2026');
 });
 
-test('Há uma fala para cada cor, tecnologia e caminho, e todas são curtas', () => {
+test('Há uma fala para cada cor, fundo, tecnologia e caminho, e todas são curtas', () => {
   for (const a of ACCENTS) assert.ok(falas.ACCENT[a.id], a.id);
+  assert.deepEqual(Object.keys(falas.BACKGROUND), BACKGROUNDS.map((b) => b.id));
   for (const t of TECHS) assert.ok(falas.TECH[t.id], t.id);
   assert.deepEqual(Object.keys(falas.PATH), ['recrutador', 'projeto']);
-  const all = [...falas.NAME, ...Object.values(falas.ACCENT), ...Object.values(falas.PATH), ...Object.values(falas.TECH), ...Object.values(falas.DONE), ...falas.POKES.map((p) => p.say), ...Object.values(falas.SECTIONS).flatMap(Object.values), ...OUTFITS.map((o) => o.say), ...Object.values(RARE).map((r) => r.say)];
+  const all = [...falas.NAME, ...Object.values(falas.ACCENT), ...Object.values(falas.BACKGROUND), ...Object.values(falas.PATH), ...Object.values(falas.TECH), ...Object.values(falas.DONE), ...falas.POKES.map((p) => p.say), ...Object.values(falas.SECTIONS).flatMap(Object.values), ...OUTFITS.map((o) => o.say), ...Object.values(RARE).map((r) => r.say)];
   for (const line of all) assert.ok(line.length <= 72, `${line.length}: ${line}`);
 });
 

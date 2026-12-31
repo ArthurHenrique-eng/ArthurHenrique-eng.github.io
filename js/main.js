@@ -23,11 +23,11 @@ let ambient = absent({ sharing: () => ({ name: 'este site', title: document.titl
 const prefs = await load('preferências', () => import('./core/preferences.js'), (m) => new m.Preferences(store('localStorage')), { get: () => undefined });
 const motion = await load('movimento', () => import('./core/motion.js'), (m) => new m.MotionSystem({ bus, prefs }), { calm: true, gsap: null, system: { matches: false }, morph: (box, change) => { change(); return Promise.resolve(); } });
 const [theme, audio, nav, visit, lines, paths] = await Promise.all([
-  load('cores', () => import('./core/theme.js'), (m) => new m.ThemeManager({ bus, prefs }), { accents: [], accent: 'vermelho' }),
+  load('cores', () => import('./core/theme.js'), (m) => new m.ThemeManager({ bus, prefs }), { accents: [], accent: 'vermelho', backgrounds: [], background: 'preto' }),
   load('som', () => import('./core/audio.js'), (m) => new m.AudioManager({ bus, prefs }), { enabled: false, volume: 0.6, enable: () => Promise.resolve(false) }),
   load('navegação', () => import('./core/navigation.js'), (m) => new m.Navigation({ bus, motion, page }), { section: null, go: (id) => { location.hash = id; return true; } }),
   load('visitante', () => import('./core/visit.js'), (m) => new m.Visit({ bus, session }), { path: null, intent: null }),
-  load('falas', () => import('./data/falas.js'), (m) => m, { lineFor: () => null, ACCENT: {}, TECH: {}, DONE: {} }),
+  load('falas', () => import('./data/falas.js'), (m) => m, { lineFor: () => null, TALKS: [], ACCENT: {}, BACKGROUND: {}, TECH: {}, DONE: {} }),
   load('caminhos', () => import('./data/caminhos.js'), (m) => m.PATHS, {}),
 ]);
 
@@ -60,9 +60,9 @@ const busy = () => !!$('dialog[open]');
 const fields = { bus, motion, audio, nav, engine, arthx, animation, visit };
 const [radial, show, tour, palette, help, dressing, share] = await Promise.all([
   load('mapa do Arthx', () => import('./ui/radial.js'), (m) => new m.RadialMenu({ ...fields, poke, onFitting: () => dressing.open($('#ilhaArthx')) })),
-  load('apresentação', () => import('./ui/presentation.js'), (m) => new m.ProjectPresentation(fields)),
+  load('apresentação', () => import('./ui/presentation.js'), (m) => new m.ProjectPresentation({ ...fields, onShare: (id, from) => share.open(ambient.sharing(id, page), from) })),
   load('visita guiada', () => import('./ui/tour.js'), (m) => new m.GuidedTour({ ...fields, page })),
-  load('busca', () => import('./ui/palette.js'), (m) => new m.Palette({ audio, state: () => ({ calm: motion.calm, sound: audio.enabled }), onRun: (run, from) => soon(() => perform(run, from)), onAsk: (question) => soon(() => ask(question)), onHelp: () => help.open() })),
+  load('busca', () => import('./ui/palette.js'), (m) => new m.Palette({ audio, state: () => ({ calm: motion.calm, sound: audio.enabled, light: theme.isLight }), onRun: (run, from) => soon(() => perform(run, from)), onAsk: (question) => soon(() => ask(question)), onHelp: () => help.open() })),
   load('atalhos', () => import('./ui/palette.js'), (m) => m.shortcutsHelp({ audio })),
   load('provador', () => import('./ui/dressing.js'), (m) => new m.DressingRoom({ ...fields, wardrobe })),
   load('compartilhar', () => Promise.all([import('./ui/contact.js'), import('./core/share.js'), import('./data/mensagens.js')]), ([c, s, d]) => c.shareMenu({ audio, modal, nativeShare: s.nativeShare, shareLinks: d.shareLinks, onDone: done })),
@@ -71,7 +71,7 @@ const down = (name) => failures.some((f) => f.name === name);
 /** Se o mapa não subiu, clicar no Arthx abre a busca, que leva aos mesmos lugares. */
 const openMap = (from) => (down('mapa do Arthx') ? palette : radial).open(from);
 const island = await load('cápsula', () => import('./ui/island.js'), (m) => new m.Island({
-  ...fields, theme, onArthx: openMap, onSearch: (from) => palette.open(from), onTour: (from) => tour.start(from), onFitting: (from) => dressing.open(from), onHelp: (from) => help.open(from),
+  ...fields, theme, onArthx: openMap, onSearch: (from) => palette.open(from), onTour: (from) => tour.start(from), onFitting: (from) => dressing.open(from), onHelp: (from) => help.open(from), onShare: (from) => share.open(ambient.sharing(nav.section ?? 'inicio', page), from),
 }));
 /** O foco volta primeiro a quem abriu a janela; a ação vem logo depois. */
 const soon = (fn) => setTimeout(fn, 0);
@@ -79,7 +79,7 @@ const soon = (fn) => setTimeout(fn, 0);
 // ------------------------------------------------------- página e Arthx
 /** Partes sem lugar próprio para ele: o Arthx fica na vizinha. */
 const FIRST = { inicio: 'inicio', projetos: 'todos-projetos', experiencias: 'todas-experiencias' };
-const HOST = { resumo: 'sobre', projetos: 'human3d', certificados: 'formacao' };
+const HOST = { resumo: 'sobre', projetos: 'human3d', certificados: 'formacao', duvidas: 'contato' };
 let section = null, started = false, travelling = false, trip = 0;
 const spot = () => HOST[section] ?? section;
 const lookFor = (id) => (id === 'inicio' && visit.path ? paths[visit.path] : id === 'briefing' ? order.look : null) ?? null;
@@ -103,14 +103,17 @@ const seats = $$('[data-host]'), order0 = seats.map((s) => s.dataset.host);
 /** As roupas das partes vizinhas. Na abertura, só a da próxima: quem não rolar não baixa o resto. */
 const around = () => { const at = order0.indexOf(spot()); if (at >= 0) later(() => ahead(at ? order0.slice(at - 1, at + 3) : order0.slice(1, 2))); };
 const near = new Set();
+/** Com a página mais curta, a abertura já tem várias partes por perto. Enquanto a pessoa não rola, só a primeira conta. */
+const nearby = () => ahead([...near].filter((id) => scrollY > 2 || order0.indexOf(id) < 2));
+addEventListener('scroll', nearby, { passive: true, once: true });
 if (window.IntersectionObserver) {
   const seen = new IntersectionObserver((entries) => {
     for (const e of entries) near[e.isIntersecting ? 'add' : 'delete'](e.target.dataset.host);
-    ahead([...near]);
+    nearby();
   }, { rootMargin: '100% 0px' });
   for (const s of seats) seen.observe(s);
 }
-bus.on('arthx:3d', () => { ahead([...near]); around(); });
+bus.on('arthx:3d', () => { nearby(); around(); });
 
 const story = await load('leitura', () => import('./arthx/scroll-story.js'), (m) => new m.ScrollStory({ bus, motion, arthx, animation, engine, follow, free }));
 bus.on('section:change', ({ id }) => { section = id; if (!started) return; if (!travelling) story.section(id); around(); });
@@ -131,11 +134,12 @@ bus.on('nav:end', async () => {
 bus.on('arthx:poke', () => { if (!busy()) openMap($('#ilhaArthx')); });
 let hovered = -Infinity;
 bus.on('arthx:hover', () => { if (busy() || engine.behaviour || performance.now() - hovered < 2600) return; hovered = performance.now(); animation.play('feliz'); });
-/** A frase de cada parte, uma vez só. Nas outras páginas ele fala na chegada e fica quieto nos cartões: seriam nove falas seguidas. */
-const greet = (host) => { if (page !== 'inicio' && host !== FIRST[page]) return; const line = lines.lineFor(host, visit.path); if (line) arthx.sayOnce(host, line); };
+/** A frase de chegada, uma vez só e em poucas partes: em toda seção, o balão vira ruído. */
+const greet = (host) => { if (!lines.TALKS.includes(host)) return; const line = lines.lineFor(host, visit.path); if (line) arthx.sayOnce(host, line); };
 bus.on('arthx:land', () => { if (page === 'inicio' && !busy()) motion.dip(arthx.perch); });
 bus.on('arthx:land', ({ host }) => { if (!busy() && tour.isOn !== true) greet(host); });
 bus.on('theme:accent', (accent) => { if (started) arthx.say(lines.ACCENT[accent]); });
+bus.on('theme:background', (background) => { if (started) arthx.say(lines.BACKGROUND[background]); });
 for (const w of ['radial', 'show', 'dress']) { bus.on(`${w}:open`, () => { trip++; engine.stop(); }); bus.on(`${w}:close`, () => { if (!motion.calm) engine.start(); soon(() => { story.pending = true; story.settle(); }); }); }
 bus.on('motion:change', (calm) => { if (calm) engine.stop(); else { engine.start(); bring3D(); } });
 
@@ -177,7 +181,7 @@ function perform(run, from) {
 const layout = () => { window.ScrollTrigger?.refresh(true); if (started) nav.settle(); nav.read(); };
 [certs, techs, filter, order, assistant, cases] = await Promise.all([
   load('certificados', () => import('./ui/certificates.js'), (m) => m.initCertificates({ audio, onFilter: layout, onClose: (row) => { if (row && story.look(row, { seconds: 1.1, now: true })) arthx.actor.gesture('nod'); } })),
-  load('tecnologias', () => import('./ui/tech.js'), (m) => m.initTech({ audio, motion, nav, arthx, onProject: (id, from) => show.open(id, from), onCourse: (id, from) => certs.open(id, from), onPick: (id, chip, panel) => { story.react(chip, panel); if (spot() === 'tecnologias') arthx.say(lines.TECH[id]); } })),
+  load('tecnologias', () => import('./ui/tech.js'), (m) => m.initTech({ audio, motion, nav, onProject: (id, from) => show.open(id, from), onCourse: (id, from) => certs.open(id, from), onPick: (id, chip, panel) => { story.react(chip, panel); if (spot() === 'tecnologias') arthx.say(lines.TECH[id]); } })),
   load('filtro de projetos', () => import('./ui/projects.js'), (m) => m.initProjects({ audio, onChange: () => {
     layout();
     const h = arthx.hosts.get(arthx.host);
@@ -195,7 +199,7 @@ const layout = () => { window.ScrollTrigger?.refresh(true); if (started) nav.set
   })),
   load('assistente', () => import('./ui/assistant.js'), (m) => new m.Assistant({ bus, audio, motion, visit, onLink: (link, from) => perform(link, from), onAnswer: (said) => { if (!engine.behaviour) animation.play(said.out ? 'inclinar' : 'concordar'); } })),
   load('demonstrações', () => import('./ui/cases.js'), (m) => m.initCases({ audio, motion, arthx, animation, onError: note, onLayout: layout })),
-  load('fluxo com IA', () => import('./ui/flow.js'), (m) => { m.initFlow({ audio, motion, arthx }); m.initPrompt({ audio, motion, onPick: (part, button) => story.look(button, { now: true }) }); }),
+  load('fluxo com IA', () => import('./ui/flow.js'), (m) => m.initFlow({ audio, motion, arthx })),
   load('caminhos do visitante', () => import('./ui/hero.js'), (m) => m.initPaths({ bus, visit, audio, motion, arthx, onPath: (path, line) => { if (spot() === 'inicio') engine.setContext('inicio', { look: lookFor('inicio') }); arthx.say(line, 4.4); } })),
   load('nome elástico', () => import('./ui/hero.js'), (m) => m.initName({ motion, arthx, busy })),
   load('leitura do resumo', () => import('./ui/hero.js'), (m) => m.initPitch({ audio, arthx, story })),
@@ -204,7 +208,7 @@ const layout = () => { window.ScrollTrigger?.refresh(true); if (started) nav.set
   load('formulário', () => import('./ui/contact.js'), (m) => m.initForm({ visit, onDone: () => { done('mensagem'); animation.play('comemorar'); } })),
   load('luz do fundo', () => import('./ui/ambient.js'), (m) => m.initGlow({ motion })),
   load('voltar ao topo', () => import('./ui/ambient.js'), (m) => m.initTop({ bus, nav })),
-  load('botões de compartilhar', () => import('./ui/ambient.js'), (m) => m.initShare({ page, menu: share })),
+  load('botões de compartilhar', () => import('./ui/ambient.js'), (m) => m.initShare({ menu: share })),
 ]);
 
 // Na página de projetos, o Arthx vai até o cartão que a pessoa aponta.
@@ -279,9 +283,7 @@ function bring3D() {
   })().catch((e) => console.warn('Arthx segue em imagem: o 3D não abriu neste aparelho.', e));
   return model;
 }
-/** Em rede lenta, a tela do projeto já está pronta quando a pessoa chega ao cartão. */
-const shotsAhead = () => { if (!saving) for (const img of $$('.deck img[loading="lazy"]')) img.loading = 'eager'; };
-const whenIdle = () => later(() => bring3D().finally(shotsAhead));
+const whenIdle = () => later(bring3D);
 if (document.readyState === 'complete') whenIdle(); else addEventListener('load', whenIdle, { once: true });
 
 const root = document.documentElement.dataset;

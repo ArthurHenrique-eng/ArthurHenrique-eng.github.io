@@ -87,13 +87,13 @@ export function initCertificates({ audio, onClose, onFilter }) {
 }
 
 function initFilter({ audio, onFilter }) {
-  const box = $('#certFiltro'), list = $('#certLista');
+  const box = $('#certFiltro'), list = $('#certLista'), more = $('#certTodos');
   if (!box || !list) return null;
   const rows = new Map($$('[data-certificate]', list).map((a) => [a.dataset.certificate, a.closest('li')]));
   const groups = $$('.certs__group', list);
   const langs = [...new Set(CERTIFICATES.flatMap((c) => c.langs))].map(tech).filter(Boolean);
   const none = { by: '', month: '', lang: '', query: '' };
-  let choice = { ...none };
+  let choice = { ...none }, all = false;
   const change = (part, sound = true) => { choice = { ...choice, ...part }; apply(); if (sound) audio.play('toque'); };
   const search = searchBox('Buscar certificado', 'Curso, instituição ou tecnologia', (query) => change({ query }, false));
   const select = (key, label, any, items) => {
@@ -105,6 +105,15 @@ function initFilter({ audio, onFilter }) {
     select('month', 'Mês', 'Todos', [...new Set(CERTIFICATES.map((c) => c.month))].map((m) => [m, monthName(m)])),
     select('lang', 'Tecnologia', 'Todas', langs.map((t) => [t.id, t.name])),
   ];
+  list.dataset.ready = '';
+  const late = [...rows.values()].filter((r) => r.hasAttribute('data-late')).length;
+  more.addEventListener('click', () => {
+    const was = more.getBoundingClientRect().top;
+    all = !all;
+    apply();
+    if (!all) scrollBy({ top: more.getBoundingClientRect().top - was, behavior: 'instant' });   // a lista encolhe para cima: o botão continua debaixo do dedo
+    audio.play(all ? 'abrir' : 'fechar');
+  });
   const status = el('p', { class: 'tools__count', id: 'certStatus', role: 'status' });
   const reset = el('button', { class: 'btn btn--quiet btn--small', type: 'button', hidden: true, on: { click: () => clear() } }, 'Limpar filtros');
   const empty = el('div', { hidden: true, id: 'certVazio' });
@@ -112,15 +121,19 @@ function initFilter({ audio, onFilter }) {
   list.after(empty);
 
   function apply() {
-    const shown = pickCertificates(choice), ids = new Set(shown.map((c) => c.id));
-    for (const [id, row] of rows) row.hidden = !ids.has(id);
+    const filtered = Object.values(choice).some((v) => v.trim());
+    const shown = pickCertificates(choice), ids = new Set(shown.map((c) => c.id)), few = !filtered && !all;   // procurando, vale a lista inteira
+    for (const [id, row] of rows) row.hidden = !ids.has(id) || (few && row.hasAttribute('data-late'));
     for (const g of groups) {
       const here = shown.filter((c) => c.month === g.dataset.month);
-      g.hidden = !here.length;
+      g.hidden = !here.length || (few && g.hasAttribute('data-late'));
       $('.certs__month span', g).textContent = load(here.length, sumHours(here));
     }
-    status.textContent = load(shown.length, sumHours(shown));
-    reset.hidden = !Object.values(choice).some((v) => v.trim());
+    status.textContent = filtered ? load(shown.length, sumHours(shown)) : status.textContent && `Todos os ${rows.size} de volta.`;   // no começo, silêncio; ao limpar, quem ouve a página sabe
+    reset.hidden = !filtered;
+    more.hidden = filtered;
+    more.setAttribute('aria-expanded', String(all));
+    more.textContent = all ? `Mostrar só ${rows.size - late} certificados` : `Ver todos os ${rows.size}`;
     empty.hidden = shown.length > 0;
     onFilter?.({ ...choice, count: shown.length });
   }
@@ -130,9 +143,11 @@ function initFilter({ audio, onFilter }) {
     for (const s of selects) s.input.value = '';
     apply();
     audio.play('fechar');
+    box.open = true;
     search.input.focus({ preventScroll: true });
   }
-  box.replaceChildren(el('div', { class: 'tools__top' }, search, selects.map((s) => s.node)), el('div', { class: 'tools__end' }, status, reset));
+  box.append(el('div', { class: 'tools__top' }, search, selects.map((s) => s.node)));
+  box.after(el('div', { class: 'tools__end' }, status, reset));                                   // com o filtro fechado, o que está ativo continua à vista
   box.hidden = false;
   apply();
   return { set(part) { for (const s of selects) if (part[s.key] !== undefined) s.input.value = part[s.key]; if (part.query !== undefined) search.set(part.query); change(part, false); }, clear };

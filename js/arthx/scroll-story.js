@@ -8,7 +8,7 @@ const FAST = 1500;
 /** Pausa mínima entre duas olhadas e quanto dura cada uma, em segundos. */
 const REST = 0.7, LOOK = 1.3;
 /** O que merece uma olhada quando chega à altura da leitura. */
-const BEATS = '.hero__foot, .proof, .about__frame, .about__text, .pitch__rows, .card__name, .card__body, .case, .more__name, .flow__stage, .prompt, .trace, .locks li, .tech__pick, .tech__proof, .school, .cert__open, .work__offer, .steps li, .order__card, .channels, .form, .faq summary, .job, .line__stop';
+const BEATS = '.hero__foot, .proof, .about__frame, .about__text, .pitch__rows, .card__name, .card__body, .case, .more__name, .flow__stage, .tech__pick, .tech__proof, .school, .cert__open, .work__offer, .steps li, .order__card, .channels, .form, .job, .line__stop';
 /** Partes sem lugar próprio para ele: em vez de pular, faz um gesto. */
 const MOVES = { certificados: 'concordar' };
 const MOVE_REST = 25;
@@ -68,7 +68,7 @@ export class ScrollStory {
   look(target, { seconds = LOOK, now = false } = {}) {
     const t = performance.now() / 1000;
     if (!this.free() || this.engine.behaviour || (!now && (this.speed > FAST || t - this.looked < REST))) return false;
-    if (!target.getClientRects().length || !this.arthx.glance(target, seconds)) return false;
+    if (!(target.checkVisibility?.() ?? target.getClientRects().length) || !this.arthx.glance(target, seconds)) return false;   // o que está recolhido não se olha
     this.looked = t;
     return true;
   }

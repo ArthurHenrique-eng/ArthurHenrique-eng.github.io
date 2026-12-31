@@ -26,7 +26,7 @@ export class Assistant {
     bus.on('visit:path', () => this.#suggest());
   }
   #suggest() {
-    this.chips.replaceChildren(...suggestions(this.visit.path).map((one) => el('button', { class: 'ask__chip', type: 'button', on: { click: () => this.ask(typeof one === 'string' ? one : one.ask) } }, typeof one === 'string' ? one : one.ask)));
+    this.chips.replaceChildren(...suggestions(this.visit.path).slice(0, 4).map((one) => el('button', { class: 'ask__chip', type: 'button', on: { click: () => this.ask(typeof one === 'string' ? one : one.ask) } }, typeof one === 'string' ? one : one.ask)));
   }
 
   /** Responde na conversa. `focus` leva a pessoa até o campo, para quando a pergunta veio de outra parte do site. */

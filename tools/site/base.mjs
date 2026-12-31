@@ -32,6 +32,11 @@ const BOOT = `(function (d) {
       try {
         var s = JSON.parse(localStorage.getItem('arthx-ajustes') || '{}');
         if (['vermelho', 'coral', 'amarelo', 'branco'].indexOf(s.accent) > -1) d.dataset.accent = s.accent;
+        if (s.background === 'branco') {
+          d.dataset.fundo = 'branco';
+          d.ownerDocument.querySelector('meta[name="theme-color"]').content = '#ffffff';
+          d.ownerDocument.querySelector('meta[name="color-scheme"]').content = 'light';
+        }
         if (s.motion === 'calmo' || s.motion === 'ligado') d.dataset.motion = s.motion;
         var p = sessionStorage.getItem('arthx-caminho');
         if (p === 'recrutador' || p === 'projeto') d.dataset.path = p;
@@ -66,7 +71,7 @@ export function kit(version, file, root = '') {
     const d = destination(id);
     return link(at(d), label ?? esc(d.label), { cls, icon, attrs: `data-go="${id}"${attrs ? ` ${attrs}` : ''}` });
   };
-  const act = (a, i = 0) => (a.go ? go(a.go, esc(a.label), { cls: i ? 'btn btn--quiet' : 'btn btn--main' }) : link(a.url, esc(a.label), { cls: i ? 'btn btn--quiet' : 'btn btn--main' }));
+  const act = (a) => (a.go ? go(a.go, esc(a.label), { cls: 'quiet-link' }) : link(a.url, esc(a.label), { cls: 'quiet-link' }));
   const perch = (name, inner = '') => `<div class="perch perch--${name}" data-perch aria-hidden="true">${inner}</div>`;
   const chips = (list) => `<p class="stack"><span class="sr">Tecnologias: </span>${esc(list.join(', '))}</p>`;
   return { version, v, file, root, ic, link, go, act, perch, chips, esc };
@@ -94,7 +99,10 @@ const island = (k) => `<header class="island" id="ilha" data-state="normal">
 const footer = (k) => `<footer class="foot">
       <p>© 2026 ${esc(PERSON.fullName)}. ${esc(PERSON.city)}.</p>
       <nav aria-label="Rodapé">
-        ${[k.go('todos-projetos'), k.go('todas-experiencias'), k.go('curriculo'), k.link(CHANNELS.github.url, 'GitHub'), k.link(CHANNELS.linkedin.url, 'LinkedIn'), k.link(CHANNELS.instagram.url, 'Instagram'), k.go('topo')].join('\n        ')}
+        ${[k.go('todos-projetos'), k.go('todas-experiencias'), k.go('curriculo'),
+    // Na página inicial os canais já estão logo acima, no contato.
+    ...(k.file === 'index.html' ? [] : [k.link(CHANNELS.github.url, 'GitHub'), k.link(CHANNELS.linkedin.url, 'LinkedIn'), k.link(CHANNELS.instagram.url, 'Instagram')]),
+    '<button type="button" data-share="site" hidden>Compartilhar</button>', k.go('topo')].join('\n        ')}
       </nav>
     </footer>`;
 

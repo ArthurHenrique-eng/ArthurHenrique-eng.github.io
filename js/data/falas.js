@@ -1,6 +1,8 @@
 // O que o Arthx diz. Frases curtas, uma ideia por vez, com humor leve. A frase muda com a parte do site,
 // com a tecnologia ou a cor escolhida e com o motivo da visita. Nenhuma traz dado que não esteja na página.
 
+/** Na abertura, na IA e no contato ele fala ao chegar. Nas outras partes, só quando alguém o cutuca ou guia a visita. */
+export const TALKS = ['inicio', 'ia', 'contato'];
 /** Ao chegar a cada parte. `recrutador` e `projeto` valem quando a pessoa escolheu um caminho na abertura. */
 export const SECTIONS = {
   sobre: { padrao: 'Ele é o da foto. Eu sou a parte redonda.', recrutador: 'O resumo ali embaixo já sai pronto para copiar.', projeto: 'É com ele que você vai conversar.' },
@@ -33,6 +35,12 @@ export const ACCENT = {
   coral: 'Coral é vermelho de férias.',
   amarelo: 'Amarelo? Essa é a cor da minha voz.',
   branco: 'Branco. Discreto, ao contrário de mim.',
+};
+
+/** Fundo escolhido. */
+export const BACKGROUND = {
+  preto: 'Apagou a luz. Eu continuo aceso.',
+  branco: 'Luz acesa. Agora me veem de longe.',
 };
 
 /** Caminho escolhido na abertura. */

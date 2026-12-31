@@ -203,7 +203,7 @@ describe('destinos do menu radial', { concurrency: 4 }, () => { for (const from 
       await settled(p);
       const r = await p.evaluate(h => ({ y: scrollY, top: h ? document.getElementById(h).getBoundingClientRect().top : 0, margin: h ? parseFloat(getComputedStyle(document.getElementById(h)).scrollMarginTop) : 0, end: innerHeight + scrollY >= document.documentElement.scrollHeight - 4, open: document.querySelector('.radial').open, focus: document.activeElement.tagName }), d.hash === 'inicio' ? null : d.hash);
       assert.equal(r.open, false, d.id);
-      assert.match(r.focus, /^H[123]$/, `${d.id}: foco no título`);
+      assert.match(r.focus, /^(H[123]|SUMMARY)$/, `${d.id}: foco no título, ou no nome da parte que se abriu`);
       if (d.kind === 'top' || d.hash === 'inicio') assert.equal(r.y, 0, d.id); else assert.ok(r.end || Math.abs(r.top - r.margin) < 6, `${d.id}: parou a ${r.top - r.margin}px do lugar`);
     }
     assert.deepEqual(p.problems, []);

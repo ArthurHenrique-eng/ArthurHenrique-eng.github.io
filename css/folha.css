@@ -1,4 +1,4 @@
-/* Currículo e página não encontrada. Na tela, escuro como o resto do site; no papel, preto no branco. */
+/* Currículo e página não encontrada. Na tela, o fundo que a pessoa escolheu; no papel, sempre preto no branco. */
 .bar {
   display: flex;
   flex-wrap: wrap;
@@ -19,7 +19,7 @@
   outline: none;
 }
 .sheet h1 {
-  font-size: clamp(2.75rem, 6.4vw, 5.5rem);
+  font-size: clamp(2.375rem, 4vw, 3.75rem);
   font-weight: 800;
   font-stretch: 112%;
   line-height: 0.94;
@@ -164,7 +164,7 @@
   margin: 9mm 14mm;
 }
 @media print {
-  :root {
+  :root:root:root {   /* ganha de qualquer fundo e de qualquer cor de destaque */
     --bg: #fff;
     --text: #000;
     --soft: #111;

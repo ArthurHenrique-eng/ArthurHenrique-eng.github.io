@@ -319,18 +319,34 @@
   outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
-.swatches .is-vermelho {
+.swatches .is-cor-vermelho {
   background: var(--swatch-vermelho);
   color: #fff;
 }
-.swatches .is-coral {
+.swatches .is-cor-coral {
   background: var(--swatch-coral);
 }
-.swatches .is-amarelo {
+.swatches .is-cor-amarelo {
   background: var(--swatch-amarelo);
 }
-.swatches .is-branco {
+.swatches .is-cor-branco {
   background: var(--swatch-branco);
+}
+:root[data-fundo="branco"] .swatches i {
+  color: #fff;
+}
+/* As amostras de fundo mostram o próprio preto e o próprio branco, com um aro para não sumirem no painel. */
+.swatches .is-fundo-preto,
+:root[data-fundo="branco"] .swatches .is-fundo-preto {
+  background: #000;
+  box-shadow: inset 0 0 0 1.5px #74747f;
+  color: #fff;
+}
+.swatches .is-fundo-branco,
+:root[data-fundo="branco"] .swatches .is-fundo-branco {
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px #74747f;
+  color: #000;
 }
 .sound {
   display: grid;
@@ -404,7 +420,7 @@
 }
 .panel__acts {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
   gap: 8px;
 }
 .panel__act {
@@ -494,10 +510,16 @@
     gap: 12px 8px;
   }
   .panel__acts {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .panel__act {
-    padding-inline: 12px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    min-height: 64px;
+    padding: 8px 2px;
+    font-size: var(--t-rotulo);
+    text-align: center;
   }
   .swatches__row {
     display: grid;
@@ -513,6 +535,29 @@
     padding: 9px 0 8px;
     border-radius: var(--r-campo);
     font-size: var(--t-rotulo);
+  }
+  /* O fundo é uma escolha entre duas: cabe em uma linha só, com o nome do grupo ao lado. */
+  .swatches--two {
+    position: relative;
+    padding-left: 25%;
+  }
+  .swatches--two legend {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: flex;
+    align-items: center;
+    height: 44px;
+    margin: 0;
+  }
+  .swatches--two .swatches__row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .swatches--two label {
+    flex-direction: row;
+    gap: 8px;
+    padding: 0 8px;
+    font-size: var(--t-apoio);
   }
   .sound,
   .panel__motion {
@@ -534,6 +579,9 @@
   }
   .panel__set {
     column-gap: 4px;
+  }
+  .panel__acts {
+    gap: 4px;
   }
   .swatches__row {
     gap: 4px;
@@ -624,6 +672,7 @@
   line-height: 1.3;
   text-align: center;
   text-wrap: balance;
+  filter: drop-shadow(0 0 0.8px var(--voice-edge));   /* contorno no fundo branco: o amarelo sozinho some no claro */
   opacity: 0;
   translate: 0 var(--drop, 0px);   /* o tanto que desce para não entrar embaixo da cápsula */
   transform: translate(calc(-50% + var(--shift, 0px)), 14px) scale(0.6);
@@ -657,10 +706,10 @@ dialog {
   color: var(--text);
 }
 dialog::backdrop {
-  background: rgb(0 0 0 / 0.86);
+  background: var(--veil);
 }
 .show::backdrop {
-  background: rgb(0 0 0 / 0.95);   /* a barra de baixo fica direto sobre ele */
+  background: color-mix(in srgb, var(--bg) 95%, transparent);   /* a barra de baixo fica direto sobre ele */
 }
 .modal-open {
   overflow: hidden;

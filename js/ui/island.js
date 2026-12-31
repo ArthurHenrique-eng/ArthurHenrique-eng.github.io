@@ -9,8 +9,8 @@ const SHORT = ['briefing', 'curriculo', 'contato'], HIDDEN_LINKS = ['projetos', 
 const MUTED = 'O navegador não liberou o som. Confira se a aba está sem o mudo e toque em Sons de novo.';
 
 export class Island {
-  constructor({ bus, motion, audio, theme, onArthx, onSearch, onTour, onFitting, onHelp }) {
-    Object.assign(this, { bus, motion, audio, theme, onTour, onFitting, onHelp });
+  constructor({ bus, motion, audio, theme, onArthx, onSearch, onTour, onFitting, onHelp, onShare }) {
+    Object.assign(this, { bus, motion, audio, theme, onTour, onFitting, onHelp, onShare });
     this.root = $('#ilha');
     this.where = $('#ilhaOnde');
     this.panel = $('#ilhaPainel');
@@ -36,6 +36,7 @@ export class Island {
     bus.on('nav:start', (d) => this.travel(d));
     bus.on('nav:end', () => this.arrive());
     bus.on('theme:accent', () => this.happy(1100));
+    bus.on('theme:background', () => this.happy(1100));
     this.#mood();
   }
 
@@ -123,19 +124,32 @@ export class Island {
     const link = (id, small) => { const d = destination(id); return el('li', { class: small ? 'only-small' : undefined }, el('a', { href: hrefFor(d), 'data-go': id, ...away(d) }, icon(d.icon), d.label)); };
     const act = (name, label, props, run) => el('button', { class: 'panel__act', type: 'button', ...props, on: { click: () => { this.close({ quiet: true }); run(this.menu); } } }, icon(name), label);
     this.panel.append(
-      el('div', { class: 'panel__set' }, this.#colors(), this.#sound(), this.#motionToggle()),
+      el('div', { class: 'panel__set' }, this.#backgrounds(), this.#colors(), this.#sound(), this.#motionToggle()),
       el('div', { class: 'panel__acts' },
         act('visita', 'Visita guiada', { id: 'visita' }, (from) => this.onTour(from)),
         act('roupa', 'Vestir o Arthx', { id: 'provadorAbrir' }, (from) => this.onFitting(from)),
+        act('compartilhar', 'Compartilhar', { id: 'compartilharAbrir' }, (from) => this.onShare(from)),
         act('atalhos', 'Atalhos do teclado', { id: 'atalhosAbrir', class: 'panel__act only-keys' }, (from) => this.onHelp(from))),
       el('nav', { class: 'panel__go', 'aria-label': 'Atalhos' }, el('ul', {}, SHORT.map((id) => link(id)), HIDDEN_LINKS.map((id) => link(id, true)))),
     );
   }
 
+  #swatches({ name, title, items, value, choose, kind = '' }) {
+    return el('fieldset', { class: `swatches${kind}` }, el('legend', {}, title),
+      el('div', { class: 'swatches__row' }, items.map((a) => el('label', {}, el('input', { type: 'radio', name, value: a.id, checked: a.id === value, on: { change: () => { choose(a.id); this.audio.play('toque'); } } }), el('i', { class: `is-${name}-${a.id}` }, icon('ok')), el('span', {}, a.label)))));
+  }
+  #backgrounds() {
+    const { theme } = this, set = this.#swatches({ name: 'fundo', title: 'Fundo', kind: ' swatches--two', items: theme.backgrounds ?? [], value: theme.background, choose: (id) => theme.setBackground(id) });
+    this.bus.on('theme:background', (id) => { for (const i of $$('input', set)) i.checked = i.value === id; });
+    return set;
+  }
   #colors() {
-    const choose = (id) => { this.theme.setAccent(id); this.audio.play('toque'); };
-    return el('fieldset', { class: 'swatches' }, el('legend', {}, 'Cor de destaque'),
-      el('div', { class: 'swatches__row' }, this.theme.accents.map((a) => el('label', {}, el('input', { type: 'radio', name: 'cor', value: a.id, checked: a.id === this.theme.accent, on: { change: () => choose(a.id) } }), el('i', { class: `is-${a.id}` }, icon('ok')), a.label))));
+    const { theme } = this, set = this.#swatches({ name: 'cor', title: 'Cor de destaque', items: theme.accents, value: theme.accent, choose: (id) => theme.setAccent(id) });
+    const names = () => { for (const i of $$('input', set)) $('span', i.parentElement).textContent = theme.nameOf?.(i.value) ?? i.value; };
+    this.bus.on('theme:background', names);
+    this.bus.on('theme:accent', (id) => { for (const i of $$('input', set)) i.checked = i.value === id; });
+    names();
+    return set;
   }
 
   #sound() {

@@ -63,30 +63,37 @@ test('no radial, os quatro principais são maiores e nada encosta em nada nem na
   for (const [width, height] of [[320, 568], [390, 844], [430, 932], [844, 390], [768, 1024], [1024, 500]]) assert.equal(orbit(labels, sizes, { width, height }).fits, false, `${width}x${height}: vira painel`);
 });
 
-test('as quatro cores de destaque têm contraste de texto em todos os usos', async () => {
+test('as quatro cores de destaque têm contraste em todos os usos, no fundo preto e no branco', async () => {
   const css = await readFile(new URL('../../css/base.css', import.meta.url), 'utf8');
   const lum = hex => { const n = hex.replace(/^#(.)(.)(.)$/, '#$1$1$2$2$3$3').slice(1).match(/../g).map(h => parseInt(h, 16) / 255).map(c => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)); return 0.2126 * n[0] + 0.7152 * n[1] + 0.0722 * n[2]; };
   const contrast = (x, y) => { const [hi, lo] = [lum(x), lum(y)].sort((m, n) => n - m); return (hi + 0.05) / (lo + 0.05); };
   const read = block => Object.fromEntries([...block.matchAll(/--([\w-]+): (#[0-9a-f]{3,6});/g)].map(m => [m[1], m[2]]));
-  const root = read(css.slice(css.indexOf(':root {'), css.indexOf('}', css.indexOf(':root {'))));
-  const looks = { vermelho: root };
-  for (const name of ['coral', 'amarelo', 'branco']) { const from = css.indexOf(`:root[data-accent="${name}"]`); looks[name] = { ...root, ...read(css.slice(from, css.indexOf('}', from))) }; }
+  const rule = start => { const from = css.indexOf(start); assert.ok(from >= 0, start); return read(css.slice(from, css.indexOf('}', from))); };
+  const root = rule(':root {'), light = { ...root, ...rule(':root[data-fundo="branco"] {') };
+  const looks = { 'preto, vermelho': root, 'branco, vermelho': light };
+  for (const name of ['coral', 'amarelo', 'branco']) {
+    looks[`preto, ${name}`] = { ...root, ...rule(`:root[data-accent="${name}"] {`) };
+    looks[`branco, ${name}`] = { ...light, ...rule(`:root[data-fundo="branco"][data-accent="${name}"] {`) };
+  }
   const mix = (x, y, k) => `#${[1, 3, 5].map(i => Math.round(parseInt(x.slice(i, i + 2), 16) * k + parseInt(y.slice(i, i + 2), 16) * (1 - k)).toString(16).padStart(2, '0')).join('')}`;
   for (const [name, c] of Object.entries(looks)) {
-    const soft = mix(c.accent, c.surface, 0.17);
-    for (const [what, x, y] of [['botão', c['accent-ink'], c.accent], ['botão com o mouse', c['accent-ink'], c['accent-hover']], ['texto no fundo', c['accent-text'], '#000000'], ['texto no cartão', c['accent-text'], c.surface], ['texto no item escolhido', c['accent-text'], soft], ['nome no item escolhido', c.text, soft], ['apoio no item escolhido', c.muted, soft]]) {
+    const pale = name.startsWith('branco'), soft = mix(c.accent, c.surface, pale ? 0.09 : 0.17), page = pale ? '#ffffff' : '#000000';
+    for (const [what, x, y] of [['botão', c['accent-ink'], c.accent], ['botão com o mouse', c['accent-ink'], c['accent-hover']], ['texto no fundo', c['accent-text'], page], ['texto no cartão', c['accent-text'], c.surface], ['texto na demonstração', c['accent-text'], c.well], ['texto no item escolhido', c['accent-text'], soft], ['nome no item escolhido', c.text, soft], ['apoio no item escolhido', c.muted, soft], ['apoio no fundo', c.muted, page], ['apoio no cartão mais forte', c.muted, c['surface-2']], ['dica do campo', c.faint, c.well], ['fala do Arthx', c.ink, c.voice]]) {
       assert.ok(contrast(x, y) >= 4.5, `${name}, ${what}: ${contrast(x, y).toFixed(2)}`);
+    }
+    for (const [what, x, y] of [['foco no fundo', c['accent-text'], page], ['foco no cartão', c['accent-text'], c.surface], ['borda de campo', c.control, c.well], ['botão cheio no fundo', c.accent, page]]) {
+      assert.ok(contrast(x, y) >= 3, `${name}, ${what}: ${contrast(x, y).toFixed(2)}`);
     }
   }
   assert.equal(root.voice, '#ffc83d', 'a voz do Arthx não depende da cor de destaque');
 });
 
 test('preferências adulteradas caem no padrão', () => {
-  const base = { accent: 'vermelho', motion: 'normal', volume: 0.6 };
-  for (const bad of [null, 'x', [], { accent: '"><script>', motion: 1, volume: 'alto' }, { volume: NaN }]) assert.deepEqual(clean(bad), base);
+  const base = { accent: 'vermelho', background: 'preto', motion: 'normal', volume: 0.6 };
+  for (const bad of [null, 'x', [], { accent: '"><script>', background: 'cinza', motion: 1, volume: 'alto' }, { volume: NaN }]) assert.deepEqual(clean(bad), base);
   assert.equal(clean({ volume: 9 }).volume, 1);
   assert.equal(clean({ volume: -3 }).volume, 0);
-  assert.deepEqual(Object.keys(clean({ accent: 'coral', __proto__: { admin: 1 }, extra: 1 })), ['accent', 'motion', 'volume']);
+  assert.deepEqual(Object.keys(clean({ accent: 'coral', __proto__: { admin: 1 }, extra: 1 })), ['accent', 'background', 'motion', 'volume']);
 });
 
 test('preferências funcionam mesmo com o armazenamento bloqueado', () => {

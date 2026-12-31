@@ -1,6 +1,6 @@
 // Demonstração do Human3D: isolar uma estrutura e ler a ficha, como no site, em cima de uma captura real do
 // esqueleto. É uma imagem com recorte, não o modelo 3D: nada pesado é baixado. A ficha é um exemplo curto.
-import { $$, el, icon } from '../core/dom.js';
+import { $, $$, el, icon } from '../core/dom.js';
 
 /** Partes do esqueleto: retângulos em % da imagem [x0, y0, x1, y1] e uma ficha de exemplo. */
 export const ZONES = [
@@ -60,8 +60,9 @@ export function mount(root, { audio, arthx, animation }) {
     pointerleave: () => near(null),
   } }, plane);
   const name = el('h4'), text = el('p'), tag = el('p', { class: 'bones__tag' });
-  const alone = el('button', { class: 'btn btn--quiet btn--small', type: 'button', 'aria-pressed': 'false', disabled: true, on: { click: () => isolate(!root.hasAttribute('data-alone')) } }, icon('isolar'), 'Isolar');
-  const whole = el('button', { class: 'btn btn--quiet btn--small', type: 'button', disabled: true, on: { click: () => pick(null) } }, icon('corpo'), 'Corpo inteiro');
+  const alone = el('button', { class: 'btn btn--quiet btn--small', type: 'button', 'aria-pressed': 'false', on: { click: () => isolate(!root.hasAttribute('data-alone')) } }, icon('isolar'), 'Isolar');
+  const whole = el('button', { class: 'btn btn--quiet btn--small', type: 'button', on: { click: () => { $('input:checked', set)?.focus({ preventScroll: true }); pick(null); } } }, icon('corpo'), 'Corpo inteiro');
+  const acts = el('div', { class: 'acts bones__acts' }, alone, whole);
   const set = el('fieldset', { class: 'bones__picks' }, el('legend', { class: 'sr' }, 'Parte do esqueleto'), ZONES.map((z) => el('label', { class: 'bones__pick', 'data-zone': z.id }, el('input', { type: 'radio', name: 'estrutura', value: z.id, on: { change: () => pick(z.id) } }), el('span', {}, z.name))));
   const inputs = $$('input', set);
   let now = null;
@@ -74,7 +75,7 @@ export function mount(root, { audio, arthx, animation }) {
     for (const h of hits) h.classList.toggle('is-on', h.dataset.zone === now);
     root.toggleAttribute('data-picked', !!z);
     lit.hidden = !z;
-    alone.disabled = whole.disabled = !z;
+    acts.hidden = !z;
     if (z) {
       const f = frame(z.boxes);
       lit.style.clipPath = clip(z.boxes);
@@ -88,8 +89,8 @@ export function mount(root, { audio, arthx, animation }) {
       plane.style.transform = '';
       isolate(false, true);
       name.textContent = 'Escolha uma parte';
-      text.textContent = 'Toque no esqueleto ou em um dos nomes. A parte acende, a imagem se aproxima e a ficha aparece aqui.';
-      tag.textContent = 'Demonstração sobre uma captura do sistema. O modelo em 3D está no site.';
+      text.textContent = 'Toque no esqueleto ou em um dos nomes para ver a ficha.';
+      tag.textContent = 'Sobre uma captura do sistema. O modelo em 3D está no site.';
     }
     audio.play('toque');
   }
@@ -105,7 +106,7 @@ export function mount(root, { audio, arthx, animation }) {
   root.classList.add('bones');
   root.append(
     view,
-    el('div', { class: 'bones__side' }, el('div', { class: 'bones__sheet', role: 'status' }, name, text, tag), el('div', { class: 'acts bones__acts' }, alone, whole), set));
+    el('div', { class: 'bones__side' }, el('div', { class: 'bones__sheet', role: 'status' }, name, text, tag), acts, set));
   now = undefined;
   pick(null);
   return { pick, isolate, get picked() { return now; } };

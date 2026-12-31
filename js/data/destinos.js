@@ -74,7 +74,7 @@ export function hrefFor(d) {
 
 /** Endereços da versão anterior do site que ainda podem estar salvos por aí. */
 export const OLD_HASH = {
-  linguagens: 'tecnologias', cursos: 'certificados', trajetoria: 'formacao', freelance: 'experiencia',
+  prompt: 'ia', linguagens: 'tecnologias', cursos: 'certificados', trajetoria: 'formacao', freelance: 'experiencia',
   'p-churrasplan': 'churrasplan', 'p-enemtri': 'enemtri', 'p-talentix': 'talentix',
 };
 export const OLD_PAGE = { 'p-lumora': 'lumora', 'p-biblioteca': 'biblioteca', 'p-academiafit': 'academia-fit', 'p-estoque': 'estoque', 'p-python': 'python' };

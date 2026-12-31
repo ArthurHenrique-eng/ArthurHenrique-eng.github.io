@@ -147,9 +147,23 @@
 }
 
 .tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: 0 24px;
+  margin-top: 14px;
+}
+.tools > .fold[open] {
+  flex: 1 1 100%;
+}
+.fold[open] > .find + fieldset {
+  margin-top: 16px;
+}
+.tools__in {
   display: grid;
-  gap: 18px;
-  margin-top: clamp(28px, 3vw, 44px);
+  gap: 16px;
+  padding: 8px 0 14px;
 }
 .tools__top {
   display: flex;
@@ -226,16 +240,8 @@
   }
 }
 
-/* Vazio com a cara dele: sério, olhando para o lado. Nas listas em que ele está sentado em cima, o aviso é a caixa que o segura. */
-.seat > .nothing {
-  margin: 0;
-  padding: clamp(24px, 3vw, 44px);
-  border-radius: var(--r-cartao);
-  background: var(--surface);
-}
-.seat > .nothing .nothing__face {
-  display: none;   /* o de verdade está logo acima */
-}
+/* Vazio com a cara dele: sério, olhando para o lado. */
+
 .nothing {
   display: flex;
   align-items: center;
@@ -339,7 +345,7 @@
 .demo {
   position: relative;
   align-content: start;
-  padding: clamp(16px, 1.7vw, 28px);
+  padding: clamp(16px, 1.5vw, 24px);
   border-radius: var(--r-tela);
   background: var(--well);
   font-size: var(--t-apoio);
@@ -359,30 +365,13 @@
 .demo h4:focus {
   outline: none;
 }
-@media (min-width: 901px) {
-  /* O canto de cima à direita é do botão que troca a demonstração pela tela. */
-  .exam__tag,
-  .exam h4,
-  .grill__people,
-  .match__side h4 {
-    padding-right: 7.5rem;
-  }
-  .exam__tag {
-    display: flex;
-    align-items: center;
-    min-height: 44px;
-  }
-  .bones__side {
-    padding-top: calc(var(--corner) + 44px);   /* a ficha usa a largura toda, abaixo do botão */
-  }
-}
-
 /* Human3D: o esqueleto fica na folha clara do próprio produto. */
 .demo--human3d {
   padding: 0;
   background: none;
 }
 .bones {
+  align-content: stretch;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: clamp(18px, 2vw, 34px);
@@ -390,9 +379,10 @@
 .bones__view {
   position: relative;
   overflow: hidden;
-  min-height: 380px;
+  min-height: 330px;
   border-radius: var(--r-tela);
   background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--paper-edge);
   cursor: pointer;
 }
 .bones__plane {
@@ -439,7 +429,7 @@
   display: grid;
   gap: 8px;
   align-content: start;
-  min-height: 9.5rem;
+  min-height: 7.5rem;
 }
 .bones__sheet h4 {
   font-size: var(--t-bloco);
@@ -631,7 +621,7 @@
   display: grid;
   gap: 16px;
   align-content: start;   /* a resposta aparece embaixo: nada do que já estava ali muda de lugar */
-  min-height: 19rem;
+  min-height: 15rem;
 }
 .exam__tag {
   color: var(--accent-text);
@@ -663,7 +653,7 @@
   padding: 16px 6px 14px;
   border: 0;
   border-radius: var(--r-campo);
-  background: var(--surface-2);
+  background: var(--option);
   font-size: var(--t-controle);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -701,7 +691,7 @@
 .exam__option[data-picked] .exam__bubble {
   background: var(--text);
   box-shadow: none;
-  color: var(--ink);
+  color: var(--on-text);
 }
 .exam__option[data-right] .exam__bubble {
   background: var(--accent);
@@ -789,7 +779,7 @@
 /* Talentix: o perfil de um lado, as vagas do outro. */
 .match {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+  grid-template-columns: minmax(0, 6fr) minmax(0, 7fr);
   grid-template-rows: minmax(0, 1fr) auto;
   gap: 18px clamp(20px, 2.6vw, 44px);
 }
@@ -922,12 +912,20 @@
 }
 
 /* -------------------------------------------------------- IA no meu fluxo */
+/* A fala dele cabe entre a frase de abertura e as etapas: em uma linha onde há largura, em duas nas outras telas. */
 .flow {
   position: relative;
-  margin-top: clamp(36px, 4vw, 64px);
+  margin-top: 40px;
+}
+@media (min-width: 1200px) {
+  .flow {
+    margin-top: 28px;
+  }
+  .ai .stage .say {
+    max-width: 24rem;
+  }
 }
 .perch--flow {
-  --d: 96px;
   top: 0;
   right: 4%;
   transform: translateY(-77.5%);
@@ -959,7 +957,7 @@
 }
 /* Com ele, uma linha com dez paradas: o Arthx senta na parada escolhida. */
 .flow__track {
-  --d: clamp(74px, 6.4vw, 104px);
+  --d: clamp(64px, 5vw, 88px);   /* aqui ele é o protagonista: um pouco maior que nas outras partes */
   position: relative;
   display: grid;
   grid-template-columns: repeat(10, minmax(0, 1fr));
@@ -1045,11 +1043,12 @@
 }
 .flow__stage {
   display: grid;
-  gap: 22px;
-  margin-top: 26px;
-  padding: clamp(22px, 2.7vw, 48px);
+  gap: 16px;
+  margin-top: 14px;
+  padding: clamp(20px, 2vw, 32px);
   border-radius: var(--r-cartao);
   background: var(--surface);
+  box-shadow: var(--shadow-card);
 }
 .flow__top {
   display: flex;
@@ -1059,7 +1058,7 @@
   gap: 4px 24px;
 }
 .flow__stage h3 {
-  font-size: var(--t-secao);
+  font-size: var(--t-bloco);
   font-weight: 800;
   line-height: 1.02;
   letter-spacing: -0.03em;
@@ -1093,7 +1092,7 @@
 }
 @media (max-width: 1000px) {
   .flow__track {
-    --d: 78px;
+    --d: 68px;
     grid-template-columns: repeat(10, 112px);
     overflow-x: auto;
     margin-inline: calc(var(--gutter) * -1);
@@ -1114,180 +1113,6 @@
   }
 }
 
-.ai__work {
-  display: grid;
-  gap: clamp(56px, 6vw, 104px);
-  margin-top: clamp(56px, 6vw, 104px);
-}
-.prompt,
-.trace {
-  min-width: 0;
-}
-.ai :is(.prompt, .trace, .ai__end section) > h3 {
-  font-size: var(--t-bloco);
-  font-weight: 750;
-  line-height: 1.1;
-  letter-spacing: -0.025em;
-}
-.ai :is(.prompt, .trace) > p {
-  max-width: 58ch;
-  margin-top: 8px;
-  color: var(--muted);
-}
-.prompt__parts {
-  display: grid;
-  gap: 24px;
-  margin-top: 26px;
-}
-.prompt__parts li {
-  display: grid;
-  gap: 4px;
-  max-width: 66ch;
-}
-.prompt__parts blockquote {
-  color: var(--soft);
-}
-.prompt__parts p {
-  color: var(--muted);
-}
-/* O prompt como folha de texto: o trecho escolhido acende, a explicação fica ao lado. */
-.prompt__live {
-  display: grid;
-  grid-template-columns: minmax(0, 8fr) minmax(0, 5fr);
-  gap: clamp(20px, 3vw, 56px);
-  align-items: center;
-  margin-top: 26px;
-}
-.prompt__paper {
-  display: grid;
-  gap: 4px;
-  padding: clamp(10px, 1vw, 16px);
-  border-radius: var(--r-cartao);
-  background: var(--surface);
-}
-.prompt__quote {
-  display: grid;
-  gap: 3px;
-  width: 100%;
-  padding: 13px clamp(14px, 1.4vw, 24px);
-  border: 0;
-  border-radius: calc(var(--r-cartao) - 12px);
-  background: none;
-  color: var(--muted);
-  text-align: left;
-  transition:
-    background-color var(--d-cor),
-    color var(--d-cor);
-}
-.prompt__quote b {
-  color: var(--text);
-  font-weight: 700;
-}
-.prompt__quote[aria-selected="true"] {
-  background: var(--accent-soft);
-  color: var(--text);
-}
-.prompt__quote[aria-selected="true"] b {
-  color: var(--accent-text);
-}
-@media (hover: hover) {
-  .prompt__quote:hover {
-    color: var(--text);
-  }
-  .prompt__quote:not([aria-selected="true"]):hover {
-    background: var(--surface-1);
-  }
-}
-.prompt__why {
-  display: grid;
-  gap: 10px;
-}
-.prompt__why h4 {
-  font-size: var(--t-bloco);
-  font-weight: 750;
-  line-height: 1.1;
-  letter-spacing: -0.025em;
-}
-.prompt__why p {
-  max-width: 34ch;
-  font-size: var(--t-frase);
-  font-weight: 500;
-  line-height: 1.3;
-  letter-spacing: -0.01em;
-  text-wrap: pretty;
-}
-.ai__cases {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 48px clamp(28px, 5vw, 88px);
-}
-.trace dl {
-  margin-top: 18px;
-}
-.trace dl > div {
-  display: grid;
-  grid-template-columns: 6.25rem minmax(0, 1fr);
-  gap: 2px 18px;
-  padding: 11px 0;
-  border-top: 1px solid var(--line);
-}
-.trace dt {
-  font-weight: 650;
-}
-.trace dd {
-  color: var(--soft);
-  text-wrap: pretty;
-}
-.ai__end {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: 56px clamp(28px, 5vw, 88px);
-  margin-top: clamp(56px, 6vw, 104px);
-}
-.locks {
-  display: grid;
-  gap: 16px;
-  margin-top: 22px;
-}
-.locks li {
-  display: grid;
-  grid-template-columns: 24px minmax(0, 1fr);
-  gap: 0 14px;
-}
-.locks .ic {
-  grid-row: span 2;
-  width: 22px;
-  height: 22px;
-  margin-top: 0.08em;
-  color: var(--accent-text);
-}
-.locks b {
-  font-weight: 700;
-}
-.locks span {
-  color: var(--muted);
-}
-.where {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
-  gap: 26px clamp(24px, 3vw, 48px);
-  margin-top: 22px;
-}
-.where li {
-  display: grid;
-  gap: 4px;
-  align-content: start;
-  justify-items: start;
-}
-.where h4 {
-  font-size: var(--t-destaque);
-  font-weight: 700;
-}
-.where p {
-  color: var(--muted);
-  text-wrap: pretty;
-}
-.where a,
 .faq__go a,
 .ask__go :is(a, button) {
   display: inline-flex;
@@ -1308,92 +1133,23 @@
 }
 @media (hover: hover) {
   .ask__go button:hover,
-  :is(.where, .faq__go, .ask__go) a:hover {
+  :is(.faq__go, .ask__go) a:hover {
     color: var(--accent-text);
   }
 }
-@media (max-width: 900px) {
-  .prompt__live,
-  .ai__cases,
-  .ai__end {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  /* A explicação gruda no pé da janela: escolher um trecho lá em cima não a esconde. */
-  .prompt__why {
-    position: sticky;
-    bottom: 0;
-    margin-inline: calc(var(--gutter) * -1);
-    padding: 16px var(--gutter);
-    border-top: 1px solid var(--line);
-    background: var(--bg);
-  }
-  .prompt__why p {
-    max-width: none;
-    font-size: var(--t-controle);
-    line-height: 1.45;
-  }
-}
-@media (max-width: 480px) {
-  .trace dl > div {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
 /* ------------------------------------------------- montador de briefing */
 .order__grid {
-  --d: clamp(104px, 9vw, 150px);
-  /* Cada passo começa com ele inteiro à vista em cima do cartão, até com chapéu. */
-  --seat: calc(var(--d) * 1.4 + 8px);
-  position: relative;
-  margin-top: calc(var(--d) * 0.94 + 28px);
-}
-.perch--order {
-  --d: inherit;
-  --narrow: max(0px, 360px - 100vw);   /* o que falta para a menor tela comum: ele chega para o lado e a fala não perde largura */
-  top: 0;
-  right: calc(4% - var(--narrow));
-  transform: translateY(-77.5%);
-}
-/* A fala vai para o lado de dentro: em cima dele ela sairia da janela, e no celular cobriria o texto. */
-.order__grid .stage .say {
-  left: auto;
-  right: 86%;
-  bottom: auto;
-  top: 48%;
-  max-width: min(13.5rem, max(100vw, 360px) - 2 * var(--gutter) - 12.5rem);
-  text-align: left;
-  transform: translate(14px, -50%) scale(0.6);
-  transform-origin: 100% 50%;
-}
-.order__grid .stage .say.is-on {
-  transform: translate(0, -50%);
-}
-.order__grid .stage .say::after {
-  left: 100%;
-  top: calc(50% - 7px);
-  width: 9px;
-  height: 14px;
-  margin: 0 0 0 -1px;
-  clip-path: polygon(0 0, 100% 50%, 0 100%);
-}
-/* Mais estreito que isto, a cápsula fica por cima dele. */
-@media (max-width: 1199px) {
-  .order__grid {
-    --seat: calc(var(--island-top) + var(--island-h) + var(--d) * 1.4 + 8px);
-  }
-}
-@media (max-width: 900px) {
-  .order__grid {
-    margin-top: 156px;
-  }
+  margin-top: 22px;
 }
 .order__card {
-  scroll-margin-top: var(--seat);
+  scroll-margin-top: calc(var(--clear) + 12px);
   display: grid;
   gap: 18px;
-  padding: clamp(20px, 2.9vw, 52px);
+  max-width: 60rem;
+  padding: clamp(18px, 2vw, 32px);
   border-radius: var(--r-cartao);
   background: var(--surface);
+  box-shadow: var(--shadow-card);
 }
 .order__card > h3 {
   font-size: var(--t-bloco);
@@ -1406,42 +1162,49 @@
   max-width: 66ch;
   color: var(--soft);
 }
-.order__card.is-live {
-  grid-template-columns: 13rem minmax(0, 1fr);
-  gap: clamp(28px, 4.4vw, 80px);
-}
 .order__bar {
   display: grid;
-  gap: 18px;
-  align-content: start;
+  gap: 6px;
 }
+/* O passo atual e os já feitos têm nome. Os que ainda vêm são só um número, com o nome para quem ouve a página. */
 .order__steps {
-  display: grid;
-  gap: 2px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
 }
 .order__steps button {
   display: flex;
   align-items: center;
-  gap: 14px;
-  width: 100%;
-  min-height: 48px;
-  padding: 4px 0;
+  justify-content: center;
+  gap: 9px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
   border: 0;
   background: none;
   color: var(--muted);
+  font-size: var(--t-apoio);
   font-weight: 600;
   text-align: left;
   transition: color var(--d-cor);
+}
+.order__steps button:not([data-done], [aria-current="step"], :focus-visible) .order__name {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 .order__dot {
   display: grid;
   place-items: center;
   flex: none;
-  width: 32px;
-  height: 32px;
+  width: 26px;
+  height: 26px;
   border-radius: var(--r-bola);
   box-shadow: inset 0 0 0 2px var(--control);
-  font-size: var(--t-apoio);
+  font-size: var(--t-rotulo);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   transition:
@@ -1461,7 +1224,6 @@
   background: var(--accent);
   box-shadow: none;
   color: var(--accent-ink);
-  transform: scale(1.12);
 }
 @media (hover: hover) {
   .order__steps button:hover {
@@ -1470,7 +1232,7 @@
 }
 .order__track {
   overflow: hidden;
-  height: 5px;
+  height: 3px;
   border-radius: var(--r-pilula);
   background: var(--surface-3);
 }
@@ -1484,12 +1246,12 @@
 }
 .order__form {
   display: grid;
-  gap: 18px;
+  gap: 14px;
   align-content: start;
-  min-height: 27rem;
+  min-height: 17rem;
 }
 .order__form > h3 {
-  font-size: var(--t-secao);
+  font-size: var(--t-bloco);
   font-weight: 800;
   line-height: 1.04;
   letter-spacing: -0.03em;
@@ -1523,13 +1285,18 @@
 }
 .types {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(15rem, 30%)), 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
   min-width: 0;
 }
-/* São sete, em até três colunas: a última fecha a grade na linha inteira. */
+/* São sete, em quatro ou duas colunas: a última fecha a grade. */
 .types__one:last-child {
-  grid-column: 1 / -1;
+  grid-column: span 2;
+}
+@media (max-width: 900px) {
+  .types {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 .types__one {
   position: relative;
@@ -1540,9 +1307,9 @@
   display: grid;
   gap: 2px;
   align-content: start;
-  padding: 15px 18px 16px;
-  border-radius: var(--r-fala);
-  background: var(--surface-2);
+  padding: 11px 14px 12px;
+  border-radius: var(--r-campo);
+  background: var(--option);
   box-shadow: inset 0 0 0 1px transparent;
   transition:
     background-color var(--d-cor),
@@ -1551,6 +1318,7 @@
 }
 .types__one b {
   font-weight: 700;
+  line-height: 1.25;
 }
 .types__one small {
   color: var(--muted);
@@ -1575,7 +1343,7 @@
   color: var(--accent-text);
 }
 .order__text {
-  min-height: 19rem;
+  min-height: 15rem;
 }
 .order__status {
   color: var(--soft);
@@ -1584,44 +1352,26 @@
   margin-top: 0;
 }
 @media (max-width: 900px) {
-  .order__card.is-live {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
-  }
   .order__steps {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 4px;
+    justify-content: space-between;
+    gap: 0 6px;
   }
-  .order__steps button {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);   /* a bolinha fica no meio do passo, também quando o nome é mais largo */
-    justify-items: center;
-    gap: 6px;
-    padding: 2px 0;
-    font-size: var(--t-nota);
-    text-align: center;
-  }
-  /* Em tela muito estreita cinco nomes não cabem lado a lado: fica à vista o do passo atual, e os outros seguem no nome do botão. */
-  @media (max-width: 359px) {
-    .order__steps button:not([aria-current="step"], :focus-visible) {
-      color: transparent;
-    }
-    .order__steps button:not([aria-current="step"]) .order__dot {
-      color: var(--muted);
-    }
-    .order__steps [data-done]:not([aria-current="step"]) .order__dot {
-      color: var(--text);
-    }
+  .order__steps button:not([aria-current="step"], :focus-visible) .order__name {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .order__form {
     min-height: 0;
   }
 }
-
 /* --------------------------------------------------- perguntas ao Arthx */
 .faq__box.is-live {
   display: grid;
-  gap: 18px;
+  gap: 14px;
 }
 .ask__note {
   max-width: 62ch;

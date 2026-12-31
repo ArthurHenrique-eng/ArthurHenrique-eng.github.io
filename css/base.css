@@ -35,6 +35,8 @@
   --text: #f2f2f4;
   --ink: #000;
   --paper: #fbfcfe;
+  --on-text: #000;          /* letra em cima de um fundo na cor do texto */
+  --veil: rgb(0 0 0 / 0.86);  /* o que escurece ou clareia a página atrás de uma janela */
 
   /* Cor de destaque, escolhida pela pessoa. Só estas quatro linhas mudam por cor:
      accent        preenchimento de botão e de item escolhido
@@ -46,13 +48,15 @@
   --accent-text: #ff5a60;
   --accent-hover: #c70f19;
   /* Derivadas: fundo tingido, contorno e anel de foco. */
-  --accent-soft: color-mix(in srgb, var(--accent) 17%, var(--surface));
+  --tint: 17%;
+  --accent-soft: color-mix(in srgb, var(--accent) var(--tint), var(--surface));
   --accent-line: color-mix(in srgb, var(--accent) 62%, var(--line));
   --focus: var(--accent-text);
 
   /* Voz do Arthx: o amarelo da identidade. Só no balão de fala e no sinal de fala da visita.
      Não marca estado nenhum e não muda com a cor de destaque. */
   --voice: #ffc83d;
+  --voice-edge: transparent;   /* no fundo branco, o balão ganha um contorno para não sumir */
 
   /* As quatro bolinhas do seletor de cor: não mudam nunca. */
   --swatch-vermelho: #e1141f;
@@ -72,8 +76,8 @@
   --r-fala: 20px;
   --r-tela: clamp(14px, 1.6vw, 24px);
   --r-ilha: 28px;
-  --r-cartao: clamp(28px, 2.6vw, 44px);
-  --r-janela: clamp(28px, 3.4vw, 52px);
+  --r-cartao: clamp(24px, 1.9vw, 32px);
+  --r-janela: clamp(26px, 2.6vw, 40px);
   --r-pilula: 999px;
   --r-bola: 50%;
 
@@ -87,8 +91,12 @@
   --z-pular: 90;
   --z-aviso: 95;
 
-  /* A única sombra do site: a cápsula flutua. */
+  /* No fundo preto só a cápsula tem sombra. No branco, o cartão também: um fio de borda e uma sombra macia. */
   --shadow-island: 0 0 0 1px var(--rim), 0 10px 24px -14px rgb(0 0 0 / 0.9);
+  --shadow-card: none;
+  --marks: 0.04;   /* força dos desenhos do fundo */
+  --option: var(--surface-2);   /* opção para escolher dentro de um cartão */
+  --paper-edge: transparent;    /* borda da folha clara da demonstração do Human3D */
 
   /* Movimento: uma mola para o que reage, um assento para o que chega. */
   --spring: linear(0, 0.068, 0.234, 0.446, 0.664, 0.857, 1.008, 1.112, 1.169, 1.186, 1.175, 1.144, 1.105, 1.064, 1.028, 1, 0.98, 0.969, 0.965, 0.967, 0.973, 0.98, 0.988, 0.994, 1, 1.004, 1.006, 1.006, 1);
@@ -106,20 +114,61 @@
   --t-controle: 1rem;
   --t-destaque: 1.125rem;
   --t-item: 1.25rem;
-  --t-lead: clamp(1.0625rem, 1.3vw, 1.3125rem);
-  --t-frase: clamp(1.1875rem, 1.6vw, 1.625rem);
-  --t-bloco: clamp(1.375rem, 1.95vw, 2.125rem);
-  --t-secao: clamp(1.75rem, 2.9vw, 3.25rem);
-  --t-projeto: clamp(2rem, 3.5vw, 4.125rem);
-  --t-titulo: clamp(min(2.625rem, 11.8vw), 4.7vw, 5.5rem);
+  --t-lead: clamp(1.0625rem, 1.2vw, 1.1875rem);
+  --t-frase: clamp(1.1875rem, 1.25vw, 1.375rem);
+  --t-bloco: clamp(1.375rem, 1.45vw, 1.625rem);
+  --t-secao: clamp(1.75rem, 2.1vw, 2.375rem);
+  --t-projeto: clamp(2rem, 2.6vw, 2.875rem);
+  --t-titulo: clamp(min(2.625rem, 11.8vw), 3.4vw, 4rem);
 
-  /* Medidas da página. Em notebook o conteúdo ocupa de 83 a 91% da tela; em monitor grande, 66%. */
+  /* Diâmetro do Arthx fora da abertura: ele acompanha a parte, não disputa com o conteúdo. */
+  --d-apoio: clamp(56px, 4.2vw, 78px);
+
+  /* Medidas da página. Em notebook o conteúdo ocupa perto de 78% da tela; em monitor grande, de 50 a 60%. */
   --gutter: clamp(20px, 4.4vw, 72px);
-  --wide: clamp(1200px, 66vw, 1520px);
+  --wide: clamp(1060px, 60vw, 1280px);
   --island-top: max(12px, env(safe-area-inset-top));
   --island-h: 56px;
   --clear: calc(var(--island-top) + var(--island-h) + 20px);
-  --gap-sec: clamp(104px, 9.6vw, 184px);
+  --gap-sec: clamp(80px, 6.6vw, 120px);
+}
+
+/* Fundo branco. O preto é o padrão; este só entra quando a pessoa escolhe. Os mesmos papéis, com outra luz:
+   a página é branca, o cartão é um cinza quase branco com borda e sombra macias, e o texto é grafite. */
+:root[data-fundo="branco"] {
+  color-scheme: light;
+  --bg: #fff;
+  --trough: #ededf0;
+  --well: #f0f0f3;
+  --capsule: #fff;
+  --surface: #f8f8fa;
+  --surface-1: #f4f4f6;
+  --surface-2: #ececf0;
+  --surface-3: #e3e3e8;
+  --line: #dfdfe5;
+  --rim: #d3d3da;
+  --seam: #b9b9c3;
+  --control: #74747f;
+  --dim: #60606a;
+  --faint: #5b5b65;
+  --muted: #52525c;
+  --soft: #34343b;
+  --text: #17171a;
+  --on-text: #fff;
+  --veil: rgb(23 23 26 / 0.46);           /* papel sobre papel não separa: no branco, o véu escurece */
+  --tint: 9%;
+  --accent-text: #b80f19;
+  --accent-line: color-mix(in srgb, var(--accent) 55%, var(--line));
+  --voice-edge: #7a5a00;
+  --area-percurso: #74747f;
+  --swatch-coral: #c4401b;
+  --swatch-amarelo: #946a00;
+  --swatch-branco: #232327;
+  --shadow-island: 0 0 0 1px var(--rim), 0 12px 28px -16px rgb(23 23 26 / 0.34);
+  --shadow-card: 0 0 0 1px var(--line), 0 18px 34px -28px rgb(23 23 26 / 0.3);
+  --marks: 0.045;
+  --option: #fff;
+  --paper-edge: var(--line);
 }
 
 :root[data-accent="coral"] {
@@ -141,6 +190,25 @@
   --accent-text: #f2f2f4;
   --accent-hover: #fff;
   --area-projetos: var(--swatch-vermelho);
+}
+/* As mesmas cores no fundo branco, mais escuras para ler em cima dele. Branco no branco não existe: vira grafite. */
+:root[data-fundo="branco"][data-accent="coral"] {
+  --accent: #c4401b;
+  --accent-ink: #fff;
+  --accent-text: #a83413;
+  --accent-hover: #a83413;
+}
+:root[data-fundo="branco"][data-accent="amarelo"] {
+  --accent: #946a00;
+  --accent-ink: #fff;
+  --accent-text: #7a5700;
+  --accent-hover: #7a5700;
+}
+:root[data-fundo="branco"][data-accent="branco"] {
+  --accent: #232327;
+  --accent-ink: #fff;
+  --accent-text: #232327;
+  --accent-hover: #000;
 }
 @media (min-width: 901px) {
   :root {
@@ -266,7 +334,7 @@ main:focus,
   padding: 12px 18px;
   border-radius: var(--r-pilula);
   background: var(--text);
-  color: var(--ink);
+  color: var(--on-text);
   font-weight: 650;
   text-decoration: none;
   transform: translateY(-200%);
@@ -289,7 +357,8 @@ html:not(.js) .needs-js {
   }
 }
 
-/* Marca d'água: o mesmo desenho, repetido atrás de todas as páginas. Perto do mouse, ele acende. */
+/* Marca d'água: o mesmo desenho, repetido atrás de todas as páginas, quase apagado e mais fraco ainda na coluna
+   de leitura. Perto do mouse, ele acende. */
 .watermark {
   position: fixed;
   z-index: var(--z-fundo);
@@ -301,8 +370,12 @@ html:not(.js) .needs-js {
   content: "";
   position: absolute;
   inset: 0;
-  background: url("../assets/brand/marca-dagua.svg") 50% 0 / 460px 460px;
-  opacity: 0.05;
+  background: var(--text);
+  opacity: var(--marks);
+  -webkit-mask: linear-gradient(90deg, #000, rgb(0 0 0 / 0.25) 24% 76%, #000), url("../assets/brand/marca-dagua.svg") 50% 0 / 720px 720px;
+  -webkit-mask-composite: source-in;
+  mask: linear-gradient(90deg, #000, rgb(0 0 0 / 0.25) 24% 76%, #000), url("../assets/brand/marca-dagua.svg") 50% 0 / 720px 720px;
+  mask-composite: intersect;
 }
 .watermark__glow {
   position: absolute;
@@ -318,7 +391,7 @@ html:not(.js) .needs-js {
   mask: radial-gradient(closest-side, #000, transparent);
 }
 .watermark__glow.is-on {
-  opacity: 0.55;
+  opacity: 0.4;
 }
 .watermark__glow i {
   position: absolute;
@@ -327,8 +400,8 @@ html:not(.js) .needs-js {
   width: 100vw;
   height: calc(100vh + 320px);
   background: var(--accent-text);
-  -webkit-mask: url("../assets/brand/marca-dagua.svg") 50% 0 / 460px 460px;
-  mask: url("../assets/brand/marca-dagua.svg") 50% 0 / 460px 460px;
+  -webkit-mask: url("../assets/brand/marca-dagua.svg") 50% 0 / 720px 720px;
+  mask: url("../assets/brand/marca-dagua.svg") 50% 0 / 720px 720px;
 }
 :root[data-motion="calmo"] .watermark__glow {
   display: none;
@@ -395,7 +468,7 @@ html:not(.js) .needs-js {
 }
 .btn:not(.btn--main, .btn--quiet) {
   --btn: var(--text);
-  color: var(--ink);
+  color: var(--on-text);
 }
 .btn--small {
   min-height: 44px;
@@ -434,6 +507,63 @@ html:not(.js) .needs-js {
 }
 .btn.is-ok .ic {
   color: inherit;
+}
+/* Ação discreta: um link que continua com 44 px de altura. */
+.quiet-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--soft);
+  font-size: var(--t-apoio);
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: var(--accent-line);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.28em;
+  transition: color var(--d-cor);
+}
+@media (hover: hover) {
+  .quiet-link:hover {
+    color: var(--accent-text);
+  }
+}
+/* O que fica guardado até alguém pedir: o nome diz o que vai abrir, e a seta diz se está aberto. */
+.fold > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-weight: 650;
+  cursor: pointer;
+  list-style: none;
+  transition: color var(--d-cor);
+}
+.fold > summary::-webkit-details-marker {
+  display: none;
+}
+.fold > summary::after {
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-right: 2.4px solid var(--accent-text);
+  border-bottom: 2.4px solid var(--accent-text);
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform var(--d-mola) var(--spring);
+}
+.fold[open] > summary::after {
+  transform: translateY(2px) rotate(-135deg);
+}
+@media (hover: hover) {
+  .fold > summary:hover {
+    color: var(--accent-text);
+  }
 }
 .acts {
   display: flex;
@@ -496,7 +626,7 @@ html:not(.js) .needs-js {
   padding: 12px 20px;
   border-radius: 24px;
   background: var(--text);
-  color: var(--ink);
+  color: var(--on-text);
   font-weight: 650;
   line-height: 1.35;
   text-align: center;

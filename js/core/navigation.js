@@ -1,6 +1,6 @@
 // Navigation: leva aos destinos, cuida do histórico e diz em que parte da página a pessoa está.
 // A lista de destinos mora em js/data/destinos.js.
-import { $, $$, landmark, whereAt } from './dom.js';
+import { $, $$, landmark, reveal, whereAt } from './dom.js';
 import { DESTINATIONS, HOME, OLD_HASH, OLD_PAGE, PAGES, destination, hrefFor } from '../data/destinos.js';
 
 export class Navigation {
@@ -20,8 +20,19 @@ export class Navigation {
     this.#kept = Array.isArray(history.state?.place) ? history.state.place : null;
     document.addEventListener('click', (e) => this.#click(e));
     addEventListener('popstate', () => this.#back());
+    document.addEventListener('focusin', (e) => { if (e.target.closest?.('main') && e.target.matches(':focus-visible')) requestAnimationFrame(() => this.#uncover(e.target)); });
     for (const type of ['pointerdown', 'keydown', 'wheel', 'touchstart', 'click']) addEventListener(type, (e) => { if (e.isTrusted) this.#touched = performance.now(); }, { passive: true, capture: true });
     this.#legacy();
+  }
+
+  /** Quem anda por teclado vê onde está: se o foco ficou atrás da cápsula ou do cartão seguinte da pilha, a página o traz para fora. */
+  #uncover(at) {
+    if (document.activeElement !== at) return;
+    const seen = at.matches('input[type=radio], input[type=checkbox]') ? at.closest('label') ?? at.parentElement : at;
+    const box = seen.getBoundingClientRect(), bar = ($('.island')?.getBoundingClientRect().bottom ?? 0) + 10;
+    const card = at.closest('.deck > .card'), over = card && document.elementFromPoint(box.left + box.width / 2, Math.min(innerHeight - 2, box.bottom - 6))?.closest('.deck > .card');
+    if (over && over !== card) card.previousElementSibling.scrollIntoView({ block: 'start', behavior: 'instant' });
+    else if (box.top < bar && box.height < innerHeight - bar) scrollBy({ top: box.top - bar, behavior: 'instant' });
   }
 
   #target(hash) { return /^[\w-]+$/.test(hash) ? document.getElementById(hash) : null; }
@@ -63,6 +74,7 @@ export class Navigation {
   /** Rola, espera parar e só então entrega o foco e avisa que chegou. */
   async #travel(dest, target, landing) {
     const turn = ++this.#turn, since = performance.now(), mine = () => turn === this.#turn && this.#touched <= since;
+    reveal(target);                                               // quem pede uma parte recolhida quer ver o que há nela
     this.bus.emit('nav:start', { dest, here: true });
     await this.scrollTo(target);
     // Uma parte da página pode mudar de altura durante a viagem: confere a chegada e completa o caminho.
@@ -93,7 +105,7 @@ export class Navigation {
 
   focus(target) {
     const box = target.matches('.anchor') ? target.nextElementSibling : target;
-    const head = box.matches('main') ? $('h1', box) : box.matches('h1, h2, h3') ? box : $('h1, h2, h3', box) ?? box;
+    const head = box.matches('details') ? $('summary', box) : box.matches('main') ? $('h1', box) : box.matches('h1, h2, h3') ? box : $('h1, h2, h3', box) ?? box;
     if (!head.hasAttribute('tabindex')) head.tabIndex = -1;
     head.focus({ preventScroll: true });
   }
@@ -131,7 +143,10 @@ export class Navigation {
   settle() {
     const aim = this.#target(location.hash.slice(1)), top = (n) => n.getBoundingClientRect().top, [seen, was] = this.#put ?? [];
     if (this.#touched || this.#turn || !(this.#kept || aim)) return;
-    if (seen?.getClientRects().length && Math.abs(top(seen) - was) > 2) return;   // saiu do lugar: alguém rolou
+    reveal(aim);
+    // Saiu do lugar: alguém rolou. O cartão da pilha não conta: ele muda de altura na tela ao grudar, sem ninguém rolar.
+    const deck = seen?.closest('.deck > *'), stuck = deck && getComputedStyle(deck).position === 'sticky';
+    if (!stuck && seen?.getClientRects().length && Math.abs(top(seen) - was) > 2) return;
     if (!this.#kept) aim.scrollIntoView({ behavior: 'instant' });
     else if (!this.#kept.length) scrollTo({ top: 0, behavior: 'instant' });
     else {
@@ -162,7 +177,7 @@ export class Navigation {
     let found = null, last = null, before = null, nth = 0;
     for (const m of this.#marks) {
       const r = m.el.getBoundingClientRect();
-      if (!r.height) continue;                                    // escondido pelo filtro
+      if (!r.height || (m.el.matches('details') && !m.el.open)) continue;   // escondido pelo filtro, ou recolhido: é só uma linha da parte de cima
       nth = before && Math.abs(before.top - r.top) < 4 && r.left >= before.right ? nth + 1 : 0;   // lado a lado: um depois do outro (cartões empilhados não contam)
       if (!found || r.top + nth * r.height * 0.45 <= line) found = m;
       before = r;

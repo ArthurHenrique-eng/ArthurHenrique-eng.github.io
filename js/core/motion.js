@@ -36,7 +36,7 @@ export class MotionSystem {
   #sync() {
     const root = document.documentElement;
     if (this.calm) root.dataset.motion = 'calmo'; else if (this.system.matches) root.dataset.motion = 'ligado'; else delete root.dataset.motion;
-    if (this.calm) this.stopScroll(); else if (this.started) this.startScroll();
+    if (this.calm) { this.stopScroll(); this.#finish(); } else if (this.started) this.startScroll();
     this.bus.emit('motion:change', this.calm);
   }
 
@@ -72,6 +72,11 @@ export class MotionSystem {
     });
   }
   stopScroll() { this.ctx?.revert(); this.ctx = null; }
+
+  /** Quem desliga as animações no meio de uma delas vê o fim na hora: nada fica pela metade. */
+  #finish() {
+    for (const t of this.gsap?.globalTimeline.getChildren(true, true, false) ?? []) if (!t.scrollTrigger && t.targets().every((n) => n instanceof Element)) t.progress(1);
+  }
 
   /** Número da faixa de prova: sobe de zero ao valor, uma vez. O texto da página é sempre o valor certo;
    *  o que sobe é um desenho por cima dele, que o leitor de tela não lê. */

@@ -4,13 +4,18 @@ export const ACCENTS = [
   { id: 'vermelho', label: 'Vermelho' },
   { id: 'coral', label: 'Coral' },
   { id: 'amarelo', label: 'Amarelo' },
+  { id: 'branco', label: 'Branco', light: 'Grafite' },   // no fundo branco, a mesma escolha vira grafite
+];
+export const BACKGROUNDS = [
+  { id: 'preto', label: 'Preto' },
   { id: 'branco', label: 'Branco' },
 ];
 
 export function clean(raw) {
-  const out = { accent: 'vermelho', motion: 'normal', volume: 0.6 };
+  const out = { accent: 'vermelho', background: 'preto', motion: 'normal', volume: 0.6 };
   if (!raw || typeof raw !== 'object') return out;
   if (ACCENTS.some(a => a.id === raw.accent)) out.accent = raw.accent;
+  if (BACKGROUNDS.some(b => b.id === raw.background)) out.background = raw.background;
   if (raw.motion === 'calmo' || raw.motion === 'ligado') out.motion = raw.motion;   // 'ligado' vale mais que o ajuste do aparelho
   if (Number.isFinite(raw.volume)) out.volume = Math.min(1, Math.max(0, raw.volume));
   return out;

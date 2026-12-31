@@ -16,40 +16,56 @@ export const shot = (one, sizes) => {
   return `<img src="${s.small ?? s.card}"${set} width="${s.width}" height="${s.height}" alt="${esc(one.alt)}" loading="lazy" decoding="async" />`;
 };
 
-/** Botões de um projeto: abrir ou ver o código, conhecer com o Arthx e pedir algo parecido. */
-export const actions = (k, one, small = '') => {
-  const cls = (main) => `btn ${main ? 'btn--main' : 'btn--quiet'}${small}`;
-  const list = [];
-  if (one.live) list.push(k.link(one.live.url, esc(one.live.action), { cls: cls(true) }));
-  if (one.code) list.push(k.link(one.code, 'Ver o código', { cls: cls(!one.live), attrs: `aria-label="Ver o código: ${esc(one.name)}"` }));
-  list.push(`<button class="${cls(!list.length)}" type="button" data-present="${one.id}" aria-label="Ver com o Arthx: ${esc(one.name)}" hidden>Ver com o Arthx</button>`);
-  return `<div class="acts">\n              ${list.join('\n              ')}\n            </div>`;
-};
+/** Uma ação principal (abrir o sistema ou, se ele não está no ar, ver o código) e uma discreta. */
+export const actions = (k, one, small = '') => `<div class="acts acts--one">
+                ${one.live ? k.link(one.live.url, esc(one.live.action), { cls: `btn btn--main${small}` }) : k.link(one.code, 'Ver o código', { cls: `btn btn--main${small}`, attrs: `aria-label="Ver o código: ${esc(one.name)}"` })}
+                <button class="quiet-link" type="button" data-present="${one.id}" aria-label="Ver com o Arthx: ${esc(one.name)}" hidden>Ver com o Arthx</button>
+              </div>`;
+
+/** Como o projeto está e do que é feito, em uma linha. */
+export const brief = (one) => `<p class="stack"><b>${one.live ? 'No ar' : one.nature === 'equipe' ? esc(one.kind) : 'Código aberto'}.</b> <span class="sr">Tecnologias: </span>${esc(one.stack.join(', '))}</p>`;
+
+/** O estudo de caso, recolhido. Quem quer saber como foi feito abre aqui; o código de um sistema no ar também mora aqui. */
+export const story = (k, one) => `<details class="fold card__more" data-story>
+              <summary>Problema e solução</summary>
+              <div class="card__story">
+                ${one.short ? `<p class="card__full">${esc(one.about)}</p>` : ''}${caseOf(one)}
+                <div class="card__foot">${state(k, one)}${one.live && one.code ? k.link(one.code, 'Ver o código', { cls: 'quiet-link', attrs: `aria-label="Ver o código: ${esc(one.name)}"` }) : ''}</div>
+              </div>
+            </details>`;
 
 export const caseOf = (one, { cls = 'case' } = {}) =>
   `<dl class="${cls}">${facts(one).map(([label, text]) => `<div><dt>${label}</dt><dd>${esc(text)}${label === 'Meu papel' && one.roleLink ? ` <a href="${one.roleLink.url}" target="_blank" rel="noopener noreferrer">${esc(one.roleLink.label)}</a>` : ''}</dd></div>`).join('')}</dl>`;
 
+/** Quantos certificados aparecem antes de "Ver todos". */
+export const FIRST = 6;
 /** O certificado: o link abre a imagem mesmo sem JavaScript; com ele, abre a janela. */
-const row = (k, c) => `<li class="cert" data-id="${c.id}" data-by="${c.by}" data-month="${c.month}" data-langs="${c.langs.join(' ')}" data-hours="${c.hours}">
+const row = (k, c, late) => `<li class="cert"${late ? ' data-late' : ''} data-id="${c.id}" data-by="${c.by}" data-month="${c.month}" data-langs="${c.langs.join(' ')}" data-hours="${c.hours}">
               <a class="cert__open" href="${c.image}" target="_blank" rel="noopener noreferrer" data-certificate="${c.id}">
-                <span class="cert__icon">${k.ic('certificado')}</span>
+
                 <span class="cert__name">${esc(c.name)}</span>
                 <span class="cert__by">${esc(SCHOOL_NAMES[c.by])}</span>
                 <span class="cert__hours">${c.hours ? `${c.hours} h` : 'Carga não informada'}</span>
-                <span class="cert__go">Ver certificado ${k.ic('right')}</span>
+                <span class="cert__go"><span class="sr">Ver certificado</span>${k.ic('right')}</span>
               </a>
             </li>`;
-export const certificates = (k) => `<h2 class="title title--mid">Certificados</h2>
-            <p class="certs__sum">São ${TOTAL.count} certificados e ${TOTAL.hours} horas informadas, de IFRS, IFMG, Cisco e Fundação Bradesco. Cada linha abre o documento. As credenciais também estão no <a href="${LINKEDIN_LIST}" target="_blank" rel="noopener noreferrer">LinkedIn</a>.</p>
-            <div class="certs__tools" id="certFiltro" hidden></div>
-            <div class="certs__list" id="certLista">
-${Object.keys(MONTHS).map((m) => { const list = inMonth(m); return `            <section class="certs__group" data-month="${m}">
+export const certificates = (k) => {
+  let at = 0;
+  return `<div class="certs__head">
+            <h2 class="title title--mid">Certificados</h2>
+            <p class="certs__sum">São ${TOTAL.count}, com ${TOTAL.hours} horas informadas. Cada linha abre o documento. As credenciais também estão no <a href="${LINKEDIN_LIST}" target="_blank" rel="noopener noreferrer">LinkedIn</a>.</p>
+          </div>
+          <details class="fold certs__tools" id="certFiltro" hidden><summary>Filtrar</summary></details>
+          <div class="certs__list" id="certLista">
+${Object.keys(MONTHS).map((m) => { const list = inMonth(m), late = at >= FIRST; return `            <section class="certs__group"${late ? ' data-late' : ''} data-month="${m}">
             <h3 class="certs__month">${MONTHS[m]} <span>${list.length} certificados, ${sumHours(list)} h</span></h3>
             <ul class="certs">
-            ${list.map((c) => row(k, c)).join('\n            ')}
+            ${list.map((c) => row(k, c, at++ >= FIRST)).join('\n            ')}
             </ul>
             </section>`; }).join('\n')}
-            </div>`;
+          </div>
+          <button class="btn btn--quiet certs__all" type="button" id="certTodos" aria-expanded="false" aria-controls="certLista" hidden>Ver todos os ${TOTAL.count}</button>`;
+};
 export const COUNT = CERTIFICATES.length;
 
 const fact = (k, icon, label, text) => `<div><dt>${k.ic(icon)}${label}</dt><dd>${esc(text)}</dd></div>`;

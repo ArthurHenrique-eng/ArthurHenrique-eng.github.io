@@ -1,5 +1,5 @@
 // Abertura: os dois caminhos do visitante, o nome que cede sob o mouse e a entrada do Arthx.
-import { $, $$, el, icon } from '../core/dom.js';
+import { $, $$, el, icon, inPlace, reveal } from '../core/dom.js';
 import { hrefFor, destination } from '../data/destinos.js';
 import { DEFAULT_ACTS, PATHS } from '../data/caminhos.js';
 import { NAME, PATH, PATH_OFF } from '../data/falas.js';
@@ -23,18 +23,19 @@ export function initPaths({ bus, visit, audio, motion, arthx, onPath }) {
   const status = el('p', { class: 'sr', role: 'status' });
   box.after(status);
 
-  const link = (one, i) => el('a', { class: `btn ${i ? 'btn--quiet' : 'btn--main'}`, href: one.url ?? hrefFor(destination(one.go)), 'data-go': one.go, target: one.url && !one.url.startsWith('mailto:') ? '_blank' : null, rel: one.url ? 'noopener noreferrer' : null }, one.label, one.url ? icon('out') : null);
+  const link = (one) => el('a', { class: 'quiet-link', href: one.url ?? hrefFor(destination(one.go)), 'data-go': one.go, target: one.url && !one.url.startsWith('mailto:') ? '_blank' : null, rel: one.url ? 'noopener noreferrer' : null }, one.label, one.url ? icon('out') : null);
   const draw = () => {
     const { path } = visit;
     for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.choose === path));
     if (path) box.dataset.on = path; else delete box.dataset.on;
     acts?.replaceChildren(...(path ? PATHS[path].acts : DEFAULT_ACTS).map(link));
+    if (path === 'recrutador') reveal($('#resumo'));                // para quem recruta, o resumo já vem aberto
   };
-  draw();
+  inPlace(draw);
   bus.on('visit:path', ({ path }) => {
     draw();
     status.textContent = path ? `${PATHS[path].label}: ${PATHS[path].acts.map((a) => a.label).join(', ')}.` : 'Caminho desmarcado.';
-    if (acts && !motion.calm) motion.gsap.fromTo(acts.children, { y: 14, scaleY: 0.8 }, { y: 0, scaleY: 1, duration: 0.7, ease: 'arthx', stagger: { each: 0.05, ease: 'power2.out' }, transformOrigin: '50% 100%', clearProps: 'transform' });
+    if (acts && !motion.calm) motion.gsap.fromTo(acts.children, { y: 10 }, { y: 0, duration: 0.5, ease: 'assenta', stagger: { each: 0.04, ease: 'power2.out' }, clearProps: 'transform' });
     onPath?.(path, path ? PATH[path] : PATH_OFF);
   });
   return { buttons };
