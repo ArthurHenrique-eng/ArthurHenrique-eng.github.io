@@ -799,7 +799,7 @@ main {
 }
 /* A pilha só existe quando o sistema mede a altura de cada cartão: um mais alto que a janela
    gruda pelo pé, e nada fica escondido embaixo do próximo. */
-@media (min-width: 901px) and (min-height: 620px) {
+@media (min-width: 901px) and (min-height: 550px) {
   .deck:not(:has(.card__more[open])) > .card[style*="--h"] {
     position: sticky;
     top: min(var(--clear), calc(100svh - var(--h) - 16px));
