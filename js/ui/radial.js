@@ -8,6 +8,9 @@ import { arc, orbit } from './orbit.js';
 const ASK = 'Para onde vamos?';
 /** Os principais em volta do Arthx: alto à esquerda, alto à direita, baixo à direita, baixo à esquerda. */
 const CORNERS = ['sobre', 'projetos', 'human3d', 'contato'];
+/** O anel é desenhado para pelo menos FULL px de altura. Entre LOW e FULL (o notebook comum no zoom de 100%) ele
+ *  encolhe por inteiro, com a mesma cara do zoom de 90%. Abaixo de LOW (110% ou mais) vale o painel. */
+const FULL = 640, LOW = 550;
 
 export class RadialMenu {
   /** `poke` cuida das cutucadas; `onFitting` abre o provador de figurinos. */
@@ -72,7 +75,15 @@ export class RadialMenu {
 
   // ------------------------------------------------------------ desenho
   layout() {
-    const d = this.dialog, width = d.clientWidth, height = d.clientHeight, n = CORNERS.length;
+    const d = this.dialog, n = CORNERS.length;
+    Object.assign(d.style, { zoom: '', width: '', height: '' });
+    let width = d.clientWidth, height = d.clientHeight;
+    const z = width >= 1000 && height >= LOW && height < FULL ? height / FULL : 1;
+    if (z < 1) {
+      Object.assign(d.style, { zoom: z, width: `calc(100vw / ${z})`, height: `calc(100dvh / ${z})` });
+      width = Math.round(width / z);
+      height = FULL;
+    }
     d.dataset.layout = 'anel';
     const r = this.plan = orbit(this.labels.slice(n).map((l) => ({ w: l.offsetWidth, h: l.offsetHeight })), this.sizes, { width, height });
     if (!r.fits) {                                                // tela pequena: painel agrupado

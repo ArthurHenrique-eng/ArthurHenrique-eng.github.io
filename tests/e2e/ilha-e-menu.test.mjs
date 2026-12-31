@@ -77,7 +77,7 @@ test('em celular estreito nada sai da cápsula, qualquer que seja a parte da pá
 // Decisão: são 21 destinos, os 19 de antes e as duas seções novas (IA no meu fluxo e Montar briefing).
 // O anel precisa de uns 1000px de largura para nenhum rótulo encostar na borda: tablet em pé usa o painel.
 const OPTIONS = 21;
-for (const [w, h] of [[320, 568], [390, 664], [390, 844], [430, 932], [844, 390], [768, 1024], [1024, 768], [1280, 800], [1292, 673], [1366, 633], [1366, 768], [1440, 900], [1920, 1080]]) {
+for (const [w, h] of [[320, 568], [390, 664], [390, 844], [430, 932], [844, 390], [768, 1024], [1024, 768], [1280, 537], [1280, 560], [1348, 591], [1280, 800], [1292, 673], [1366, 633], [1366, 768], [1440, 900], [1920, 1080]]) {
   test(`o menu radial cabe em ${w}x${h}`, async () => {
     const p = await site.open('index.html', { viewport: { width: w, height: h }, hasTouch: w < 1000, isMobile: w < 1000 });
     await p.click('#ilhaArthx'); await p.waitForTimeout(1500);
@@ -91,14 +91,14 @@ for (const [w, h] of [[320, 568], [390, 664], [390, 844], [430, 932], [844, 390]
       const edge = list ? [] : parts.filter(({ r }) => r.left < 8 || r.right > innerWidth - 8 || r.top < 8 || r.bottom > innerHeight - 8).map(name);
       const area = n => { const b = n.getBoundingClientRect(); return b.width * b.height; }, mains = [...document.querySelectorAll('.radial__mains .radial__item')], rest = items.filter(n => !mains.includes(n));
       const close = document.querySelector('.radial__close').getBoundingClientRect(), icons = items.filter(n => n.querySelector('.radial__disc use')).length;
-      return { layout: d.dataset.layout, n: items.length, icons, out, hit, close: parts.filter(p => over(p.r, close)).map(name), wide: d.scrollWidth > d.clientWidth, small: items.filter(n => { const b = n.getBoundingClientRect(); return b.height < 43.5 || b.width < 43.5; }).map(n => n.textContent), edge, mains: mains.map(n => n.dataset.id), bigger: list || Math.min(...mains.map(area)) > 1.4 * Math.max(...rest.map(n => { const b = n.querySelector('.radial__disc').getBoundingClientRect(); return b.width * b.height; })) };
+      return { layout: d.dataset.layout, n: items.length, icons, out, hit, close: parts.filter(p => over(p.r, close)).map(name), wide: d.scrollWidth > d.clientWidth, small: items.filter(n => { const b = n.getBoundingClientRect(); const min = innerHeight < 640 && !list ? 37.5 : 43.5; return b.height < min || b.width < min; /* anel encolhido: igual ao zoom de 90% */ }).map(n => n.textContent), edge, mains: mains.map(n => n.dataset.id), bigger: list || Math.min(...mains.map(area)) > 1.4 * Math.max(...rest.map(n => { const b = n.querySelector('.radial__disc').getBoundingClientRect(); return b.width * b.height; })) };
     });
-    assert.deepEqual(r, { layout: w >= 1000 && h >= 600 ? 'anel' : 'painel', n: OPTIONS, icons: OPTIONS, out: [], hit: [], close: [], wide: false, small: [], edge: [], mains: ['sobre', 'projetos', 'human3d', 'contato'], bigger: true });
+    assert.deepEqual(r, { layout: w >= 1000 && h >= 550 ? 'anel' : 'painel', n: OPTIONS, icons: OPTIONS, out: [], hit: [], close: [], wide: false, small: [], edge: [], mains: ['sobre', 'projetos', 'human3d', 'contato'], bigger: true });
     await p.context().close();
   });
 }
 
-for (const [w, h] of [[1024, 768], [1280, 640], [1292, 673], [1366, 633], [1366, 768], [1440, 900], [1920, 1080]]) {
+for (const [w, h] of [[1024, 768], [1280, 560], [1348, 591], [1280, 640], [1292, 673], [1366, 633], [1366, 768], [1440, 900], [1920, 1080]]) {
   test(`no centro do mapa, a dica e a fala não encostam em nada em ${w}x${h}`, async () => {
     const p = await site.open('index.html', { viewport: { width: w, height: h } });
     // Lê o texto do centro, linha por linha, e o que há em volta. Na fala conta o balão inteiro.
