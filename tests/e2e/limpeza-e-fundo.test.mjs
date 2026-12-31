@@ -232,6 +232,15 @@ test('só com Tab, o foco nunca fica atrás da cápsula nem do cartão seguinte'
   assert.deepEqual(await Promise.all([walk({ viewport: { width: 1366, height: 768 } }), walk(PHONE)]), [[], []]);
 });
 
+test('no painel, nenhum nome de botão passa da borda dele', async () => {
+  for (const options of [{ viewport: { width: 1366, height: 768 } }, { viewport: { width: 1920, height: 1080 } }, { viewport: { width: 768, height: 1024 } }, PHONE, { ...PHONE, viewport: { width: 320, height: 568 } }]) {
+    const page = await site.open('index.html', options); await page.click('#ilhaMenu'); await page.waitForFunction(() => !document.querySelector('.is-morphing')); await page.waitForTimeout(600);
+    const out = await page.evaluate(() => [...document.querySelectorAll('#ilhaPainel :is(button, a, label)')].filter((n) => n.checkVisibility()).filter((n) => { const text = document.createRange(), box = n.getBoundingClientRect(); text.selectNodeContents(n); return [...text.getClientRects()].some((r) => r.width > 1 && (r.right > box.right + 0.5 || r.left < box.left - 0.5)); }).map((n) => n.textContent.trim()));
+    assert.deepEqual(out, [], `${options.viewport.width} px`);
+    await page.context().close();
+  }
+});
+
 test('o currículo sai igual no papel com os dois fundos', async () => {
   const looks = [];
   for (const background of ['preto', 'branco']) {

@@ -95,6 +95,7 @@
   --shadow-island: 0 0 0 1px var(--rim), 0 10px 24px -14px rgb(0 0 0 / 0.9);
   --shadow-card: none;
   --marks: 0.04;   /* força dos desenhos do fundo */
+  --marks-near: 0.24;   /* os mesmos desenhos perto do mouse: acendem sem disputar com o texto */
   --option: var(--surface-2);   /* opção para escolher dentro de um cartão */
   --paper-edge: transparent;    /* borda da folha clara da demonstração do Human3D */
 
@@ -167,6 +168,7 @@
   --shadow-island: 0 0 0 1px var(--rim), 0 12px 28px -16px rgb(23 23 26 / 0.34);
   --shadow-card: 0 0 0 1px var(--line), 0 18px 34px -28px rgb(23 23 26 / 0.3);
   --marks: 0.045;
+  --marks-near: 0.13;
   --option: #fff;
   --paper-edge: var(--line);
 }
@@ -391,7 +393,7 @@ html:not(.js) .needs-js {
   mask: radial-gradient(closest-side, #000, transparent);
 }
 .watermark__glow.is-on {
-  opacity: 0.4;
+  opacity: var(--marks-near);
 }
 .watermark__glow i {
   position: absolute;
