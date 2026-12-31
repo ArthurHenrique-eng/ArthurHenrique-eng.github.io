@@ -17,10 +17,16 @@ export const shot = (one, sizes) => {
 };
 
 /** Uma ação principal (abrir o sistema ou, se ele não está no ar, ver o código) e uma discreta. */
-export const actions = (k, one, small = '') => `<div class="acts acts--one">
+export const actions = (k, one, small = '', second = 'quiet-link') => `<div class="acts acts--one">
                 ${one.live ? k.link(one.live.url, esc(one.live.action), { cls: `btn btn--main${small}` }) : k.link(one.code, 'Ver o código', { cls: `btn btn--main${small}`, attrs: `aria-label="Ver o código: ${esc(one.name)}"` })}
-                <button class="quiet-link" type="button" data-present="${one.id}" aria-label="Ver com o Arthx: ${esc(one.name)}" hidden>Ver com o Arthx</button>
+                <button class="${second}${second === 'quiet-link' ? '' : small}" type="button" data-present="${one.id}" aria-label="Ver com o Arthx: ${esc(one.name)}" hidden>Ver com o Arthx</button>
               </div>`;
+
+/** No cartão da página inicial, só o que o nome do tipo não diz: se está no ar ou se o código está aberto. */
+export const status = (k, one) => {
+  const s = situation(one).find((x) => x.id === (one.live ? 'publicacao' : 'codigo'));
+  return `<ul class="state" aria-label="Situação do projeto"><li data-state="${s.id}" data-on>${k.ic(s.icon)}${esc(s.label)}</li></ul>`;
+};
 
 /** Como o projeto está e do que é feito, em uma linha. */
 export const brief = (one) => `<p class="stack"><b>${one.live ? 'No ar' : one.nature === 'equipe' ? esc(one.kind) : 'Código aberto'}.</b> <span class="sr">Tecnologias: </span>${esc(one.stack.join(', '))}</p>`;
