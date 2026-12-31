@@ -5,7 +5,8 @@
   src: url("../assets/fonts/archivo-var.woff2") format("woff2");
   font-weight: 100 900;
   font-stretch: 62% 125%;
-  font-display: swap;
+  /* A letra é uma só desde o primeiro desenho: o texto espera a fonte, que vem com pré-carga, em vez de nascer com outra e trocar. */
+  font-display: block;
 }
 
 /* A transição entre páginas é ligada no topo do HTML: se a regra chegar com este
